@@ -1313,13 +1313,13 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description requestId was already used with another payload, source, or context. */
+                /** @description requestId conflict, or quantity reduced below Physical Box allocations. */
                 409: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
+                        "application/json": components["schemas"]["ErrorResponse"] | components["schemas"]["AllocationConflictResponse"];
                     };
                 };
                 /** @description JSON request body exceeds 1 MiB */
@@ -2845,6 +2845,18 @@ export interface components {
             delta?: number;
             notes?: string;
             notesRevision?: string;
+        };
+        /** @description 409 AllocationConflict. The request would leave fewer copies than are allocated at the constraining location. */
+        AllocationConflictResponse: {
+            /** @constant */
+            status: 409;
+            /** @constant */
+            kind: "AllocationConflict";
+            message: string;
+            /** @description Copies allocated at the source Box, or across all Boxes for an Inventory quantity reduction. */
+            allocatedQuantity: number;
+            /** @description Copies the relocation requested, or the reduced owned quantity. */
+            requestedQuantity: number;
         };
         InventoryRemoveRequest: {
             requestId: string;

@@ -1150,14 +1150,6 @@
 		flex: 1 1 16rem;
 		min-width: 0;
 	}
-	.directory-search svg {
-		position: absolute;
-		left: 0.75rem;
-		top: 50%;
-		transform: translateY(-50%);
-		color: var(--color-text-muted);
-		pointer-events: none;
-	}
 	.directory-search input {
 		width: 100%;
 		padding-left: 2.5rem;

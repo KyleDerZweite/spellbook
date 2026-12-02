@@ -2786,7 +2786,7 @@
 		},
 		"/api/v1/mtg/inventory/export": {
 			"get": {
-				"summary": "Download the authenticated account’s full MTG Inventory as CSV",
+				"summary": "Download the authenticated account\u2019s full MTG Inventory as CSV",
 				"tags": ["mtg"],
 				"security": [
 					{
@@ -2999,11 +2999,18 @@
 						}
 					},
 					"409": {
-						"description": "requestId was already used with another payload, source, or context.",
+						"description": "requestId conflict, or quantity reduced below Physical Box allocations.",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ErrorResponse"
+									"oneOf": [
+										{
+											"$ref": "#/components/schemas/ErrorResponse"
+										},
+										{
+											"$ref": "#/components/schemas/AllocationConflictResponse"
+										}
+									]
 								}
 							}
 						}
@@ -4218,11 +4225,18 @@
 						}
 					},
 					"409": {
-						"description": "requestId was already used with another payload, source, or context.",
+						"description": "requestId conflict, or quantity reduced below Physical Box allocations.",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ErrorResponse"
+									"oneOf": [
+										{
+											"$ref": "#/components/schemas/ErrorResponse"
+										},
+										{
+											"$ref": "#/components/schemas/AllocationConflictResponse"
+										}
+									]
 								}
 							}
 						}
@@ -5977,7 +5991,14 @@
 		"/api/v1/mtg/decks/token-preview": {
 			"post": {
 				"summary": "Preview Deck Token suggestions without saving a Deck",
-				"security": [{ "bearerToken": [] }, { "sessionCookie": [] }],
+				"security": [
+					{
+						"bearerToken": []
+					},
+					{
+						"sessionCookie": []
+					}
+				],
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -5993,9 +6014,19 @@
 											"type": "object",
 											"required": ["id", "catalogCardId", "quantity", "role"],
 											"properties": {
-												"id": { "type": "string", "format": "uuid" },
-												"catalogCardId": { "type": "string", "format": "uuid" },
-												"quantity": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+												"id": {
+													"type": "string",
+													"format": "uuid"
+												},
+												"catalogCardId": {
+													"type": "string",
+													"format": "uuid"
+												},
+												"quantity": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 2147483647
+												},
 												"role": {
 													"type": "string",
 													"enum": ["main", "commander", "companion", "sideboard"]
@@ -6013,12 +6044,18 @@
 						"description": "Suggestions from the active Catalog generation",
 						"content": {
 							"application/json": {
-								"schema": { "$ref": "#/components/schemas/DeckRelatedTokens" }
+								"schema": {
+									"$ref": "#/components/schemas/DeckRelatedTokens"
+								}
 							}
 						}
 					},
-					"400": { "$ref": "#/components/responses/BadRequest" },
-					"401": { "description": "Authentication required" }
+					"400": {
+						"$ref": "#/components/responses/BadRequest"
+					},
+					"401": {
+						"description": "Authentication required"
+					}
 				}
 			}
 		},
@@ -6317,7 +6354,6 @@
 						"name": "format",
 						"in": "query",
 						"schema": {
-							"type": "string",
 							"type": "string",
 							"enum": ["arena", "simple", "csv", "json"],
 							"default": "arena"

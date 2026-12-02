@@ -333,10 +333,6 @@
 		padding: 0.5rem;
 		text-decoration: none;
 	}
-	.group-link svg {
-		flex-shrink: 0;
-		color: var(--color-icon-inventory, var(--color-text-secondary));
-	}
 	.group-link span {
 		display: flex;
 		flex-direction: column;
