@@ -137,6 +137,41 @@ const en = {
 	ambiguous: 'Review candidates',
 	no_match: 'No match returned',
 	failed: 'Recognition failed',
+	approveQr: 'Approve QR sign-in',
+	approveQrHelp:
+		'Scan the QR code shown by Spellbook on another browser or device, or enter its link or code.',
+	qrInput: 'Approval link or code',
+	continue: 'Continue',
+	qrInvalidCode: 'This is not an approval code for your Spellbook server.',
+	qrCameraPermission: 'Allow camera access to scan a QR code, or enter the code below.',
+	allowCamera: 'Allow camera',
+	qrScanner: 'QR code scanner',
+	qrOwnerOnly:
+		'Linked devices cannot approve sign-ins. Sign in with your password on this phone or use the website.',
+	qrApprovalBrowser: 'Allow a browser to sign in as {username}?',
+	qrApprovalDevice: 'Link a device to the account {username}?',
+	qrOwnWarning:
+		'Only approve a code you just scanned from your own device. Approval gives that device access to your Spellbook account.',
+	qrDeviceWarning: 'This device stays signed in until you revoke it.',
+	service: 'Service',
+	deviceName: 'Device name',
+	deviceType: 'Device type',
+	notReported: 'Not reported',
+	cardstation: 'Cardstation',
+	scanner: 'Scanner',
+	other: 'Other',
+	displayCode: 'Comparison code',
+	requestedAt: 'Requested',
+	qrConfirm: 'I recognize this device and the code matches.',
+	approve: 'Approve',
+	deny: 'Deny',
+	qrApproved: 'Approval sent. Return to the other device to finish signing in.',
+	openSettings: 'Open settings',
+	qrDenied: 'Denied. The other device was not signed in.',
+	qrClosed: 'This request has expired or was already used.',
+	qrNotFound: 'This approval request does not exist.',
+	qrConflict: 'This request was already decided.',
+	scanAnother: 'Scan another code',
 	stub: 'This server uses a placeholder Scan worker. Card recognition is unavailable.'
 };
 
@@ -280,6 +315,42 @@ const de: Record<keyof typeof en, string> = {
 	ambiguous: 'Vorschläge prüfen',
 	no_match: 'Keine Übereinstimmung',
 	failed: 'Erkennung fehlgeschlagen',
+	approveQr: 'QR-Anmeldung bestätigen',
+	approveQrHelp:
+		'Scanne den QR-Code, den Spellbook auf einem anderen Browser oder Gerät zeigt, oder gib den Link oder Code ein.',
+	qrInput: 'Freigabelink oder Code',
+	continue: 'Weiter',
+	qrInvalidCode: 'Das ist kein Freigabecode für deinen Spellbook-Server.',
+	qrCameraPermission:
+		'Erlaube den Kamerazugriff, um einen QR-Code zu scannen, oder gib den Code unten ein.',
+	allowCamera: 'Kamera erlauben',
+	qrScanner: 'QR-Code-Scanner',
+	qrOwnerOnly:
+		'Verknüpfte Geräte können keine Anmeldungen bestätigen. Melde dich auf diesem Telefon mit deinem Passwort an oder nutze die Website.',
+	qrApprovalBrowser: 'Einem Browser die Anmeldung als {username} erlauben?',
+	qrApprovalDevice: 'Ein Gerät mit dem Konto {username} verknüpfen?',
+	qrOwnWarning:
+		'Bestätige nur einen Code, den du gerade von deinem eigenen Gerät gescannt hast. Die Freigabe gibt diesem Gerät Zugriff auf dein Spellbook-Konto.',
+	qrDeviceWarning: 'Dieses Gerät bleibt angemeldet, bis du es widerrufst.',
+	service: 'Dienst',
+	deviceName: 'Gerätename',
+	deviceType: 'Gerätetyp',
+	notReported: 'Nicht angegeben',
+	cardstation: 'Cardstation',
+	scanner: 'Scanner',
+	other: 'Sonstiges',
+	displayCode: 'Vergleichscode',
+	requestedAt: 'Angefragt',
+	qrConfirm: 'Ich erkenne dieses Gerät und der Code stimmt überein.',
+	approve: 'Bestätigen',
+	deny: 'Ablehnen',
+	qrApproved: 'Freigabe gesendet. Kehre zum anderen Gerät zurück, um die Anmeldung abzuschließen.',
+	openSettings: 'Einstellungen öffnen',
+	qrDenied: 'Abgelehnt. Das andere Gerät wurde nicht angemeldet.',
+	qrClosed: 'Diese Anfrage ist abgelaufen oder wurde bereits verwendet.',
+	qrNotFound: 'Diese Freigabeanfrage existiert nicht.',
+	qrConflict: 'Über diese Anfrage wurde bereits entschieden.',
+	scanAnother: 'Weiteren Code scannen',
 	stub: 'Dieser Server nutzt einen Scan-Platzhalter. Die Kartenerkennung ist nicht verfügbar.'
 };
 
@@ -291,6 +362,7 @@ export function errorMessage(t: Translate, error: unknown) {
 	if (error instanceof NetworkError) return t('networkError');
 	if (error instanceof HttpError) {
 		if (error.kind === 'DEMO_ACCOUNT_READ_ONLY') return t('demoReadOnly');
+		if (error.kind === 'DeviceSessionForbidden') return t('qrOwnerOnly');
 		if (error.status === 409) return t('conflict');
 		return `${t('serverError')} (${error.status}).`;
 	}

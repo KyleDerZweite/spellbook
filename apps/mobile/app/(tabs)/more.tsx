@@ -124,6 +124,9 @@ export default function SettingsScreen() {
 				)}
 			</Panel>
 			{session && <Button label={t('scan')} onPress={() => router.push('/scan')} />}
+			{session && !session.readOnlyDemo && !session.device && (
+				<Button label={t('approveQr')} onPress={() => router.push('/approve-qr')} />
+			)}
 			<Panel>
 				<Copy kind="heading">{t('appearance')}</Copy>
 				<Copy kind="muted">{t('theme')}</Copy>

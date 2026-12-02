@@ -8,6 +8,8 @@ const routes = {
 	'/api/v1/auth/logout': ['post'],
 	'/api/v1/auth/session': ['get'],
 	'/api/v1/auth/qr/requests': ['post'],
+	'/api/v1/auth/qr/requests/{code}': ['get'],
+	'/api/v1/auth/qr/requests/{code}/decision': ['post'],
 	'/api/v1/auth/qr/token': ['post'],
 	'/api/v1/mtg/catalog/search': ['get'],
 	'/api/v1/mtg/catalog/printings/{printingId}': ['get'],
