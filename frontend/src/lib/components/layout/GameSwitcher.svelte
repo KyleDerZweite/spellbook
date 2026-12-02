@@ -24,6 +24,7 @@
 	tooltip={language.t('ui.Magic.The.Gathering.Only.available.game')}
 	bind:open
 	keepOpenOnClick
+	align="end"
 	onclick={cycleGame}
 >
 	<i class="ms ms-planeswalker game-symbol" aria-hidden="true"></i>
