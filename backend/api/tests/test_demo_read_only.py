@@ -30,7 +30,7 @@ READ_POSTS: dict[str, dict[str, object]] = {
     "/api/v1/mtg/decks/token-preview": {"cards": []},
     "/api/v1/mtg/decks/import/preview": {"text": "1 Forest", "format": "Commander"},
     "/api/v1/mtg/decks/missing-export": {},
-    "/api/v1/mtg/inventory/import/preview": {"text": "1 Forest"},
+    "/api/v1/mtg/inventory/import/preview": {"text": "Name\nForest", "format": "csv"},
     "/api/v1/mtg/inventory/prices": {"entryIds": ["11111111-1111-4111-8111-111111111111"]},
 }
 SESSION_POSTS = {"/api/v1/auth/login", "/api/v1/web/auth/login", "/api/v1/auth/logout"}

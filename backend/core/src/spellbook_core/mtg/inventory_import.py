@@ -11,9 +11,11 @@ from typing import Literal, NotRequired, TypedDict
 
 from spellbook_core.mtg.catalog import Catalog
 from spellbook_core.mtg.models import CardDocument
-from spellbook_core.validation import js_trim
+from spellbook_core.validation import CardCondition, CardFinish, js_trim
 
 type ImportRole = Literal["main", "sideboard", "commander", "companion", "maybeboard"]
+type ImportFormat = Literal["arena", "csv"]
+IMPORT_FORMATS: tuple[ImportFormat, ...] = ("arena", "csv")
 
 
 class ImportLine(TypedDict):
@@ -25,6 +27,10 @@ class ImportLine(TypedDict):
     collectorNumber: str | None
     role: ImportRole
     raw: str
+    # CSV rows carry their own printing identity and copy attributes.
+    scryfallId: NotRequired[str]
+    finish: NotRequired[CardFinish]
+    condition: NotRequired[CardCondition]
 
 
 class MalformedLine(TypedDict):
@@ -53,12 +59,16 @@ class ImportPreview(TypedDict):
     unresolved: list[UnresolvedLine]
     ambiguous: list[AmbiguousLine]
     warnings: list[dict[str, str]]
+    detectedProfile: NotRequired[str]
 
 
 class InventoryImportInput(TypedDict):
     text: str
     finish: str
     condition: str
+    # Omitted for Arena so existing Arena receipts keep their fingerprints.
+    format: NotRequired[ImportFormat]
+    profile: NotRequired[str]
 
 
 class InventoryImportSummary(TypedDict):
@@ -158,15 +168,25 @@ def parse_arena_decklist(text: str) -> tuple[list[ImportLine], list[UnresolvedLi
 
 async def preview_inventory_import(catalog: Catalog, text: str) -> ImportPreview:
     lines, malformed = parse_arena_decklist(text)
+    return await resolve_import_lines(catalog, lines, malformed)
 
-    def key(line: ImportLine) -> tuple[str, str, str]:
-        return line["normalizedName"], line["setCode"] or "", line["collectorNumber"] or ""
 
-    unique: dict[tuple[str, str, str], ImportLine] = {}
+async def resolve_import_lines(
+    catalog: Catalog, lines: list[ImportLine], malformed: list[UnresolvedLine]
+) -> ImportPreview:
+    def key(line: ImportLine) -> tuple[str, str, str, str]:
+        return (
+            line.get("scryfallId", ""),
+            line["normalizedName"],
+            line["setCode"] or "",
+            line["collectorNumber"] or "",
+        )
+
+    unique: dict[tuple[str, str, str, str], ImportLine] = {}
     for line in lines:
         unique.setdefault(key(line), line)
     pending = iter(unique.items())
-    candidates_by_key: dict[tuple[str, str, str], list[CardDocument]] = {}
+    candidates_by_key: dict[tuple[str, str, str, str], list[CardDocument]] = {}
 
     async def worker() -> None:
         for lookup_key, line in pending:

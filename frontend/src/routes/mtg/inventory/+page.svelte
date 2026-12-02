@@ -66,6 +66,7 @@
 	import CardDetail from '#lib/components/cards/CardDetail.svelte';
 	import GroupDirectory from '#lib/components/inventory/GroupDirectory.svelte';
 	import GroupEditor from '#lib/components/inventory/GroupEditor.svelte';
+	import InventoryImportDialog from '#lib/components/inventory/InventoryImportDialog.svelte';
 	import EntryGroups from '#lib/components/inventory/EntryGroups.svelte';
 	import { GroupMutation } from '#lib/mtg/groupMutation.svelte.ts';
 	import type { InventoryGroup } from '#lib/inventory/types.ts';
@@ -820,6 +821,7 @@
 	let groupLink = $state<HTMLAnchorElement | null>(null);
 	let groupReturnTarget = $state<HTMLElement | null>(null);
 	let editingGroup = $state<{ group: InventoryGroup | null } | null>(null);
+	let importingCsv = $state(false);
 	let deletingGroup = $state<InventoryGroup | null>(null);
 
 	let assigningEntry = $derived(
@@ -1303,6 +1305,9 @@
 				<Button href="/api/v1/mtg/inventory/export" download variant="secondary">
 					{language.t('ui.Export.inventory.csv')}
 				</Button>
+				{#if hydrated}<Button variant="secondary" onclick={() => (importingCsv = true)}>
+						{language.t('inventoryImport.open')}
+					</Button>{/if}
 				{#if groupDirectory}<Button onclick={(event) => editGroup(null, event.currentTarget)}>
 						<Plus size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.New.box')}
 					</Button>{:else if selectedGroup}<Button variant="secondary" href={viewHref('cards')}>
@@ -1472,7 +1477,7 @@
 					initialIndex={currentWindow.query.offset}
 					onRange={(index) => lazyRange(index, index + 1, true)}
 					canonicalURL={new URL(effectiveInventoryUrl(page).href)}
-					dialogOpen={editingGroup !== null || deletingGroup !== null}
+					dialogOpen={editingGroup !== null || deletingGroup !== null || importingCsv}
 					onRename={editGroup}
 					onRemove={removeGroup}
 				/>{/key}
@@ -1970,6 +1975,11 @@
 			</p>{/if}
 	</div>
 
+	{#if importingCsv}<InventoryImportDialog
+			demo={!!page.data.demoSession}
+			onClose={() => (importingCsv = false)}
+			onImported={() => refreshInventory()}
+		/>{/if}
 	{#if editingGroup}<GroupEditor
 			group={editingGroup.group}
 			refresh={refreshInventory}

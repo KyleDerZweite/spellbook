@@ -70,7 +70,14 @@ def test_preview_preserves_current_import_defaults(
     with patch.object(inventory, "preview_import", AsyncMock(return_value=PREVIEW)) as preview:
         response = client.post(BASE + "/import/preview", json=body)
     assert response.status_code == 200 and response.json() == PREVIEW
-    preview.assert_awaited_once_with(ACTOR, body.get("text", ""))
+    preview.assert_awaited_once_with(
+        ACTOR,
+        body.get("text", ""),
+        None,
+        None,
+        body.get("defaultFinish"),
+        body.get("defaultCondition"),
+    )
     auth.validate_session.assert_awaited_once_with(TOKEN)
     prepare.assert_not_awaited()
 
@@ -95,6 +102,32 @@ def test_commit_uses_core_normalized_import_identity(
     auth.validate_session.assert_awaited_once_with(TOKEN)
 
 
+def test_csv_preview_and_commit_forward_format_and_profile(
+    routes: tuple[Any, Inventory, TestClient, AsyncMock],
+) -> None:
+    _, inventory, client, prepare = routes
+    inventory._catalog.resolve_catalog_candidates.return_value = []  # type: ignore[attr-defined]
+    response = client.post(
+        BASE + "/import/preview",
+        json={"text": "Count,Name,Edition,Collector Number\n2,Opt,xln,65", "format": "csv"},
+    )
+    assert response.status_code == 200
+    assert response.json()["detectedProfile"] == "moxfield"
+    assert response.json()["unresolved"][0]["reason"] == "No exact catalog match"
+    response = client.post(
+        BASE + "/import/commit",
+        json={"requestId": "r", "text": "Name\nOpt", "format": "csv", "profile": "generic"},
+    )
+    assert response.status_code == 200 and prepare.await_args is not None
+    assert prepare.await_args.args[1].import_input == {
+        "text": "Name\nOpt",
+        "finish": "nonfoil",
+        "condition": "NM",
+        "format": "csv",
+        "profile": "generic",
+    }
+
+
 @pytest.mark.parametrize(
     ("endpoint", "body", "message"),
     [
@@ -102,6 +135,10 @@ def test_commit_uses_core_normalized_import_identity(
         ("preview", {"defaultFinish": "etched"}, "Invalid finish: etched"),
         ("preview", {"defaultFinish": 1}, "value must be a string"),
         ("preview", {"defaultCondition": "mint"}, "Invalid condition: mint"),
+        ("preview", {"text": "x", "format": "xml"}, "Invalid format: xml"),
+        ("preview", {"text": "x", "format": "csv", "profile": "x"}, "Invalid profile: x"),
+        ("preview", {"text": "Name\nOpt\x00", "format": "csv"}, "CSV must not contain NUL bytes"),
+        ("commit", {"requestId": "r", "format": "csv", "profile": 1}, "Invalid profile: 1"),
         ("commit", {}, "requestId is required"),
         ("commit", {"requestId": "r", "text": None}, "text must be a string"),
         ("commit", {"requestId": "r", "defaultFinish": None}, "defaultFinish must be a string"),

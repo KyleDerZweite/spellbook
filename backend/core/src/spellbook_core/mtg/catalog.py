@@ -48,8 +48,11 @@ _FIELDS = (
 )
 
 
+UUID_PATTERN = re.compile(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}")
+
+
 def _uuid(value: str) -> str:
-    if not re.fullmatch(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}", value):
+    if not UUID_PATTERN.fullmatch(value):
         raise ValidationError("Invalid catalog card ID")
     return value
 
@@ -150,6 +153,15 @@ class Catalog:
         return {str(row[0]): str(row[1]) for row in rows if row[1]}
 
     async def resolve_catalog_candidates(self, line: Mapping[str, object]) -> list[CardDocument]:
+        scryfall_id = line.get("scryfallId")
+        if isinstance(scryfall_id, str) and UUID_PATTERN.fullmatch(scryfall_id):
+            async with transaction(self._pool, read_only=True) as tx:
+                try:
+                    return [await read_transaction_catalog_printing(tx, scryfall_id)]
+                except CatalogPrintingNotFoundError:
+                    pass
+        if not line.get("normalizedName"):
+            return []
         parameters: list[object] = [line["normalizedName"], str(line["name"]).lower()]
         printing = ""
         for key, column in [("setCode", "set_code"), ("collectorNumber", "collector_number")]:

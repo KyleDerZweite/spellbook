@@ -1,4 +1,4 @@
-"""Inventory/Groups HTTP adapters, including Arena import preview and commit."""
+"""Inventory/Groups HTTP adapters, including Arena and CSV import preview and commit."""
 
 import asyncio
 import math
@@ -17,8 +17,6 @@ from spellbook_core.mtg.inventory_query import InventoryQuery, normalize_invento
 from spellbook_core.validation import (
     INVENTORY_SOURCES,
     MISSING,
-    assert_condition,
-    assert_finish,
     normalize_quantity,
     normalize_source,
 )
@@ -386,12 +384,15 @@ def create_inventory_routes(auth: SessionAuth, inventory: Inventory, origin: str
         body: Annotated[dict[str, object], Depends(body_dependency(authenticated, 1048576))],
         actor: Annotated[Actor, Depends(authenticated)],
     ) -> Response:
-        finish = body.get("defaultFinish")
-        condition = body.get("defaultCondition")
-        assert_finish("nonfoil" if finish is None else finish)
-        assert_condition("NM" if condition is None else condition)
         return json_response(
-            await inventory.preview_import(actor, read_string(body.get("text", MISSING), "text"))
+            await inventory.preview_import(
+                actor,
+                read_string(body.get("text", MISSING), "text"),
+                body.get("format"),
+                body.get("profile"),
+                body.get("defaultFinish"),
+                body.get("defaultCondition"),
+            )
         )
 
     async def commit_import(
@@ -405,6 +406,8 @@ def create_inventory_routes(auth: SessionAuth, inventory: Inventory, origin: str
                 {
                     "requestId": read_string(body.get("requestId", MISSING), "requestId"),
                     "text": read_string(body.get("text", MISSING), "text"),
+                    "format": body.get("format"),
+                    "profile": body.get("profile"),
                     "defaultFinish": read_string(
                         body.get("defaultFinish", MISSING), "defaultFinish", "nonfoil"
                     ),
