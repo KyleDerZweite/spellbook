@@ -1,7 +1,7 @@
 # Repository verification and GitHub automation
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-02
 - Source of Truth: package scripts, Python project files, CI workflow, contribution policy
 - Update Triggers:
   - Local checks, `check:changed` selection, runtime pins, installed Python packages and canonical
@@ -46,7 +46,8 @@ them with the [CI classifier](../../scripts/ci-changes.mjs) and runs the same
 [`scripts/ci-checks.mjs`](../../scripts/ci-checks.mjs) entries as the selected CI jobs, including
 the CI Scope documentation checks. Fetch `origin` first so the merge base is current. It prints each
 command, then a summary of scopes and step outcomes, and exits nonzero when a step fails. Provision
-the machine yourself; the command does not install dependencies. Python package checks test
+the machine yourself; the command does not install dependencies except for `npm ci` inside
+`apps/mobile` when Mobile App is selected. Python package checks test
 installed non-editable wheels, and uv keeps an installed project until its `pyproject.toml` changes,
 so run `pnpm setup:python` after Python source changes; CI starts from fresh environments. A step
 whose tool is not on `PATH` or whose service is unconfigured is reported as not run, never as
@@ -394,15 +395,15 @@ deployment remain separate evidence.
 ## CI coverage
 
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs on pull requests, pushes to `main`
-and manual dispatch. It has four jobs. The short `CI Scope` job first runs the dependency-free
+and manual dispatch. It has five jobs. The short `CI Scope` job first runs the dependency-free
 [Markdown width check and fixtures](../../scripts/docs.mjs) for every change. It then runs the
 native [routing/workflow ownership tests](../../scripts/ci-changes.test.mjs) and
 [change classifier](../../scripts/ci-changes.mjs), without installing application dependencies. The
-three substantive jobs depend on successful classification and can run in parallel. Each job
+four substantive jobs depend on successful classification and can run in parallel. Each job
 provisions its tools, then runs
-`node scripts/ci-checks.mjs <scope|application|python-backend|workers>`; that script owns the check
-commands, prints a log group per command and fails the step when any command fails or cannot run.
-Python API/Core and Python Workers pass the CI Scope outputs as `CI_SCOPE` to select their
+`node scripts/ci-checks.mjs <scope|application|python-backend|workers|mobile>`; that script owns the
+check commands, prints a log group per command and fails the step when any command fails or cannot
+run. Python API/Core and Python Workers pass the CI Scope outputs as `CI_SCOPE` to select their
 conditional package checks. Python commands run through `uvx --from uv==0.12.23 uv`, as the root
 package scripts do:
 
@@ -411,6 +412,7 @@ package scripts do:
 | Application Checks | Prettier, explicit source boundaries and frontend TypeScript/Svelte checks, web unit tests, root `test:tooling`, `test:contracts`, `test:compose` | App/shared source and Scan worker changes                               |
 | Python API/Core    | Independent lock/frozen install, Ruff, strict Mypy, Core/API unit/host/Discovery tests, package builds and negative Python import checks          | API, Core, neutral contracts, migrations and shared Python tooling      |
 | Python Workers     | Lock consistency, Ruff lint/format and pytest for each affected Python project                                                                    | Catalog worker, Scan worker, or migrations used by Catalog worker tests |
+| Mobile App         | `npm ci`, generated API types check (`generate:api -- --check`), TypeScript and Android/iOS Metro export in `apps/mobile`                         | `apps/mobile/` source and `contracts/openapi.json`                      |
 
 The separate [Images workflow](../../.github/workflows/images.yml) runs only for version tags and
 publishes only after the tagged commit's newest `main` push CI run succeeded;
@@ -423,15 +425,16 @@ checker and six negative unittest cases. The worker job runs the same checker an
 pinned interpreter only when Python API/Core is unselected. Worker-only edits therefore enforce
 dependency rules without depending on the API/Core job. Scope tests run only in CI Scope, and Node
 boundary fixtures run only through Application Checks tooling. The scope job has a five-minute
-timeout; Application Checks, Python API/Core and Python Workers each have fifteen minutes.
+timeout; Application Checks, Python API/Core, Python Workers and Mobile App each have fifteen
+minutes. Mobile App uses Node from `frontend/.node-version` and its own npm lockfile.
 
 [Application Integration](../../.github/workflows/application-integration.yml) runs only via
-`workflow_dispatch`. It has one job with a thirty-minute timeout. It runs Python migration,
-guarded PostgreSQL checks for Decks and the shared Demo account, the web build, and `test:http`,
-`test:scan` and `test:sync` with the installed API and actual locked Scan worker. It creates and
-migrates an empty `spellbook_operators_demo` database in its disposable PostgreSQL 18 service for
-the guarded operator checks, separate from the application fixtures. Dispatch the workflow
-against the revision being verified, for example:
+`workflow_dispatch`. It has one job with a thirty-minute timeout. It runs Python migration, guarded
+PostgreSQL checks for Decks and the shared Demo account, the web build, and `test:http`, `test:scan`
+and `test:sync` with the installed API and actual locked Scan worker. It creates and migrates an
+empty `spellbook_operators_demo` database in its disposable PostgreSQL 18 service for the guarded
+operator checks, separate from the application fixtures. Dispatch the workflow against the revision
+being verified, for example:
 
 ```sh
 gh workflow run application-integration.yml --ref <branch-or-tag>
@@ -451,15 +454,19 @@ select both Application Checks and Python API/Core, including Discovery compatib
 `frontend/`, `backend/` and `scripts/` source paths select Application Checks. Migration paths under
 `backend/drizzle/`, including the legacy frontend path, select Application Checks, Python API/Core,
 the state package step and Catalog worker tests. `backend/workers/catalog/` selects Catalog tests;
-`backend/workers/scan/` selects Application Checks and Scan worker tests. Known documentation alone
-selects no substantive automatic job. JS workspace/lockfile changes select Application Checks
-without forcing Python. CI/workflow files, unknown paths, manual lightweight CI runs or unavailable
-comparisons select every automatic suite. The automatic workflow has no path filter and avoids
-GitHub's path-filter limits. New pushes cancel obsolete runs of the same PR or main branch; manual
-CI dispatches use unique concurrency groups and remain independent.
+`backend/workers/scan/` selects Application Checks and Scan worker tests. `apps/mobile/` selects
+only Mobile App; `contracts/openapi.json` also selects it alongside Application Checks and Python
+API/Core, and `frontend/.node-version` selects both Application Checks and Mobile App. Known
+documentation alone selects no substantive automatic job. JS workspace/lockfile changes select
+Application Checks without forcing Python. CI/workflow files, unknown paths, manual lightweight CI
+runs or unavailable comparisons
+select every automatic suite. The automatic workflow has no path filter and avoids GitHub's
+path-filter limits. New pushes cancel obsolete runs of the same PR or main branch; manual CI
+dispatches use unique concurrency groups and remain independent.
 
 If repository protection later requires status checks, include `CI Scope` alongside Application
-Checks, Python API/Core and Python Workers. A failed classifier skips dependent jobs, and
+Checks, Python API/Core, Python Workers and Mobile App. A failed classifier skips dependent jobs,
+and
 [GitHub accepts skipped jobs as successful checks](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions).
 Requiring descendants alone does not establish successful classification. This workflow change does
 not alter repository protection settings.
@@ -486,11 +493,11 @@ recovery.
 The [Wayfinder map](https://github.com/KyleDerZweite/spellbook/issues/194) tracks unresolved
 recommendations for protected runtime ownership and graceful recovery, one acceptance evidence
 manifest per integration and verified worktree closeout. Concise Agent instructions and targeted
-tool output were selected for
-[PR 220](https://github.com/KyleDerZweite/spellbook/pull/220); the rules below own evidence
-handling. [Issue #217](https://github.com/KyleDerZweite/spellbook/issues/217) owns the acceptance
-evidence manifest proposal; reuse that issue rather than creating duplicate tracking. No common
-manifest, stop helper, CI change or automatic cleanup is selected by this planning record. Existing
+tool output were selected for [PR 220](https://github.com/KyleDerZweite/spellbook/pull/220); the
+rules below own evidence handling.
+[Issue #217](https://github.com/KyleDerZweite/spellbook/issues/217) owns the acceptance evidence
+manifest proposal; reuse that issue rather than creating duplicate tracking. No common manifest,
+stop helper, CI change or automatic cleanup is selected by this planning record. Existing
 process-safety constraints apply now. Worktree closeout requires the runtime-ownership and evidence
 contracts to be settled; unfinished and user-owned work remains preserved.
 
@@ -643,19 +650,18 @@ State, Catalog and Scan. npm groups production and development minor/patch updat
 multi-directory [`uv` ecosystem](https://docs.astral.sh/uv/guides/integration/dependabot/) entry
 with separate development and production patch groups (`python-dev-patch` and `python-prod-patch`),
 keeping majors, pre-1.0 minors and GitHub Actions updates individually reviewable. Python entries
-use `uv` so updates include `uv.lock` alongside changed dependency requirements. Core, API and
-State accept uv `>=0.12.23,<0.14`
-so the native Dependabot updater can use its uv 0.13 toolchain. Local and CI commands remain pinned
-to uv 0.12.23; lock compatibility must pass with both that pin and the observed Dependabot version
-before changing the supported range. Core, API and State require Python `>=3.14.8,<3.15`. The hosted
-updater broadens exact patch requirements and selects its own 3.14 interpreter, so an exact
-`==3.14.8` requirement blocked every hosted update. The range lets hosted generation proceed, while
-CI, `uv python install`, Dockerfile base images and local commands keep the exact 3.14.8 patch.
-Regenerate locks locally with the pinned uv command and explicit `--python 3.14.8` when a hosted
-update fails. The `pip` ecosystem can update `pyproject.toml` alone, leaving the committed uv lock
-stale and failing CI's `uv lock --check` before package checks run. These pull requests require
-passing CI and review; agent merges require explicit owner authorization. No repository workflow
-auto-merges them.
+use `uv` so updates include `uv.lock` alongside changed dependency requirements. Core, API and State
+accept uv `>=0.12.23,<0.14` so the native Dependabot updater can use its uv 0.13 toolchain. Local
+and CI commands remain pinned to uv 0.12.23; lock compatibility must pass with both that pin and the
+observed Dependabot version before changing the supported range. Core, API and State require Python
+`>=3.14.8,<3.15`. The hosted updater broadens exact patch requirements and selects its own 3.14
+interpreter, so an exact `==3.14.8` requirement blocked every hosted update. The range lets hosted
+generation proceed, while CI, `uv python install`, Dockerfile base images and local commands keep
+the exact 3.14.8 patch. Regenerate locks locally with the pinned uv command and explicit
+`--python 3.14.8` when a hosted update fails. The `pip` ecosystem can update `pyproject.toml` alone,
+leaving the committed uv lock stale and failing CI's `uv lock --check` before package checks run.
+These pull requests require passing CI and review; agent merges require explicit owner
+authorization. No repository workflow auto-merges them.
 
 ### Authorized maintenance continuation on 2026-10-27
 

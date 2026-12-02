@@ -64,8 +64,10 @@ test('entries follow the CI job conditions', () => {
 		'scope',
 		'application',
 		'python-backend',
-		'workers'
+		'workers',
+		'mobile'
 	]);
+	assert.deepEqual(select('apps/mobile/app/index.tsx'), ['scope', 'mobile']);
 });
 
 const node = (code) => `node -e "process.exit(${code})"`;

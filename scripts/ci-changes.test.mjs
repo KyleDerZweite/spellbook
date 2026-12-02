@@ -20,21 +20,24 @@ const app = {
 	worker: false,
 	scan_worker: false,
 	python_backend: false,
-	state_worker: false
+	state_worker: false,
+	mobile: false
 };
 const all = {
 	application: true,
 	worker: true,
 	scan_worker: true,
 	python_backend: true,
-	state_worker: true
+	state_worker: true,
+	mobile: true
 };
 const none = {
 	application: false,
 	worker: false,
 	scan_worker: false,
 	python_backend: false,
-	state_worker: false
+	state_worker: false,
+	mobile: false
 };
 
 // Each command of a ci-checks entry as `<working directory>: <command>`.
@@ -72,7 +75,7 @@ test('application integration runs only on dispatch and keeps its complete comma
 	assert.match(integration, /name: Stop the owned Scan worker\n\s+if: always\(\)/);
 });
 
-test('automatic CI runs only the four scoped jobs', () => {
+test('automatic CI runs only the five scoped jobs', () => {
 	const source = workflow('ci.yml');
 	const script = readFileSync(new URL('./ci-checks.mjs', import.meta.url), 'utf8');
 	assert.match(triggers(source), /^\s*push:/m);
@@ -88,11 +91,11 @@ test('automatic CI runs only the four scoped jobs', () => {
 	}
 	assert.deepEqual(
 		[...source.matchAll(/^    name: (.+)$/gm)].map(([, name]) => name),
-		['CI Scope', 'Application Checks', 'Python API/Core', 'Python Workers']
+		['CI Scope', 'Application Checks', 'Python API/Core', 'Python Workers', 'Mobile App']
 	);
 	assert.deepEqual(
 		[...source.split(/^jobs:\n/m)[1].matchAll(/^  ([\w-]+):$/gm)].map(([, id]) => id),
-		['changes', 'frontend-lint-unit', 'python-backend', 'worker-tests']
+		['changes', 'frontend-lint-unit', 'python-backend', 'worker-tests', 'mobile']
 	);
 	const scope = job(source, 'changes');
 	assert.match(scope, /run: node scripts\/ci-checks.mjs scope\n/);
@@ -116,7 +119,14 @@ test('automatic CI runs only the four scoped jobs', () => {
 		assert.ok(commands('application').includes(`frontend: pnpm ${command}`), command);
 	assert.ok(commands('application').includes('.: pnpm --dir frontend check'));
 	assert.ok(!commands('application').some((command) => /: pnpm check$/.test(command)));
-	for (const key of ['application', 'worker', 'scan_worker', 'python_backend', 'state_worker'])
+	for (const key of [
+		'application',
+		'worker',
+		'scan_worker',
+		'python_backend',
+		'state_worker',
+		'mobile'
+	])
 		assert.ok(scope.includes(`${key}: \${{ steps.scope.outputs.${key} }}`), key);
 	assert.match(
 		source,
@@ -173,6 +183,16 @@ test('automatic CI runs only the four scoped jobs', () => {
 			scope
 		);
 	assert.throws(() => entries.workers(), /CI_SCOPE/);
+	const mobile = job(source, 'mobile');
+	assert.match(mobile, /if: needs.changes.outputs.mobile == 'true'/);
+	assert.match(mobile, /node-version-file: frontend\/.node-version/);
+	assert.match(mobile, /run: node scripts\/ci-checks.mjs mobile\n/);
+	assert.deepEqual(commands('mobile'), [
+		'apps/mobile: npm ci',
+		'apps/mobile: npm run generate:api -- --check',
+		'apps/mobile: npm run typecheck',
+		'apps/mobile: npm run export'
+	]);
 });
 
 test('lint only formats while tooling owns the Node boundary fixtures', () => {
@@ -313,8 +333,19 @@ test('source changes select their consumers, including SQL and Scan cross-projec
 	assert.deepEqual(classifyPaths(['worker/uv.lock', 'scan-worker/tests/test_scan.py']), {
 		...all,
 		python_backend: false,
-		state_worker: false
+		state_worker: false,
+		mobile: false
 	});
+	assert.deepEqual(classifyPaths(['apps/mobile/src/api.ts', 'apps/mobile/package-lock.json']), {
+		...none,
+		mobile: true
+	});
+	assert.deepEqual(classifyPaths(['contracts/openapi.json']), {
+		...app,
+		python_backend: true,
+		mobile: true
+	});
+	assert.deepEqual(classifyPaths(['contracts/README.md', 'apps/mobile/README.md']), none);
 });
 
 test('shared workflow/toolchain and unknown files select every automatic suite', () => {
@@ -442,7 +473,7 @@ test('CLI writes literal booleans to GitHub outputs without dependencies', () =>
 		});
 		assert.equal(
 			readFileSync(output, 'utf8'),
-			'application=false\nworker=false\nscan_worker=false\npython_backend=false\nstate_worker=false\n'
+			'application=false\nworker=false\nscan_worker=false\npython_backend=false\nstate_worker=false\nmobile=false\n'
 		);
 	});
 });
@@ -469,13 +500,13 @@ test('application consumers retain automatic checks', () => {
 });
 
 test('JavaScript manifests do not run unrelated Python suites', () => {
-	for (const path of [
-		'package.json',
-		'pnpm-lock.yaml',
-		'pnpm-workspace.yaml',
-		'frontend/.node-version'
-	])
+	for (const path of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'])
 		assert.deepEqual(classifyPaths([path]), app, path);
+	assert.deepEqual(
+		classifyPaths(['frontend/.node-version']),
+		{ ...app, mobile: true },
+		'frontend/.node-version'
+	);
 });
 
 test('Python-only API/core changes and shared contracts select Python checks', () => {
@@ -498,8 +529,10 @@ test('Python-only API/core changes and shared contracts select Python checks', (
 			},
 			path
 		);
-	for (const path of ['contracts/openapi.json', 'contracts/fixtures/wire.json'])
-		assert.deepEqual(classifyPaths([path]), { ...app, python_backend: true }, path);
+	assert.deepEqual(classifyPaths(['contracts/fixtures/wire.json']), {
+		...app,
+		python_backend: true
+	});
 	assert.deepEqual(classifyPaths(['backend/api/README.md', 'backend/core/README.md']), none);
 	const source = workflow('ci.yml');
 	assert.match(source, /name: Python API\/Core/);
