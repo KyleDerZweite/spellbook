@@ -1,6 +1,10 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { physicalBoxCondition } from '#lib/mtg/physical-box-form.ts';
-import { isPhysicalBoxId, type PhysicalBox } from '@spellbook/contracts/physical-boxes.ts';
+import {
+	isPhysicalBoxId,
+	type PhysicalBox,
+	type PhysicalBoxContents
+} from '@spellbook/contracts/physical-boxes.ts';
 import { ValidationError } from '@spellbook/contracts/validation.ts';
 import { requireSameOrigin } from '#lib/server/auth/local.ts';
 import { RemoteError, RequestConflictError } from '#lib/server/remote/errors.ts';
@@ -10,11 +14,20 @@ const isValidation = (status: number) => status === 400 || status === 422;
 const apiPath = '/api/v1/mtg/physical-boxes';
 const pagePath = '/settings/physical-boxes';
 
-export const load: PageServerLoad = async ({ locals, setHeaders }) => {
+export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
 	setHeaders({ 'Cache-Control': 'private, no-store' });
 	if (!locals.user) redirect(303, '/auth/login?returnTo=/settings/physical-boxes');
+	const box = url.searchParams.get('box') ?? '';
+	// Allocations are server-owned; the local Demo registry has no contents to show.
+	const contents =
+		isPhysicalBoxId(box) && !locals.demoSession
+			? await locals.api.request<PhysicalBoxContents | null>(`${apiPath}/${box}/contents`, {
+					allowNotFound: true
+				})
+			: null;
 	return {
 		boxes: await locals.api.request<PhysicalBox[]>(apiPath),
+		contents,
 		requestId: crypto.randomUUID()
 	};
 };

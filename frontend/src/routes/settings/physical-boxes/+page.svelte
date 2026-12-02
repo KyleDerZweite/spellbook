@@ -140,7 +140,29 @@
 			</button>
 		{:else}<a href={`/settings/physical-boxes/${box.id}/label.svg`} download>
 				{language.t('physicalBoxes.label')}
-			</a>{/if}
+			</a>
+			{@const contents = data.contents?.box.id === box.id ? data.contents : null}
+			<a
+				href={contents ? '/settings/physical-boxes' : `?box=${box.id}#box-${box.id}`}
+				aria-expanded={!!contents}
+			>
+				{language.t(contents ? 'physicalBoxes.hideContents' : 'physicalBoxes.showContents')}
+			</a>
+			{#if contents}
+				<h3>{language.t('physicalBoxes.contentsTitle', { total: contents.totalQuantity })}</h3>
+				{#if contents.items.length}
+					<ul>
+						{#each contents.items as item (item.entryId)}
+							<li>
+								<a href={`/mtg/inventory/${item.entryId}`}>{item.name}</a>
+								{item.setCode.toUpperCase()} · {item.finish} · {item.condition} · {item.quantity}
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p>{language.t('physicalBoxes.contentsEmpty')}</p>
+				{/if}
+			{/if}{/if}
 		<form
 			onsubmit={saveLocally}
 			use:enhance={({ cancel }) => {

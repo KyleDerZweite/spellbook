@@ -29,6 +29,7 @@ from spellbook_core.fingerprint import mutation_fingerprint
 from spellbook_core.models import Actor
 from spellbook_core.mtg.catalog import Catalog
 from spellbook_core.mtg.errors import (
+    AllocationConflictError,
     InventoryCountError,
     InventoryNotFoundError,
     InventoryQuantityChangedError,
@@ -295,10 +296,15 @@ def test_group_name_validates_utf16_bound_and_codepoint_length() -> None:
     asyncio.run(scenario())
 
 
-def transaction_double(row: _EntryRow | None = ROW) -> AsyncMock:
+def transaction_double(row: _EntryRow | None = ROW, allocated: int = 0) -> AsyncMock:
     tx = AsyncMock()
     tx.execute.return_value.fetchone.return_value = (INVENTORY, "7")
     tx.execute.return_value.fetchall.return_value = []
+    allocations = AsyncMock()
+    allocations.fetchone.return_value = (allocated,)
+    tx.execute.side_effect = lambda sql, *_: (
+        allocations if "physical_box_allocations" in sql else tx.execute.return_value
+    )
     # Psycopg cursor construction is synchronous, its context manager is asynchronous.
     cursor = AsyncMock()
     cursor.fetchone.return_value = row
@@ -411,6 +417,25 @@ def test_stale_notes_and_quantity_fail_before_mutation() -> None:
             )
         with pytest.raises(InventoryNotFoundError):
             await apply(inventory, transaction_double(None), {"op": "remove", "entryId": ENTRY})
+
+    asyncio.run(scenario())
+
+
+def test_patch_below_physical_allocation_conflicts_before_mutation() -> None:
+    async def scenario() -> None:
+        inventory = application()
+        tx = transaction_double(allocated=2)
+        with pytest.raises(AllocationConflictError) as caught:
+            await apply(
+                inventory, tx, cast(Operation, {"op": "patch", "entryId": ENTRY, "quantity": 1})
+            )
+        assert (caught.value.allocated_quantity, caught.value.requested_quantity) == (2, 1)
+        assert not any(
+            call.args[0].startswith(("UPDATE", "DELETE")) for call in tx.execute.await_args_list
+        )
+        operation = cast(Operation, {"op": "patch", "entryId": ENTRY, "quantity": 2})
+        ack = await apply(inventory, transaction_double(allocated=2), operation)
+        assert ack["changes"][0]["quantity"] == 2
 
     asyncio.run(scenario())
 

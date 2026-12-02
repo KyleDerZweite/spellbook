@@ -58,6 +58,15 @@ export class InventoryQuantityChangedError extends ValidationError {
 		super(message);
 	}
 }
+export class AllocationConflictError extends ValidationError {
+	constructor(
+		readonly allocatedQuantity: number,
+		readonly requestedQuantity: number,
+		message = 'Copies are allocated to Physical Boxes.'
+	) {
+		super(message);
+	}
+}
 export class DescriptionConflictError extends ValidationError {
 	constructor(
 		readonly latest: { description: string; descriptionRevision: string },
@@ -126,6 +135,16 @@ export function decodeRemoteError(status: number, value: unknown, domain?: Error
 		)
 			return new DescriptionConflictError(
 				{ description: body.description, descriptionRevision: body.descriptionRevision },
+				message
+			);
+		if (
+			kind === 'AllocationConflict' &&
+			Number.isSafeInteger(body.allocatedQuantity) &&
+			Number.isSafeInteger(body.requestedQuantity)
+		)
+			return new AllocationConflictError(
+				body.allocatedQuantity as number,
+				body.requestedQuantity as number,
 				message
 			);
 		if (kind === 'RequestConflict') return new RequestConflictError(message);

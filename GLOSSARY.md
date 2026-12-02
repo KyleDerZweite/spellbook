@@ -185,11 +185,11 @@ physical Boxes without adding to total ownership. Unknown source or placement re
 _Avoid_: Inventory intake, automatic ownership increase
 
 **Physical box**: An account-owned real storage container with a stable identity independent of its
-sorter slot. Spellbook records its name and optional sort condition for Cardstation preview. Future
-tracking allocates quantities per Inventory entry and Physical Box. _Avoid_: Virtual Inventory Box,
-Inventory group, display position, Inventory entry
+sorter slot. Spellbook records its name, optional sort condition and the quantity of each Inventory
+entry allocated to it. _Avoid_: Virtual Inventory Box, Inventory group, display position, Inventory
+entry
 
-**Unallocated quantity**: A proposed portion of an owned Inventory entry not yet assigned to a known
+**Unallocated quantity**: The derived portion of an owned Inventory entry not assigned to a known
 physical Box. It is not a new owned copy or proof of its current physical location. _Avoid_: Missing
 Inventory, automatically available source
 

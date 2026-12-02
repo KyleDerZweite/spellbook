@@ -1,8 +1,8 @@
 # Cardstation filter and physical Box label interface
 
-- Status: Physical Box preview interface implemented; quantity allocation and online sorting
+- Status: Physical Box preview interface and manual quantity allocation implemented; online sorting
   proposed
-- Last Reviewed: 2026-11-24
+- Last Reviewed: 2026-12-02
 - Source of Truth: accepted Cardstation modes in
   [ADR-0030](../decisions/0030-cardstation-physical-storage.md), current Inventory group behavior,
   [OpenAPI](../../contracts/openapi.json), and the accepted preview scope in
@@ -21,16 +21,16 @@
   - [QR Auth](../architecture/auth.md)
   - [Cardstation ADR-0001](https://github.com/KyleDerZweite/spellbook-cardstation/blob/main/docs/adr/0001-offline-first-operating-modes.md)
 
-Spellbook owns the account's Physical Box registry and printable labels for Cardstation preview.
-Cardstation owns the local offline editor, slot confirmation and preview. Quantity allocation and
-online sorting are deferred.
+Spellbook owns the account's Physical Box registry, printable labels and manual quantity allocation.
+Cardstation owns the local offline editor, slot confirmation and preview. Online sorting and
+reconciliation are deferred.
 
 ## Current UI and strict separation
 
 | User-facing concept                    | Currently available                                              | Proposed later responsibility                                       |
 | -------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- |
 | **Boxes** in Inventory                 | Virtual, overlapping groups of whole entries                     | Keep unchanged and separately named                                 |
-| **Physical Boxes** / storage locations | Account-owned registry, sort conditions and SVG labels           | Quantity allocation and reconciliation                              |
+| **Physical Boxes** / storage locations | Registry, sort conditions, SVG labels, manual quantity moves     | Machine-confirmed relocation and reconciliation                     |
 | **Sort filters**                       | Inventory/Catalog search filters exist, but are query predicates | Device-executable rule snapshots with explicit slot mapping         |
 | **QR sign-in**                         | Short-lived, one-use credential for authentication               | Never reuse as physical Box identification                          |
 | **Scan review**                        | Authenticated upload, result and explicit new-inventory commit   | Reuse review concepts for new-only intake, not as location transfer |
@@ -114,10 +114,10 @@ foreign UUIDs receive the same 404. An account owner's session can also list Box
 { "name": "Blue cards", "requestId": "efe8899c-ef69-44d8-b07c-021a87631c61" }
 ```
 
-Retrying the same name and request UUID under the same account returns the original creation
-result. Changing the name with the same request UUID returns 409. PATCH accepts `name`,
-`condition`, or both. An explicit `null` clears the condition and omitted fields retain their
-values. Registry responses use `Cache-Control: private, no-store`.
+Retrying the same name and request UUID under the same account returns the original creation result.
+Changing the name with the same request UUID returns 409. PATCH accepts `name`, `condition`, or
+both. An explicit `null` clears the condition and omitted fields retain their values. Registry
+responses use `Cache-Control: private, no-store`.
 
 ### QR payload
 
@@ -132,30 +132,70 @@ and a short ID. The QR payload carries the format version and Box ID. It grants 
 provides no evidence of physical presence, capacity, contents or placement. Authentication uses the
 separate linked-device session flow.
 
-### Future quantity allocation
+### Quantity allocation and manual relocation
 
-Inventory entries already own Printing, Finish and Condition; allocation should reference that
-identity rather than invent individual Physical Copy IDs. For each Inventory entry, the future
-invariant is:
+Allocation references the Inventory entry, which already owns Printing, Finish and Condition, rather
+than individual Physical Copy IDs. For each Inventory entry:
 
 ```text
 owned_quantity = unallocated_quantity + sum(allocated_quantity_by_physical_box)
 ```
 
-A transfer from a known source to a known destination preserves `owned_quantity`. If the source is
-unknown, the system asks for clarification or uses an explicitly reconciled unallocated source; it
-must not quietly subtract from an arbitrary Box. Box candidate matching around 90% is only a
-**prompt** and must consider partial stacks and competing Boxes.
+Spellbook stores only positive per-Box rows and derives `unallocated_quantity`. Existing entries
+start fully unallocated. Inventory **Boxes** (groups) are unaffected. An owner moves copies with
+`POST /api/v1/mtg/physical-boxes/relocations`:
+
+```json
+{
+  "requestId": "efe8899c-ef69-44d8-b07c-021a87631c61",
+  "entryId": "8c0b8a4e-1d1f-4c38-9a8e-3f0e5d6c7b21",
+  "fromBoxId": null,
+  "toBoxId": "6f107d8b-8f65-4f4e-9834-70b5d4b86612",
+  "quantity": 2
+}
+```
+
+A `null` or omitted `fromBoxId` assigns unallocated copies, and a `null` or omitted `toBoxId`
+unallocates them. The two must differ. A move never changes the owned quantity. Moving the last copy
+out of a Box deletes its row. Requesting more than the source holds returns 409 `AllocationConflict`
+with `allocatedQuantity` (the copies available at the source) and `requestedQuantity`. The response
+carries the updated entry summary. Spellbook stores one receipt per account and `requestId`: the
+same payload replays the original acknowledgement, and a different payload returns 409
+`RequestConflict`.
+
+`GET /api/v1/mtg/inventory/{entryId}/physical-allocations` returns `ownedQuantity`,
+`allocatedQuantity`, `unallocatedQuantity` and the per-Box rows.
+`GET /api/v1/mtg/physical-boxes/{boxId}/contents` lists the entries allocated to one Box. Both are
+owner-only, return the same 404 for missing and foreign IDs, and use
+`Cache-Control: private, no-store`. Linked device sessions receive 403.
+
+Removing an Inventory entry deletes the entry and cascades its allocations. This applies to
+`remove`, to setting or patching quantity to zero or less, and to a bulk `decrement` that reaches or
+overshoots zero. Reducing quantity to a positive number below the allocated total, including by a
+bulk `decrement`, returns 409 `AllocationConflict` with `allocatedQuantity` and `requestedQuantity`
+until the owner unallocates or relocates enough copies. Allocation and Inventory writes serialize on
+the account's profile row.
+
+The Inventory entry page shows a **Physical Storage** section with the summary, the current Boxes
+and a move form. **Settings > Physical Boxes** can expand a Box to list its contents with links to
+each entry. The shared Demo keeps only its local registry and has no allocations.
+
+Future online sorting must preserve the same invariant. If the source is unknown, the system asks
+for clarification or uses an explicitly reconciled unallocated source; it must not quietly subtract
+from an arbitrary Box. Box candidate matching around 90% is only a **prompt** and must consider
+partial stacks and competing Boxes.
 
 ## Screen states and acceptance
 
-| Screen                       | Draft / success                                                 | Uncertain / blocked behavior                                                      |
-| ---------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Offline rule editor          | Dirty draft, preview, validated snapshot, running read-only     | Unknown classifier value routes to configured fallback; missing slot blocks Start |
-| Physical Box directory       | Create, rename, set or clear condition, and print an SVG label  | Account mismatch denied without revealing metadata                                |
-| Physical Box detail (future) | Recorded quantity and last reconciled observation               | Show stale, unknown or unresolved counts separately                               |
-| Job setup (future)           | Select existing box IDs and saved preset, inspect rule snapshot | Missing/ambiguous QR or moved Box requires operator attention                     |
-| Completion/review (future)   | Explicit confirmed relocation and unchanged Inventory total     | Jam, duplicate event, uncertain source or output cannot commit silently           |
+| Screen                     | Draft / success                                                 | Uncertain / blocked behavior                                                      |
+| -------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Offline rule editor        | Dirty draft, preview, validated snapshot, running read-only     | Unknown classifier value routes to configured fallback; missing slot blocks Start |
+| Physical Box directory     | Create, rename, set or clear condition, and print an SVG label  | Account mismatch denied without revealing metadata                                |
+| Physical Box contents      | Allocated entries and total, linked to each entry               | Missing or foreign Box shows no contents                                          |
+| Entry Physical Storage     | Owned, allocated and unallocated counts; manual move form       | Over-allocation and reused request IDs show a conflict without changing counts    |
+| Reconciliation (future)    | Last reconciled observation                                     | Show stale, unknown or unresolved counts separately                               |
+| Job setup (future)         | Select existing box IDs and saved preset, inspect rule snapshot | Missing/ambiguous QR or moved Box requires operator attention                     |
+| Completion/review (future) | Explicit confirmed relocation and unchanged Inventory total     | Jam, duplicate event, uncertain source or output cannot commit silently           |
 
 The Spellbook registry has English and German UI. Cardstation preview uses its local UI for slot
 confirmation and rules.
@@ -168,11 +208,11 @@ confirmation and rules.
 - **Later:** New-card intake under
   [Cardstation #27](https://github.com/KyleDerZweite/spellbook-cardstation/issues/27).
 - **Preview:** Physical Box registry, conditions, labels and account-scoped lookup under
-  [Spellbook #197](https://github.com/KyleDerZweite/spellbook/issues/197). Preview does not actuate,
-  allocate stock or transfer Inventory.
-- **Later:** Per-Box quantities and online relocation under
+  [Spellbook #197](https://github.com/KyleDerZweite/spellbook/issues/197). Preview does not actuate.
+- **Now:** Manual per-Box quantities and relocation under
+  [Spellbook #196](https://github.com/KyleDerZweite/spellbook/issues/196).
+- **Later:** Machine-driven online relocation under
   [Cardstation #28](https://github.com/KyleDerZweite/spellbook-cardstation/issues/28) and existing
-  Spellbook issues [#196](https://github.com/KyleDerZweite/spellbook/issues/196),
-  [#199](https://github.com/KyleDerZweite/spellbook/issues/199),
+  Spellbook issues [#199](https://github.com/KyleDerZweite/spellbook/issues/199),
   [#200](https://github.com/KyleDerZweite/spellbook/issues/200) and
   [#201](https://github.com/KyleDerZweite/spellbook/issues/201).
