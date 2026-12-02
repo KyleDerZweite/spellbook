@@ -5,6 +5,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
 	import WorkspaceHeader from '#lib/components/layout/WorkspaceHeader.svelte';
+	import TooltipButton from '#lib/components/ui/tooltip/TooltipButton.svelte';
 	import DashboardInsights from '#lib/components/dashboard/DashboardInsights.svelte';
 	import { historyBoundaryTimer } from '#lib/valuation/history-boundary.ts';
 	import MetricCards from '#lib/components/dashboard/MetricCards.svelte';
@@ -67,11 +68,18 @@
 <div class="workspace-container dashboard-page">
 	<SavedStateStatus resource={subscription} />
 	<WorkspaceHeader title={language.t('ui.Dashboard')} variant="overview">
-		{#snippet actions()}<a href="/mtg/inventory" class="btn btn-secondary btn-sm">
-				<Archive size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.View.inventory')}
-			</a><a href="/mtg/search" class="btn btn-primary btn-sm">
-				<Plus size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.Add.cards')}
-			</a>{/snippet}
+		{#snippet actions()}<TooltipButton
+				label={language.t('ui.View.inventory')}
+				href="/mtg/inventory"
+			>
+				<Archive size={18} aria-hidden="true" />
+			</TooltipButton><TooltipButton
+				label={language.t('ui.Add.cards')}
+				variant="primary"
+				href="/mtg/search"
+			>
+				<Plus size={18} aria-hidden="true" />
+			</TooltipButton>{/snippet}
 	</WorkspaceHeader>
 	{#if loadError}
 		<div class="dashboard-empty" role="alert">

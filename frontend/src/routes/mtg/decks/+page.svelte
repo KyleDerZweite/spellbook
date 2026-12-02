@@ -32,6 +32,7 @@
 		type DeckSubmission
 	} from '#lib/decks/save-lifecycle.ts';
 	import Button from '#lib/components/ui/button/Button.svelte';
+	import TooltipButton from '#lib/components/ui/tooltip/TooltipButton.svelte';
 	import WorkspaceHeader from '#lib/components/layout/WorkspaceHeader.svelte';
 	import DeckTokens from '#lib/components/decks/DeckTokens.svelte';
 	import DeckEntries from '#lib/components/decks/DeckEntries.svelte';
@@ -877,13 +878,13 @@
 		{#snippet actions()}
 			<div class="deck-picker">
 				{#if selectedDeck}
-					<Button
+					<TooltipButton
+						label={language.t('playtest.title')}
 						href={`/mtg/decks/${selectedDeck.id}/playtest`}
-						variant="secondary"
 						disabled={data.demoDeckChanged}
 					>
-						<Play size={16} aria-hidden="true" class="shrink-0" />{language.t('playtest.title')}
-					</Button>
+						<Play size={18} aria-hidden="true" />
+					</TooltipButton>
 					<ActionMenu
 						label={language.t('ui.Deck.actions')}
 						iconOnly
@@ -980,15 +981,17 @@
 				{/if}
 				{#if !selectedDeck}{#if routePage.data.demoSession}<p>
 							{language.t('demo.importDisabled')}
-						</p>{:else}<Button href="/mtg/decks/import" variant="secondary">
-							<Upload size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.Import.deck')}
-						</Button>{/if}<Button
+						</p>{:else}<TooltipButton label={language.t('ui.Import.deck')} href="/mtg/decks/import">
+							<Upload size={18} aria-hidden="true" />
+						</TooltipButton>{/if}<TooltipButton
+						label={language.t('ui.New.deck')}
+						variant="primary"
 						href={flowHref('create')}
 						onclick={openCreate}
 						disabled={busy || deletedTarget}
 					>
-						<Plus size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.New.deck')}
-					</Button>{/if}
+						<Plus size={18} aria-hidden="true" />
+					</TooltipButton>{/if}
 			</div>
 		{/snippet}
 	</WorkspaceHeader>

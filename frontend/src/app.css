@@ -415,8 +415,19 @@ button:disabled {
 		text-decoration: none;
 		cursor: pointer;
 		transition:
-			background-color 150ms ease,
-			border-color 150ms ease;
+			background-color 120ms ease,
+			border-color 120ms ease,
+			color 120ms ease,
+			transform 120ms ease;
+	}
+
+	.btn:active:not(:disabled, [aria-disabled='true']),
+	.btn-gold:active:not(:disabled) {
+		transform: scale(0.97);
+	}
+
+	.btn-icon > svg {
+		flex-shrink: 0;
 	}
 
 	.btn-primary,
@@ -612,6 +623,11 @@ button:disabled {
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+
+	.btn:active,
+	.btn-gold:active {
+		transform: none;
 	}
 }
 

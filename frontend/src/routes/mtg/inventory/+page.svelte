@@ -2,9 +2,12 @@
 	import { useLanguage } from '#lib/i18n/context.ts';
 	const language = useLanguage();
 	import Archive from '@lucide/svelte/icons/archive';
+	import Download from '@lucide/svelte/icons/download';
+	import FolderPlus from '@lucide/svelte/icons/folder-plus';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
+	import Upload from '@lucide/svelte/icons/upload';
 	import X from '@lucide/svelte/icons/x';
 	import type { HistoricalHoldingIdentity } from '@spellbook/contracts/inventory-value.ts';
 	import SavedStateStatus from '#lib/saved-state/SavedStateStatus.svelte';
@@ -27,6 +30,7 @@
 	} from '#lib/demo/inventory.ts';
 	import WorkspaceHeader from '#lib/components/layout/WorkspaceHeader.svelte';
 	import Button from '#lib/components/ui/button/Button.svelte';
+	import TooltipButton from '#lib/components/ui/tooltip/TooltipButton.svelte';
 	import NativeRangeNavigation from '#lib/components/ui/pagination/NativeRangeNavigation.svelte';
 	import { restoreInitialBrowsePosition } from '#lib/browsing/viewport.ts';
 	import {
@@ -1302,19 +1306,39 @@
 					{language.t('ui.sets')}
 				</p>{/snippet}
 			{#snippet actions()}
-				<Button href="/api/v1/mtg/inventory/export" download variant="secondary">
-					{language.t('ui.Export.inventory.csv')}
-				</Button>
-				{#if hydrated}<Button variant="secondary" onclick={() => (importingCsv = true)}>
-						{language.t('inventoryImport.open')}
-					</Button>{/if}
-				{#if groupDirectory}<Button onclick={(event) => editGroup(null, event.currentTarget)}>
-						<Plus size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.New.box')}
-					</Button>{:else if selectedGroup}<Button variant="secondary" href={viewHref('cards')}>
-						{language.t('ui.Assign.cards')}
-					</Button>{:else}<Button href="/mtg/search" onclick={openSearch}>
-						<Plus size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.Add.cards')}
-					</Button>{/if}{/snippet}
+				<TooltipButton
+					label={language.t('ui.Export.inventory.csv')}
+					href="/api/v1/mtg/inventory/export"
+					download
+				>
+					<Download size={18} aria-hidden="true" />
+				</TooltipButton>
+				{#if hydrated}<TooltipButton
+						label={language.t('inventoryImport.open')}
+						onclick={() => (importingCsv = true)}
+					>
+						<Upload size={18} aria-hidden="true" />
+					</TooltipButton>{/if}
+				{#if groupDirectory}<TooltipButton
+						label={language.t('ui.New.box')}
+						variant="primary"
+						onclick={(event) => editGroup(null, event.currentTarget)}
+					>
+						<Plus size={18} aria-hidden="true" />
+					</TooltipButton>{:else if selectedGroup}<TooltipButton
+						label={language.t('ui.Assign.cards')}
+						variant="secondary"
+						href={viewHref('cards')}
+					>
+						<FolderPlus size={18} aria-hidden="true" />
+					</TooltipButton>{:else}<TooltipButton
+						label={language.t('ui.Add.cards')}
+						variant="primary"
+						href="/mtg/search"
+						onclick={openSearch}
+					>
+						<Plus size={18} aria-hidden="true" />
+					</TooltipButton>{/if}{/snippet}
 		</WorkspaceHeader>
 		<noscript>
 			<form

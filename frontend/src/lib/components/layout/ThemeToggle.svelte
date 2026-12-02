@@ -24,6 +24,7 @@
 		p0: language.t(`theme.${theme}`),
 		p1: language.t(`theme.${next}`)
 	})}
+	align="end"
 	onclick={() => window.dispatchEvent(new CustomEvent('spellbook:set-theme', { detail: next }))}
 >
 	{#if theme === 'system'}

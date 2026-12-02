@@ -1,7 +1,7 @@
 # Selected UI components
 
 - Status: Canonical
-- Last Reviewed: 2026-11-27
+- Last Reviewed: 2026-12-02
 - Source of Truth: accepted product decision, current application, upstream documentation
 - Update Triggers:
   - SVG icon library (`@lucide/svelte`), static per-icon imports and Mana Font separation
@@ -32,7 +32,7 @@ from the upstream implementation with its
 deck action groups use the shared
 [ActionMenu](../../frontend/src/lib/components/ui/menu/ActionMenu.svelte). Dropdown option selectors
 use the shared [Select](../../frontend/src/lib/components/ui/select/Select.svelte). The game and
-theme controls use
+theme controls and workspace header actions use
 [TooltipButton](../../frontend/src/lib/components/ui/tooltip/TooltipButton.svelte). Inventory uses
 the shared [FilterPopover](../../frontend/src/lib/components/ui/popover/FilterPopover.svelte) and
 [ConfirmationDialog](../../frontend/src/lib/components/ui/dialog/ConfirmationDialog.svelte). Shell
@@ -88,9 +88,10 @@ scrollers retain their input, and reaching a viewport boundary allows scroll cha
 keyboard navigation. Select and ActionMenu keep native menu scrolling while reusing the shared
 thumb.
 
-TooltipButton gives game and theme controls the same portal, collision handling, focus, hover, and
-Escape behavior. Tooltips supplement accessible button names. Separate dialog layouts can use Bits
-Dialog directly when their content and workflows differ.
+TooltipButton gives game, theme and workspace header controls the same portal, collision handling,
+focus, hover, and Escape behavior. Its `href` option renders a real link with `download` and
+disabled support; otherwise it renders a button. Tooltips supplement accessible names. Separate
+dialog layouts can use Bits Dialog directly when their content and workflows differ.
 
 Add only components needed by implemented workflows. Inspect their dependencies, retain license
 notices, and map styles to Spellbook's shared tokens. Review generated changes before using an

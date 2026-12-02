@@ -1,7 +1,7 @@
 # UI design direction
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-02
 - Source of Truth: accepted product requirements, application components, selected logo and
   component choices
 - Update Triggers:
@@ -126,6 +126,12 @@ deletion. Navigation and ordinary text links keep underline hover. Links retain 
 semantics; buttons and forms retain their actions, pending state, focus and keyboard behavior.
 Shared components and tokens own geometry and alignment. Route-specific styles must not create
 different geometry for the same shared control.
+
+Workspace header actions on Inventory, Decks and Dashboard are compact icon buttons with a hover
+and focus tooltip that repeats their accessible name. The page's main action, such as Add cards,
+New box or New deck, uses the Primary Plus button. Import, Export, Playtest and View inventory use
+quieter Ghost icon buttons that match the Filter and Sort controls. All buttons give brief press
+feedback, which reduced motion disables.
 
 The following bounded-loading direction records the earlier contract; the selected replacement below
 changes its browser navigation and scroll ownership. On 2026-10-06, Kyle also requested lazy loading
@@ -255,8 +261,8 @@ panel headings. Use left-aligned figures, small charts at the right, quiet card 
 consistent panel heights. Adopt the supplied box interiors through subtle card-local neutral depth
 and faint product-relevant object artwork, without adding a page background or changing navigation.
 The Deck metric uses a thick stack of card backs, distinct from the individual cards on the
-Inventory metric. The Dashboard has no subtitle; Add actions share a decorative Plus icon and retain
-their text labels. Meaningful Set and mana symbols inside data visualizations remain. Chart marks
+Inventory metric. The Dashboard has no subtitle; its header Add cards action uses the compact
+Primary Plus button. Meaningful Set and mana symbols inside data visualizations remain. Chart marks
 use more saturated violet, card-type and MTG identity colors; light mode deepens them while page and
 card backgrounds remain neutral. Keep controls and borders quiet; do not copy the fantasy scenery,
 background washes or invented decorative imagery. The content can use a wider Dashboard-specific
