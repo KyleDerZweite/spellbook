@@ -1324,6 +1324,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mtg/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a deck and return the account deck list */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description A JSON object, at most 1 MiB. Invalid field types return 400. */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeckWriteRequest"];
+                };
+            };
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Deck"][];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description JSON request body exceeds 1 MiB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Use application/json */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mtg/decks/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read bounded owned MTG Deck choices
+         * @description Only id, name and format. Literal case-insensitive name substring, ordered by ICU root name then UUID. Unknown or repeated query parameters return400. No implicit selected Deck; missing or foreign selectedDeckId returns selected:null.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    query?: string;
+                    offset?: number;
+                    limit?: number;
+                    selectedDeckId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeckChoicePage"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mtg/decks/{deckId}": {
         parameters: {
             query?: never;
@@ -1399,10 +1574,452 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        /** Delete a deck */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    deckId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OkResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Patch only supplied metadata fields */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    deckId: string;
+                };
+                cookie?: never;
+            };
+            /** @description A JSON object, at most 1 MiB. Invalid field types return 400. */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeckPatchRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved Deck */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Deck"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Deck not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Stale Description revision; retain draft */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DescriptionConflict"];
+                    };
+                };
+                /** @description JSON request body exceeds 1 MiB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Use application/json */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/mtg/decks/{deckId}/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a Catalog printing and return the original saved acknowledgement */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    deckId: string;
+                };
+                cookie?: never;
+            };
+            /** @description A JSON object, at most 1 MiB. Invalid field types return 400. */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeckCardAddRequest"];
+                };
+            };
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeckAcknowledgement"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description requestId was already used with another payload, source, or context. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description JSON request body exceeds 1 MiB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Use application/json */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mtg/deck-cards/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a Deck entry idempotently */
+        delete: {
+            parameters: {
+                query: {
+                    requestId: string;
+                };
+                header?: never;
+                path: {
+                    entryId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original acknowledgement */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeckAcknowledgement"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description requestId was already used with another payload, source, or context. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Apply quantity, atomic delta or role change; nonpositive quantity removes it */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    entryId: string;
+                };
+                cookie?: never;
+            };
+            /** @description A JSON object, at most 1 MiB. Invalid field types return 400. */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeckCardUpdateRequest"];
+                };
+            };
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeckAcknowledgement"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description requestId was already used with another payload, source, or context. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description JSON request body exceeds 1 MiB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Use application/json */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/mtg/scan/sessions": {
@@ -2024,6 +2641,44 @@ export interface components {
             inOtherDecks: number;
             conflict: number;
         };
+        DeckWriteRequest: {
+            name: string;
+            /** @default  */
+            description: string;
+            /** @default Commander */
+            format: string;
+            /** @default false */
+            assembled: boolean;
+        };
+        Deck: {
+            /** Format: uuid */
+            id: string;
+            accountId: string;
+            game: string;
+            name: string;
+            description: string;
+            format: string;
+            assembled: boolean;
+            descriptionRevision: string;
+            compositionRevision: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @default true */
+            autoRefreshTokens: boolean;
+        };
+        DeckChoicePage: {
+            items: components["schemas"]["DeckChoice"][];
+            nextOffset: number | null;
+            selected: components["schemas"]["DeckChoice"] | null;
+        };
+        DeckChoice: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            format: string;
+        };
         DeckDetail: components["schemas"]["DeckSnapshot"] & {
             warnings: Record<string, never>[];
             deckDocuments: {
@@ -2051,24 +2706,6 @@ export interface components {
             valueEstimates: components["schemas"]["DeckValueEstimates"] | null;
             valuationError: components["schemas"]["ValueReadFailure"] | null;
             relatedTokens: components["schemas"]["DeckRelatedTokens"];
-        };
-        Deck: {
-            /** Format: uuid */
-            id: string;
-            accountId: string;
-            game: string;
-            name: string;
-            description: string;
-            format: string;
-            assembled: boolean;
-            descriptionRevision: string;
-            compositionRevision: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** @default true */
-            autoRefreshTokens: boolean;
         };
         DeckCard: {
             /** Format: uuid */
@@ -2171,6 +2808,86 @@ export interface components {
             catalogCardId: string;
             name: string;
             sourceEntryIds: string[];
+        };
+        DeckPatchRequest: {
+            name?: string;
+            format?: string;
+            description?: string;
+            descriptionRevision?: string;
+            assembled?: boolean;
+            autoRefreshTokens?: boolean;
+            tokenAction?: {
+                /** @constant */
+                op: "refresh";
+            } | {
+                /** @constant */
+                op: "quantity";
+                catalogCardId: string;
+                quantity: number;
+            } | {
+                /** @constant */
+                op: "include";
+                catalogCardId: string;
+                included: boolean;
+            } | {
+                /** @constant */
+                op: "remove";
+                catalogCardId: string;
+            } | {
+                /** @constant */
+                op: "reset";
+                catalogCardId: string;
+            };
+        };
+        DescriptionConflict: {
+            /** @constant */
+            status: 409;
+            /** @constant */
+            kind: "DescriptionConflict";
+            message: string;
+            description: string;
+            descriptionRevision: string;
+        };
+        OkResponse: {
+            /** @constant */
+            ok: true;
+        };
+        DeckCardAddRequest: {
+            requestId: string;
+            catalogCardId: string;
+            canonicalCardId: string;
+            name: string;
+            setCode?: string;
+            imageUri?: string;
+            /** @default 1 */
+            quantity: number;
+            /**
+             * @default main
+             * @enum {unknown}
+             */
+            role: "main" | "sideboard" | "commander" | "companion";
+        };
+        DeckAcknowledgement: {
+            requestId: string;
+            deckId: string;
+            revision: string;
+            changes: {
+                entryId: string;
+                catalogCardId: string;
+                /** @enum {unknown} */
+                role: "main" | "sideboard" | "commander" | "companion";
+                quantity: number;
+                delta: number;
+            }[];
+            removedEntryIds: string[];
+        };
+        DeckCardUpdateRequest: {
+            requestId: string;
+            quantity?: number;
+            /** @description Nonzero signed quantity delta. Ordinary decreases stop at one copy; use DELETE to remove the entry. */
+            delta?: number;
+            /** @enum {unknown} */
+            role?: "main" | "sideboard" | "commander" | "companion";
         };
         ScanSession: {
             /** Format: uuid */
