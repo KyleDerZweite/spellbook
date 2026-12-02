@@ -28,7 +28,13 @@ from spellbook_core.mtg.errors import (
     InventoryQuantityChangedError,
     NotesConflictError,
 )
+from spellbook_core.mtg.inventory_csv_import import (
+    assert_csv_profile,
+    preview_inventory_csv_import,
+)
 from spellbook_core.mtg.inventory_import import (
+    IMPORT_FORMATS,
+    ImportFormat,
     ImportPreview,
     InventoryImportInput,
     InventoryImportSummary,
@@ -431,14 +437,14 @@ class Inventory:
         import_summary: InventoryImportSummary | None = None
         if intent.import_input is not None:
             imported = intent.import_input
-            preview = await preview_inventory_import(self._catalog, imported["text"])
+            preview = await self._preview(imported)
             operations: list[Operation] = [
                 normalize_add(
                     {
                         "catalogCardId": resolved["card"]["id"],
                         "quantity": resolved["line"]["quantity"],
-                        "finish": imported["finish"],
-                        "condition": imported["condition"],
+                        "finish": resolved["line"].get("finish", imported["finish"]),
+                        "condition": resolved["line"].get("condition", imported["condition"]),
                     }
                 )
                 for resolved in preview["resolved"]
@@ -890,10 +896,29 @@ class Inventory:
                 raise InventoryGroupConflictError() from None
             raise
 
-    async def preview_import(self, actor: Actor, text: object) -> ImportPreview:
+    async def _preview(self, imported: InventoryImportInput) -> ImportPreview:
+        if imported.get("format", "arena") == "arena":
+            return await preview_inventory_import(self._catalog, imported["text"])
+        return await preview_inventory_csv_import(
+            self._catalog,
+            imported["text"],
+            assert_csv_profile(imported.get("profile")),
+            assert_finish(imported["finish"]),
+            assert_condition(imported["condition"]),
+        )
+
+    async def preview_import(
+        self,
+        actor: Actor,
+        text: object,
+        format: object = None,
+        profile: object = None,
+        default_finish: object = None,
+        default_condition: object = None,
+    ) -> ImportPreview:
         await self._auth.require_actor(actor)
-        return await preview_inventory_import(
-            self._catalog, assert_bounded_text(text, "text", 200000)
+        return await self._preview(
+            _import_input(text, format, profile, default_finish, default_condition)
         )
 
     async def commit_import(self, actor: Actor, input: object) -> InventoryAcknowledgement:
@@ -903,14 +928,14 @@ class Inventory:
         normalized_source = normalize_source(
             "import" if source is None else source, INVENTORY_SOURCES, "web"
         )
-        text = assert_bounded_text(item.get("text", MISSING), "text", 200000)
-        finish = item.get("defaultFinish")
-        condition = item.get("defaultCondition")
-        imported: InventoryImportInput = {
-            "text": js_trim(re.sub(r"\r\n?", "\n", text)),
-            "finish": assert_finish("nonfoil" if finish is None else finish),
-            "condition": assert_condition("NM" if condition is None else condition),
-        }
+        imported = _import_input(
+            item.get("text", MISSING),
+            item.get("format"),
+            item.get("profile"),
+            item.get("defaultFinish"),
+            item.get("defaultCondition"),
+        )
+        imported["text"] = js_trim(re.sub(r"\r\n?", "\n", imported["text"]))
         return await self._mutate(
             actor,
             request_id,
@@ -1138,3 +1163,24 @@ def _now() -> datetime:
 
 def create_inventory(pool: ConnectionPool, catalog: Catalog, auth: SessionAuth) -> Inventory:
     return Inventory(pool, catalog, auth)
+
+
+def _import_format(value: object) -> ImportFormat:
+    format = "arena" if value is None else value
+    if not isinstance(format, str) or js_trim(format) not in IMPORT_FORMATS:
+        raise ValidationError(f"Invalid format: {format}")
+    return cast(ImportFormat, js_trim(format))
+
+
+def _import_input(
+    text: object, format: object, profile: object, finish: object, condition: object
+) -> InventoryImportInput:
+    imported: InventoryImportInput = {
+        "text": assert_bounded_text(text, "text", 200000),
+        "finish": assert_finish("nonfoil" if finish is None else finish),
+        "condition": assert_condition("NM" if condition is None else condition),
+    }
+    if (kind := _import_format(format)) != "arena":
+        imported["format"] = kind
+        imported["profile"] = assert_csv_profile(profile)
+    return imported

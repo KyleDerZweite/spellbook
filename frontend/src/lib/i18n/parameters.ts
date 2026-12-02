@@ -321,4 +321,15 @@ export interface MessageParameters {
 	'deckDiscovery.priceCoverageUnknown': { total: string | number };
 	'deckDiscovery.metaShare': { share: string | number };
 	'deckDiscovery.pageStatus': { page: string | number; pages: string | number };
+	'inventoryImport.detected': { profile: string | number };
+	'inventoryImport.summary': {
+		resolved: string | number;
+		ambiguous: string | number;
+		unresolved: string | number;
+	};
+	'inventoryImport.warnings.one': { count: string | number };
+	'inventoryImport.warnings.other': { count: string | number };
+	'inventoryImport.moreRows': { shown: string | number; total: string | number };
+	'inventoryImport.commit.one': { count: string | number };
+	'inventoryImport.commit.other': { count: string | number };
 }

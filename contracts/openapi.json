@@ -4178,7 +4178,7 @@
 		},
 		"/api/v1/mtg/inventory/import/preview": {
 			"post": {
-				"summary": "Preview an Arena inventory import",
+				"summary": "Preview an Arena or CSV inventory import",
 				"tags": ["mtg"],
 				"security": [
 					{
@@ -6233,6 +6233,7 @@
 						"name": "format",
 						"in": "query",
 						"schema": {
+							"type": "string",
 							"type": "string",
 							"enum": ["arena", "simple", "csv", "json"],
 							"default": "arena"
@@ -14228,6 +14229,16 @@
 					"text": {
 						"type": "string"
 					},
+					"format": {
+						"type": "string",
+						"enum": ["arena", "csv"],
+						"description": "Import text format. Defaults to arena."
+					},
+					"profile": {
+						"type": "string",
+						"enum": ["auto", "manabox", "moxfield", "archidekt", "generic"],
+						"description": "CSV profile. auto detects ManaBox, Archidekt, Moxfield, then generic headers. Ignored for arena."
+					},
 					"defaultFinish": {
 						"enum": ["nonfoil", "foil"]
 					},
@@ -14240,6 +14251,11 @@
 				"type": "object",
 				"required": ["resolved", "unresolved", "ambiguous", "warnings"],
 				"properties": {
+					"detectedProfile": {
+						"type": "string",
+						"enum": ["manabox", "moxfield", "archidekt", "generic"],
+						"description": "Profile used for a CSV preview."
+					},
 					"resolved": {
 						"type": "array",
 						"items": {
@@ -14278,6 +14294,16 @@
 					},
 					"text": {
 						"type": "string"
+					},
+					"format": {
+						"type": "string",
+						"enum": ["arena", "csv"],
+						"description": "Import text format. Defaults to arena."
+					},
+					"profile": {
+						"type": "string",
+						"enum": ["auto", "manabox", "moxfield", "archidekt", "generic"],
+						"description": "CSV profile. auto detects ManaBox, Archidekt, Moxfield, then generic headers. Ignored for arena."
 					},
 					"defaultFinish": {
 						"enum": ["nonfoil", "foil"]

@@ -1,7 +1,7 @@
 # Spellbook product specification
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-02
 - Source of Truth: application code, tests, accepted product requirements
 - Update Triggers:
   - Account and platform behavior:
@@ -132,10 +132,10 @@ the GitHub Releases fallback and runtime settings.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Catalog search         | Search locally indexed Scryfall cards and select printings                                                                      | Search quality and catalog freshness depend on successful worker ingestion         |
 | Dashboard              | Current account inventory totals, distributions, recently edited entries, deck availability and pending scan reviews            | Covered value estimates and captured history; no reservation across decks          |
-| Owned inventory        | Add, change, decrement, remove, bulk mutate and export printing entries as CSV                                                  | No physical locations or per-copy identifiers                                      |
+| Owned inventory        | Add, change, decrement, remove, bulk mutate, import CSV collections and export printing entries as CSV                          | No physical locations or per-copy identifiers                                      |
 | Inventory presentation | List presentation, filters, sorting, and owned set progress                                                                     | No binder-style view or physical-location tracking                                 |
 | Deck builder           | Private deck editing, catalog and printing selection, role moves, import/export, and exact/alternate/missing totals             | Availability allocates within one deck and does not reserve inventory across decks |
-| Text exchange          | MTG Arena-style import preview and commit, plus deck text export                                                                | No CSV importer profiles or hosted-service scraping                                |
+| Text exchange          | MTG Arena-style import preview and commit, Inventory CSV import profiles, plus deck text export                                 | No hosted-service scraping                                                         |
 | Import warnings        | Lightweight size, copy-count, and catalog legality warnings                                                                     | No full MTG rules engine                                                           |
 | Automation             | Versioned inventory, deck, import, printing, and scan endpoints                                                                 | The route and OpenAPI documents own wire contracts                                 |
 | Scan review            | Retained photo upload, owned session review, candidate submission, manual printing choice and explicit inventory commit         | UI presentation is paused; no production recognizer, card camera capture or sorter |
@@ -199,7 +199,8 @@ keeps these changes for the current Demo sign-in across reloads. Reset Demo rest
 data. Signing out discards the browser's Demo changes.
 
 Scan uploads, account and password edits, QR device linking, and server-side imports are disabled in
-Demo mode. Personal accounts save to the server as usual. The
+Demo mode. Inventory CSV import still previews in Demo mode, but its commit stays disabled. Personal
+accounts save to the server as usual. The
 [frontend architecture](../architecture/frontend.md#shared-demo-workspace) owns browser storage and
 read behavior.
 
@@ -406,7 +407,11 @@ selected Box or loaded ranges. The UTF-8 CSV uses RFC 4180 escaping and includes
 with its canonical card name, set code, collector number, finish, condition, printing language,
 quantity, Box names, Scryfall ID and Oracle ID. The Box names form a JSON array in one CSV field. If
 the active Catalog lacks a Printing, the collector number and language are blank. An empty Inventory
-downloads a header-only file. Inventory CSV import remains outside the current scope.
+downloads a header-only file.
+
+Import CSV previews a collection file or pasted CSV before adding its cards. The importer reads
+ManaBox, Moxfield and Archidekt exports, Spellbook's own Inventory CSV and generic CSV with
+recognizable columns. Details are in [Import, export, and warnings](#import-export-and-warnings).
 
 ## Deck builder
 
@@ -596,8 +601,45 @@ legality data, Commander color identity, and Commander eligibility and 2-command
 Validation is strictly non-blocking: warnings are displayed prominently in the Deckbuilder, import
 preview, and before export, while always allowing users to save, import, print, and export.
 
-CSV mappings for ManaBox, Moxfield, Archidekt, and generic columns are planned. Integrations should
-accept user-provided exports before depending on private remote APIs.
+Integrations should accept user-provided exports before depending on private remote APIs.
+
+### Inventory CSV import
+
+Inventory import also accepts CSV with the `csv` format and a profile: `auto`, `manabox`,
+`moxfield`, `archidekt` or `generic`. Auto detection checks normalized headers in that order:
+ManaBox (`Scryfall ID` with `Foil` or `Binder Name`), Archidekt (`Edition Code` and
+`Collector Number` with `Modifier` or `Scryfall ID`), Moxfield (`Edition` and `Collector Number`
+with `Count` or `Tradelist Count`), then generic. Preview reports the profile it used.
+
+Every profile reads the same column aliases: name (`Name`, `Card Name`, `Card`), set (`Set Code`,
+`Edition Code`, `Set`, `Edition`), collector number (`Collector Number`, `Collector #`, `Number`,
+`CN`), printing ID (`Scryfall ID`, `ScryfallId`, `Catalog Card ID`, `Printing ID`), quantity
+(`Quantity`, `Qty`, `Count`), finish (`Finish`, `Foil`, `Modifier`) and condition (`Condition`,
+`Cond`). Header case, spaces, underscores and camelCase do not matter, so Spellbook's own Inventory
+CSV imports as generic. A valid Scryfall ID resolves the exact active-Catalog printing first; the
+name, set and collector number are the fallback.
+
+Each row keeps its own finish and condition. Finish values `foil`, `etched`, `true`, `yes` and `1`
+import as foil (etched has no separate finish), and `normal`, `nonfoil`, `non-foil`, `false`, `no`
+and `0` import as nonfoil. Conditions ignore case and treat underscores as spaces, so ManaBox values
+such as `near_mint` and `light_played` match:
+
+| Condition | Accepted values                                     |
+| --------- | --------------------------------------------------- |
+| NM        | `NM`, `M`, Near Mint, Mint                          |
+| LP        | `LP`, `EX`, Lightly Played, Light Played, Excellent |
+| MP        | `MP`, `GD`, Moderately Played, Good                 |
+| HP        | `HP`, `PL`, Heavily Played, Played                  |
+| DMG       | `DMG`, `PO`, Damaged, Poor                          |
+
+A blank finish or condition uses the chosen default, and an unrecognized value uses the default with
+a non-blocking warning. A blank quantity means one; other quantities must be whole numbers from 1 to
+2,147,483,647, and invalid ones leave the row unresolved. Rows with the same printing identity,
+finish and condition combine, both before resolution and again after it, so a Scryfall ID row and a
+name row for the same printing become one row. A combined quantity above 2,147,483,647 leaves the
+extra row unresolved. A UTF-8 byte order mark and leading blank rows are ignored; NUL bytes and
+malformed quoting reject the file. One commit adds at most 1,000 resolved rows; the dialog disables
+its commit and explains the limit when a preview has more.
 
 ## Scan review
 
