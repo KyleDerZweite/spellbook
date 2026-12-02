@@ -4,7 +4,7 @@ import { writeUnconfirmed, type Api } from './api';
 
 type Write = {
 	name: string;
-	success: 'added' | 'saved';
+	success: 'added' | 'addedToDeck' | 'saved';
 	perform: (api: Api, requestId: string) => Promise<unknown>;
 };
 

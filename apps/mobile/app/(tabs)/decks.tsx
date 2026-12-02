@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList } from 'react-native';
+import { deckFormats } from '../../src/deck';
+import { errorMessage } from '../../src/i18n';
 import { useDebounced, useResource } from '../../src/resource';
 import { useApp } from '../../src/session';
 import {
@@ -11,12 +13,70 @@ import {
 	Item,
 	Loading,
 	Pagination,
+	Panel,
 	Problem,
+	Row,
 	Screen,
 	listStyle
 } from '../../src/ui';
 
 const size = 40;
+
+function NewDeck({ created, offline }: { created: () => void; offline: boolean }) {
+	const { api, session, t } = useApp();
+	const [open, setOpen] = useState(false);
+	const [name, setName] = useState('');
+	const [format, setFormat] = useState(deckFormats[0]);
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<unknown>();
+	const readOnly = !!session?.readOnlyDemo || offline;
+
+	const create = async () => {
+		setBusy(true);
+		setError(undefined);
+		try {
+			await api('post', '/api/v1/mtg/decks', {
+				body: { name: name.trim(), format, description: '', assembled: false }
+			});
+			setName('');
+			setOpen(false);
+			created();
+		} catch (failure) {
+			setError(failure);
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	if (!open)
+		return <Button label={t('newDeck')} disabled={readOnly} onPress={() => setOpen(true)} />;
+	return (
+		<Panel>
+			<Field label={t('deckName')} value={name} onChangeText={setName} maxLength={200} />
+			<Row>
+				{deckFormats.map((value) => (
+					<Button
+						key={value}
+						compact
+						label={value}
+						selected={format === value}
+						onPress={() => setFormat(value)}
+					/>
+				))}
+			</Row>
+			{error ? <Copy kind="danger">{errorMessage(t, error)}</Copy> : null}
+			<Row>
+				<Button
+					tone="primary"
+					label={t('create')}
+					disabled={readOnly || busy || !name.trim()}
+					onPress={() => void create()}
+				/>
+				<Button label={t('cancel')} disabled={busy} onPress={() => setOpen(false)} />
+			</Row>
+		</Panel>
+	);
+}
 
 function Directory() {
 	const { api, t } = useApp();
@@ -37,6 +97,10 @@ function Directory() {
 
 	return (
 		<>
+			<NewDeck
+				created={refresh}
+				offline={state.status === 'error' || (state.status === 'ready' && state.offline)}
+			/>
 			<Field label={t('searchDecks')} value={query} onChangeText={setQuery} maxLength={200} />
 			{state.status === 'loading' || q !== query.trim() ? (
 				<Loading />

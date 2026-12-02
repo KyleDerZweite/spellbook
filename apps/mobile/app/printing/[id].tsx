@@ -2,12 +2,14 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image } from 'react-native';
 import type { Schema } from '../../src/api';
+import { addDeckCard, deckRoles, type DeckRole } from '../../src/deck';
 import { useInventoryWrites } from '../../src/inventory-writes';
-import { useResource } from '../../src/resource';
+import { useDebounced, useResource } from '../../src/resource';
 import { useApp } from '../../src/session';
 import {
 	Button,
 	Copy,
+	Field,
 	Gate,
 	InventoryWriteStatus,
 	Item,
@@ -34,7 +36,12 @@ function AddPrinting({ printing }: { printing: Card }) {
 
 	const add = () => {
 		if (!finish || blocked) return;
-		const item = { catalogCardId: printing.id, quantity: 1, finish, condition: 'NM' as const };
+		const item = {
+			catalogCardId: printing.id,
+			quantity: 1,
+			finish,
+			condition: 'NM' as const
+		};
 		send({
 			name: printing.printed_name || printing.name,
 			success: 'added',
@@ -69,6 +76,115 @@ function AddPrinting({ printing }: { printing: Card }) {
 			</Row>
 			<Button tone="primary" label={t('add')} disabled={blocked} onPress={add} />
 			<InventoryWriteStatus />
+		</Panel>
+	);
+}
+
+function AddToDeck({ printing }: { printing: Card }) {
+	const { api, session, t } = useApp();
+	const { status, send } = useInventoryWrites();
+	const [deckId, setDeckId] = useState<string>();
+	const [role, setRole] = useState<DeckRole>('main');
+	const [search, setSearch] = useState('');
+	const q = useDebounced(search.trim());
+	const [page, setPage] = useState({ q: '', offset: 0 });
+	const offset = page.q === q ? page.offset : 0;
+	const load = useCallback(
+		(signal: AbortSignal) =>
+			api('get', '/api/v1/mtg/decks/choices', {
+				query: { query: q || undefined, offset, limit: 50 },
+				signal
+			}),
+		[api, offset, q]
+	);
+	const { state, refresh } = useResource(load, { enabled: !!session });
+	const offline = state.status === 'ready' && state.offline;
+	const blocked =
+		!!session?.readOnlyDemo ||
+		offline ||
+		status?.phase === 'sending' ||
+		status?.phase === 'uncertain';
+
+	if (!session) return null;
+	const decks = state.status === 'ready' ? state.data.items : [];
+	const selected = decks.find((deck) => deck.id === deckId) ?? decks[0];
+	return (
+		<Panel>
+			<Copy kind="heading">{t('addToDeck')}</Copy>
+			<Field label={t('searchDecks')} value={search} onChangeText={setSearch} maxLength={200} />
+			{state.status === 'loading' || q !== search.trim() ? (
+				<Loading />
+			) : state.status === 'error' ? (
+				<Problem error={state.error} retry={refresh} />
+			) : !selected ? (
+				<>
+					<Copy kind="muted">{t('noDecks')}</Copy>
+					{offset > 0 && (
+						<Button
+							compact
+							label={t('previous')}
+							onPress={() => setPage({ q, offset: Math.max(0, offset - 50) })}
+						/>
+					)}
+				</>
+			) : (
+				<>
+					<Row>
+						{decks.map((deck) => (
+							<Button
+								key={deck.id}
+								compact
+								label={deck.name}
+								selected={selected.id === deck.id}
+								disabled={blocked}
+								onPress={() => setDeckId(deck.id)}
+							/>
+						))}
+					</Row>
+					{(offset > 0 || state.data.nextOffset !== null) && (
+						<Row>
+							<Button
+								compact
+								label={t('previous')}
+								disabled={offset === 0}
+								onPress={() => setPage({ q, offset: Math.max(0, offset - 50) })}
+							/>
+							<Button
+								compact
+								label={t('next')}
+								disabled={state.data.nextOffset === null}
+								onPress={() => setPage({ q, offset: state.data.nextOffset ?? offset })}
+							/>
+						</Row>
+					)}
+					<Row>
+						{deckRoles.map((value) => (
+							<Button
+								key={value}
+								compact
+								label={t(value)}
+								selected={role === value}
+								disabled={blocked}
+								onPress={() => setRole(value)}
+							/>
+						))}
+					</Row>
+					<Button
+						tone="primary"
+						label={t('addToDeck')}
+						disabled={blocked}
+						onPress={() =>
+							send({
+								name: `${printing.printed_name || printing.name} · ${selected.name}`,
+								success: 'addedToDeck',
+								perform: (writeApi, requestId) =>
+									addDeckCard(writeApi, requestId, selected.id, printing, role)
+							})
+						}
+					/>
+				</>
+			)}
+			{offline && <Copy kind="accent">{t('offline')}</Copy>}
 		</Panel>
 	);
 }
@@ -139,12 +255,18 @@ function Printing({ initial }: { initial: Card }) {
 					source={{ uri: printing.image_uri }}
 					accessibilityLabel={printing.name}
 					resizeMode="contain"
-					style={{ height: 235, alignSelf: 'center', width: 176, borderRadius: 9 }}
+					style={{
+						height: 235,
+						alignSelf: 'center',
+						width: 176,
+						borderRadius: 9
+					}}
 				/>
 			) : null}
 			{printing.type_line ? <Copy kind="heading">{printing.type_line}</Copy> : null}
 			{printing.oracle_text ? <Copy>{printing.oracle_text}</Copy> : null}
 			<AddPrinting key={printing.id} printing={printing} />
+			<AddToDeck printing={printing} />
 			<Button
 				label={t(showPrintings ? 'close' : 'printings')}
 				onPress={() => setShowPrintings(!showPrintings)}
@@ -173,7 +295,9 @@ export default function PrintingScreen() {
 			}),
 		[guestApi, id]
 	);
-	const { state, refresh } = useResource(load, { enabled: !!preferences.origin });
+	const { state, refresh } = useResource(load, {
+		enabled: !!preferences.origin
+	});
 	return (
 		<Screen scroll>
 			{!preferences.origin ? (
