@@ -8,7 +8,8 @@ const all = () => ({
 	worker: true,
 	scan_worker: true,
 	python_backend: true,
-	state_worker: true
+	state_worker: true,
+	mobile: true
 });
 
 export function classifyPaths(paths) {
@@ -17,13 +18,14 @@ export function classifyPaths(paths) {
 		worker: false,
 		scan_worker: false,
 		python_backend: false,
-		state_worker: false
+		state_worker: false,
+		mobile: false
 	};
 	for (const path of paths) {
 		if (
 			path.startsWith('docs/') ||
 			/^[^/]+\.md$/.test(path) ||
-			/^(frontend|backend|contracts|worker|scan-worker|backend\/api|backend\/core|backend\/workers\/(catalog|scan|state))\/README\.md$/.test(
+			/^(frontend|backend|contracts|worker|scan-worker|apps\/mobile|backend\/api|backend\/core|backend\/workers\/(catalog|scan|state))\/README\.md$/.test(
 				path
 			) ||
 			['LICENSE', 'NOTICE'].includes(path)
@@ -37,12 +39,17 @@ export function classifyPaths(paths) {
 			path === 'scripts/python.mjs'
 		)
 			return all();
-		if (
-			['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'frontend/.node-version'].includes(
-				path
-			)
-		) {
+		if (['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'].includes(path)) {
 			checks.application = true;
+			continue;
+		}
+		if (path === 'frontend/.node-version') {
+			checks.application = true;
+			checks.mobile = true;
+			continue;
+		}
+		if (path.startsWith('apps/mobile/')) {
+			checks.mobile = true;
 			continue;
 		}
 		if (
@@ -57,6 +64,8 @@ export function classifyPaths(paths) {
 		} else if (path.startsWith('contracts/')) {
 			checks.application = true;
 			checks.python_backend = true;
+			// The mobile app generates its API types from the shared OpenAPI contract.
+			if (path === 'contracts/openapi.json') checks.mobile = true;
 		} else if (path.startsWith('backend/drizzle/') || path.startsWith('frontend/drizzle/')) {
 			checks.application = true;
 			checks.worker = true;

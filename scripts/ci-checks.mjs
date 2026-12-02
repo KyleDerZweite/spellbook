@@ -93,7 +93,15 @@ export const entries = {
 				]
 			: []),
 		...(scopes.scan_worker ? [uvPackage('backend/workers/scan', { mypy: false })] : [])
-	]
+	],
+	mobile: () =>
+		each(
+			'apps/mobile',
+			'npm ci',
+			'npm run generate:api -- --check',
+			'npm run typecheck',
+			'npm run export'
+		)
 };
 
 const onPath = (bin, env) =>

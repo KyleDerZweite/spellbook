@@ -27,7 +27,8 @@ export const selectEntries = (scopes) =>
 		'scope',
 		scopes.application && 'application',
 		scopes.python_backend && 'python-backend',
-		(scopes.worker || scopes.scan_worker) && 'workers'
+		(scopes.worker || scopes.scan_worker) && 'workers',
+		scopes.mobile && 'mobile'
 	].filter(Boolean);
 
 function main(args) {

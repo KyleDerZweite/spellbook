@@ -1659,6 +1659,11 @@ export interface components {
             kind?: string;
         };
         SessionInfo: {
+            /**
+             * @description The authenticated account is the shared read-only Demo account.
+             * @constant
+             */
+            readOnlyDemo?: true;
             user: components["schemas"]["ProfileUser"];
             /** Format: date-time */
             expiresAt: string;
