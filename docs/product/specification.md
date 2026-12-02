@@ -194,9 +194,10 @@ providers are not current features.
 ## Shared Demo account
 
 The shared Demo sign-in opens prepared Inventory and Deck data. Visitors can edit Inventory entries
-and Boxes, Decks and their cards, the Assembled flag, Deck Tokens, and Physical Boxes. The browser
-keeps these changes for the current Demo sign-in across reloads. Reset Demo restores the prepared
-data. Signing out discards the browser's Demo changes.
+and Boxes, Decks and their cards, the Assembled flag, Deck Tokens, and the Physical Box registry.
+Physical Box allocations are not available in the Demo. The browser keeps these changes for the
+current Demo sign-in across reloads. Reset Demo restores the prepared data. Signing out discards the
+browser's Demo changes.
 
 Scan uploads, account and password edits, QR device linking, and server-side imports are disabled in
 Demo mode. Inventory CSV import still previews in Demo mode, but its commit stays disabled. Personal
@@ -697,13 +698,16 @@ Two distinct authenticated modes remain **deferred**:
    automatically; partial stacks require special care and operator confirmation.
 
 Existing Inventory **Boxes** are virtual, overlapping whole-entry groups and remain unchanged. A
-future Physical Box has a stable identity independent of its current machine slot, and each
-Inventory entry's quantity can be allocated across several real storage locations. Neither the
-physical Box registry nor its quantities are implemented. There is no existing QR labeling or
-durable rule/slot binding API; the
-[filter and label proposal](../integrations/cardstation-filter-box-interface.md) records the user
-interface to evaluate. One-time QR login credentials must never double as permanent physical Box
-labels.
+Physical Box has a stable identity independent of its current machine slot. An owner can allocate
+each Inventory entry's quantity across several Physical Boxes and move copies between them by hand;
+owned quantity always equals unallocated plus allocated copies, and a move never changes it.
+Removing an entry, through `remove`, a quantity set to zero or less, or a bulk `decrement` that
+reaches or overshoots zero, deletes the entry and cascades its Physical Box allocations. Reducing
+quantity to a positive number below the allocated total returns 409 `AllocationConflict`. There is
+no durable rule/slot binding API; the
+[filter and label interface](../integrations/cardstation-filter-box-interface.md) owns the registry,
+label and allocation behavior. One-time QR login credentials must never double as permanent physical
+Box labels.
 
 The [sorter integration document](../integrations/card-robot.md) retains the earlier mechanical
 simulator and Deck assembly ideas as historical planning. They are **not** part of the three

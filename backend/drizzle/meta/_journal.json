@@ -232,6 +232,13 @@
 			"when": 1795824000000,
 			"tag": "0032_deck_tokens",
 			"breakpoints": true
+		},
+		{
+			"idx": 33,
+			"version": "7",
+			"when": 1795910400000,
+			"tag": "0033_physical_box_allocations",
+			"breakpoints": true
 		}
 	]
 }

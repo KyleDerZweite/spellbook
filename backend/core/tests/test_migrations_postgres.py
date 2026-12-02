@@ -131,6 +131,15 @@ def test_fresh_all_27_and_noop(database: Database) -> None:
     assert database.execute(
         "SELECT count(*) FROM pg_trigger WHERE tgname='saved_state_profile' AND NOT tgisinternal"
     ).fetchone() == (1,)
+    assert database.execute(
+        "SELECT to_regclass('physical_box_allocations_entry_idx'), "
+        "to_regclass('physical_box_allocations_box_idx'), "
+        "to_regclass('physical_box_relocation_requests')"
+    ).fetchone() == (
+        "physical_box_allocations_entry_idx",
+        "physical_box_allocations_box_idx",
+        "physical_box_relocation_requests",
+    )
 
 
 def test_upgrade_existing_drizzle_prefix_preserves_data(database: Database) -> None:

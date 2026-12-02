@@ -17,12 +17,14 @@ from spellbook_core.errors import (
 )
 from spellbook_core.mtg.decks import DeckLibraryRevisionChanged
 from spellbook_core.mtg.errors import (
+    AllocationConflictError,
     DeckNotFoundError,
     DescriptionConflictError,
     InventoryCountError,
     InventoryNotFoundError,
     InventoryQuantityChangedError,
     NotesConflictError,
+    PhysicalBoxNotFoundError,
 )
 from spellbook_core.mtg.profile import SummaryRangeError
 from spellbook_core.mtg.scan import ScanError
@@ -95,6 +97,18 @@ def error_response(cause: Exception) -> Response:
                 "latestQuantity": cause.latest_quantity,
             },
         )
+    elif isinstance(cause, AllocationConflictError):
+        cause = HttpError(
+            409,
+            {
+                "kind": "AllocationConflict",
+                "message": str(cause),
+                "allocatedQuantity": cause.allocated_quantity,
+                "requestedQuantity": cause.requested_quantity,
+            },
+        )
+    elif isinstance(cause, PhysicalBoxNotFoundError):
+        cause = HttpError(404, dict(kind="NotFound", message=str(cause)))
     elif isinstance(cause, InventoryNotFoundError):
         cause = HttpError(404, dict(kind=cause.kind_of_failure, message=str(cause)))
     elif isinstance(cause, RequestConflictError):
@@ -157,6 +171,8 @@ def install_error_handlers(http: FastAPI) -> None:
         DescriptionConflictError,
         InventoryQuantityChangedError,
         InventoryNotFoundError,
+        AllocationConflictError,
+        PhysicalBoxNotFoundError,
         InventoryCountError,
         SummaryRangeError,
         ScanError,

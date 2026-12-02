@@ -4069,6 +4069,90 @@
 				}
 			}
 		},
+		"/api/v1/mtg/inventory/{entryId}/physical-allocations": {
+			"get": {
+				"summary": "Read Physical Box allocations for an Inventory entry",
+				"description": "Linked device sessions are forbidden. ownedQuantity equals unallocatedQuantity plus allocatedQuantity. Missing and foreign IDs return the same 404.",
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"parameters": [
+					{
+						"name": "entryId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Entry allocation summary",
+						"headers": {
+							"Cache-Control": {
+								"schema": {
+									"const": "private, no-store"
+								}
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/EntryPhysicalAllocations"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Account owner required or invalid request origin",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Inventory entry not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/mtg/inventory/bulk": {
 			"post": {
 				"summary": "Apply idempotent inventory operations",
@@ -8771,6 +8855,229 @@
 				}
 			}
 		},
+		"/api/v1/mtg/physical-boxes/relocations": {
+			"post": {
+				"summary": "Assign, relocate or unallocate copies of an Inventory entry between Physical Boxes",
+				"description": "Linked device sessions are forbidden. Omit or null fromBoxId to assign unallocated copies; omit or null toBoxId to unallocate. Owned quantity never changes. The same requestId and payload replay the original acknowledgement within an account.",
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"additionalProperties": false,
+								"required": ["requestId", "entryId", "quantity"],
+								"properties": {
+									"requestId": {
+										"type": "string",
+										"format": "uuid"
+									},
+									"entryId": {
+										"type": "string",
+										"format": "uuid"
+									},
+									"fromBoxId": {
+										"anyOf": [
+											{
+												"type": "string",
+												"format": "uuid"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"toBoxId": {
+										"anyOf": [
+											{
+												"type": "string",
+												"format": "uuid"
+											},
+											{
+												"type": "null"
+											}
+										]
+									},
+									"quantity": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 2147483647
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Relocation acknowledgement",
+						"headers": {
+							"Cache-Control": {
+								"schema": {
+									"const": "private, no-store"
+								}
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PhysicalBoxRelocationAcknowledgement"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Account owner required or invalid request origin",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Inventory entry or Physical Box not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "AllocationConflict when the source holds fewer copies than requested, or RequestConflict when requestId was already used for a different relocation",
+						"content": {
+							"application/json": {
+								"schema": {
+									"oneOf": [
+										{
+											"$ref": "#/components/schemas/AllocationConflictResponse"
+										},
+										{
+											"$ref": "#/components/schemas/ErrorResponse"
+										}
+									]
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/mtg/physical-boxes/{boxId}/contents": {
+			"get": {
+				"summary": "List Inventory entries allocated to a Physical Box",
+				"description": "Linked device sessions are forbidden. Missing and foreign IDs return the same 404.",
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"parameters": [
+					{
+						"name": "boxId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Physical Box contents",
+						"headers": {
+							"Cache-Control": {
+								"schema": {
+									"const": "private, no-store"
+								}
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PhysicalBoxContents"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Account owner required or invalid request origin",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Physical Box not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/mtg/reference-decks": {
 			"get": {
 				"summary": "List and filter global MTG Reference decks",
@@ -11348,6 +11655,32 @@
 					}
 				},
 				"required": ["kind", "sessionId", "acknowledgement"]
+			},
+			"AllocationConflictResponse": {
+				"type": "object",
+				"description": "409 AllocationConflict. The request would leave fewer copies than are allocated at the constraining location.",
+				"required": ["status", "kind", "message", "allocatedQuantity", "requestedQuantity"],
+				"properties": {
+					"status": {
+						"const": 409
+					},
+					"kind": {
+						"const": "AllocationConflict"
+					},
+					"message": {
+						"type": "string"
+					},
+					"allocatedQuantity": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Copies allocated at the source Box, or across all Boxes for an Inventory quantity reduction."
+					},
+					"requestedQuantity": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Copies the relocation requested, or the reduced owned quantity."
+					}
+				}
 			},
 			"ErrorResponse": {
 				"type": "object",
@@ -14913,6 +15246,146 @@
 								"type": "null"
 							}
 						]
+					}
+				}
+			},
+			"EntryPhysicalAllocations": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"entryId",
+					"ownedQuantity",
+					"allocatedQuantity",
+					"unallocatedQuantity",
+					"allocations"
+				],
+				"properties": {
+					"entryId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"ownedQuantity": {
+						"type": "integer",
+						"minimum": 1
+					},
+					"allocatedQuantity": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"unallocatedQuantity": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"allocations": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["boxId", "boxName", "quantity"],
+							"properties": {
+								"boxId": {
+									"type": "string",
+									"format": "uuid"
+								},
+								"boxName": {
+									"type": "string"
+								},
+								"quantity": {
+									"type": "integer",
+									"minimum": 1
+								}
+							}
+						}
+					}
+				}
+			},
+			"PhysicalBoxContents": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["box", "totalQuantity", "items"],
+				"properties": {
+					"box": {
+						"$ref": "#/components/schemas/PhysicalBox"
+					},
+					"totalQuantity": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["entryId", "name", "setCode", "finish", "condition", "quantity"],
+							"properties": {
+								"entryId": {
+									"type": "string",
+									"format": "uuid"
+								},
+								"name": {
+									"type": "string"
+								},
+								"setCode": {
+									"type": "string"
+								},
+								"finish": {
+									"type": "string",
+									"enum": ["nonfoil", "foil"]
+								},
+								"condition": {
+									"type": "string",
+									"enum": ["NM", "LP", "MP", "HP", "DMG"]
+								},
+								"quantity": {
+									"type": "integer",
+									"minimum": 1
+								}
+							}
+						}
+					}
+				}
+			},
+			"PhysicalBoxRelocationAcknowledgement": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["requestId", "entryId", "fromBoxId", "toBoxId", "quantity", "entry"],
+				"properties": {
+					"requestId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"entryId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"fromBoxId": {
+						"anyOf": [
+							{
+								"type": "string",
+								"format": "uuid"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"toBoxId": {
+						"anyOf": [
+							{
+								"type": "string",
+								"format": "uuid"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"quantity": {
+						"type": "integer",
+						"minimum": 1
+					},
+					"entry": {
+						"$ref": "#/components/schemas/EntryPhysicalAllocations"
 					}
 				}
 			},

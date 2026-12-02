@@ -253,6 +253,14 @@ export interface MessageParameters {
 	'devices.rename.aria': { name: string | number };
 	'devices.revoke.aria': { name: string | number };
 	'devices.revoke.title': { name: string | number };
+	'physicalBoxes.contentsTitle': { total: string | number };
+	'physicalStorage.summary': {
+		owned: string | number;
+		allocated: string | number;
+		unallocated: string | number;
+	};
+	'physicalStorage.conflict': { available: string | number };
+	'physicalStorage.reduceConflict': { allocated: string | number };
 	'imageCache.description': { maxEntries: string | number; maxSize: string | number };
 	'imageCache.summary.one': { count: string | number; size: string | number };
 	'imageCache.summary.other': { count: string | number; size: string | number };

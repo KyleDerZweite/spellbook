@@ -83,7 +83,13 @@ def test_factory_matches_openapi_inventory_operations() -> None:
         (method.upper(), path)
         for path, item in schema["paths"].items()
         if path.startswith(BASE)
-        and path not in {BASE + "/prices", BASE + "/value", BASE + "/value-history"}
+        and path
+        not in {
+            BASE + "/prices",
+            BASE + "/value",
+            BASE + "/value-history",
+            BASE + "/{entryId}/physical-allocations",  # Owned by the Physical Box router.
+        }
         for method in item
         if method in {"get", "post", "put", "patch", "delete"}
     }

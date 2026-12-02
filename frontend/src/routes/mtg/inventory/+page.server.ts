@@ -2,7 +2,9 @@ import { localizeMessage } from '#lib/i18n/presentation.ts';
 import type { Locale } from '#lib/i18n/locale.ts';
 import { error, fail, redirect, type ActionFailure } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import { translate } from '#lib/i18n/messages.ts';
 import {
+	AllocationConflictError,
 	InventoryGroupConflictError,
 	InventoryGroupNotFoundError,
 	InventoryGroupNameError
@@ -33,6 +35,10 @@ import {
 import { browsePaginationHref } from '#lib/browsing/pagination.ts';
 
 function inventoryDisplayMessage(locale: Locale, cause: unknown): string {
+	if (cause instanceof AllocationConflictError)
+		return translate(locale, 'physicalStorage.reduceConflict', {
+			allocated: String(cause.allocatedQuantity)
+		});
 	if (cause instanceof InventoryGroupNotFoundError)
 		return localizeMessage(locale, 'Inventory box not found');
 	if (cause instanceof InventoryGroupConflictError)
@@ -140,7 +146,11 @@ function mutationFailure(
 			notesRecovery: draft,
 			latestNotes: cause.latest
 		});
-	if (cause instanceof InventoryQuantityChangedError || cause instanceof RequestConflictError)
+	if (
+		cause instanceof InventoryQuantityChangedError ||
+		cause instanceof RequestConflictError ||
+		cause instanceof AllocationConflictError
+	)
 		return fail(409, { message: inventoryDisplayMessage(locale, cause) });
 	if (cause instanceof InventoryNotFoundError)
 		return fail(404, {

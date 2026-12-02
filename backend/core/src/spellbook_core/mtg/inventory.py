@@ -21,6 +21,7 @@ from spellbook_core.fingerprint import mutation_fingerprint
 from spellbook_core.models import Actor
 from spellbook_core.mtg.catalog import Catalog
 from spellbook_core.mtg.errors import (
+    AllocationConflictError,
     InventoryGroupConflictError,
     InventoryGroupNameError,
     InventoryGroupNotFoundError,
@@ -805,6 +806,21 @@ class Inventory:
             ack["removedEntryIds"].append(entry.id)
             ack["changes"].append(_change(entry, -entry.quantity, 0))
             return True
+        if quantity < entry.quantity:
+            row = await (
+                await tx.execute(
+                    "SELECT COALESCE(SUM(quantity),0) FROM physical_box_allocations "
+                    "WHERE entry_id=%s",
+                    (entry.id,),
+                )
+            ).fetchone()
+            allocated = int(str(row[0])) if row is not None else 0
+            if quantity < allocated:
+                raise AllocationConflictError(
+                    "Unallocate or relocate copies from Physical Boxes before reducing quantity",
+                    allocated,
+                    quantity,
+                )
         notes = operation.get("notes", entry.notes)
         changed = quantity != entry.quantity or notes != entry.notes
         notes_revision = (

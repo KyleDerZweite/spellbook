@@ -9,6 +9,7 @@ import {
 	InventoryNotFoundError,
 	NotesConflictError,
 	InventoryQuantityChangedError,
+	AllocationConflictError,
 	DescriptionConflictError,
 	RequestConflictError,
 	RemoteError,
@@ -115,11 +116,20 @@ describe('flat remote failures', () => {
 		});
 		expect(description).toBeInstanceOf(DescriptionConflictError);
 		expect(description).toMatchObject({ latest: { description: '', descriptionRevision: 'd2' } });
+		const allocation = decodeRemoteError(409, {
+			kind: 'AllocationConflict',
+			message: 'allocated',
+			allocatedQuantity: 2,
+			requestedQuantity: 1
+		});
+		expect(allocation).toBeInstanceOf(AllocationConflictError);
+		expect(allocation).toMatchObject({ allocatedQuantity: 2, requestedQuantity: 1 });
 	});
 	it.each([
 		{ kind: 'NotesConflict', entryId: 'entry', notes: '' },
 		{ kind: 'QuantityChanged' },
-		{ kind: 'DescriptionConflict', description: '' }
+		{ kind: 'DescriptionConflict', description: '' },
+		{ kind: 'AllocationConflict', allocatedQuantity: 2 }
 	])('never fills absent conflict fields for $kind', (body) => {
 		const error = decodeRemoteError(409, body);
 		expect(error).toBeInstanceOf(RemoteError);

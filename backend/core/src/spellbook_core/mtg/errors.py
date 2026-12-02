@@ -77,3 +77,19 @@ class InventoryCountError(Exception):
 
     def __init__(self) -> None:
         super().__init__("Inventory totals cannot be represented exactly.")
+
+
+class PhysicalBoxNotFoundError(ValidationError):
+    kind_of_failure = "NotFound"
+
+    def __init__(self, message: str = "Physical Box not found") -> None:
+        super().__init__(message)
+
+
+class AllocationConflictError(ValidationError):
+    kind_of_failure = "AllocationConflict"
+
+    def __init__(self, message: str, allocated_quantity: int, requested_quantity: int) -> None:
+        self.allocated_quantity = allocated_quantity
+        self.requested_quantity = requested_quantity
+        super().__init__(message)
