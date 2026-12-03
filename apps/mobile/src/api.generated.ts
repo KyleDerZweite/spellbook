@@ -800,7 +800,89 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /**
+         * Search distinct MTG cards with filters and optional facets
+         * @description Filters apply to printings before deduplication by oracle ID. Results, counts, and facets use one published catalog generation. An unpublished catalog returns an empty result with generationId null.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            /** @description A JSON object, at most 1 MiB. Invalid field types return 400. */
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CatalogSearchRequest"];
+                };
+            };
+            responses: {
+                /** @description Successful response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SearchResponse"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description A valid session cookie or bearer token is required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Cookie-authenticated mutations require a matching Origin header */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description JSON request body exceeds 1 MiB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Use application/json */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2664,6 +2746,42 @@ export interface components {
             set_code: {
                 [key: string]: number;
             };
+        };
+        CatalogSearchRequest: {
+            /** @default  */
+            query: string;
+            filters?: components["schemas"]["CatalogFilters"];
+            /** @default 20 */
+            limit: number;
+            /** @default 0 */
+            offset: number;
+            /** @enum {unknown} */
+            sort?: "name:asc" | "name:desc";
+            /** @default false */
+            facets: boolean;
+        };
+        /** @description Categories combine with AND. Rarities, types, legalities, and sets combine with OR within each category. Empty arrays apply no restriction. */
+        CatalogFilters: {
+            /** @description Match a nonempty subset of selected colors. C also accepts colorless cards; C alone accepts only colorless cards. */
+            colors?: ("W" | "U" | "B" | "R" | "G" | "C")[];
+            /** @description Match color identities that are subsets of the selected palette, including empty identities. C alone accepts only empty identities. C adds no restriction to a colored palette. */
+            colorIdentity?: ("W" | "U" | "B" | "R" | "G" | "C")[];
+            rarities?: ("common" | "uncommon" | "rare" | "mythic")[];
+            types?: ("Creature" | "Instant" | "Sorcery" | "Enchantment" | "Artifact" | "Planeswalker" | "Land" | "Battle" | "Kindred")[];
+            legalities?: ("standard" | "pioneer" | "modern" | "legacy" | "vintage" | "commander" | "pauper" | "brawl")[];
+            /** @description Set codes are normalized to lowercase. */
+            sets?: string[];
+            colorMatch?: components["schemas"]["ColorMatch"];
+            /** @description Matching Printing languages before canonical grouping. Omitted or empty means unrestricted. */
+            languages?: ("de" | "en" | "es" | "fr" | "it" | "pt" | "ja" | "ko" | "ru" | "zhs" | "zht" | "he" | "la" | "grc" | "ar" | "sa" | "ph" | "qya" | "dw" | "tlh")[];
+        };
+        /** @description (OR any selected color) AND every required color, excluding every not color. Empty any adds no restriction; omitted not is empty. Arrays must be pairwise disjoint. Additional card colors are permitted unless excluded; C means an empty color set. */
+        ColorMatch: {
+            /** @enum {unknown} */
+            field: "color" | "identity";
+            any: ("W" | "U" | "B" | "R" | "G" | "C")[];
+            all: ("W" | "U" | "B" | "R" | "G" | "C")[];
+            not?: ("W" | "U" | "B" | "R" | "G" | "C")[];
         };
         InventoryPage: {
             /** @constant */

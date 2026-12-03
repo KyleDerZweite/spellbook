@@ -1,7 +1,7 @@
 # Catalog
 
 - Status: Canonical
-- Last Reviewed: 2026-11-06
+- Last Reviewed: 2026-12-04
 - Source of Truth: code, reviewed versioned Demo publication and accepted continuous Lazy
   requirements
 - Update Triggers:
@@ -9,7 +9,7 @@
   - Transactional generation publication, paired references, recovery and environment isolation
   - Versioned authenticated API, module ownership and Python runtime boundaries
   - Search ranking, global power-user queries and independent private matching
-  - Language, Color/Identity, Colorless, NOT and exact AND filter semantics and facets
+  - Browser and native Language, Color/Identity, Colorless, NOT and exact AND filter semantics
   - Browser anchor ranges, cache bounds, dialogs and selected versus implemented read limits
   - Printing selection, import resolution and Inventory set-name lookup
   - Versioned English Demo bundles, starter preservation, samples and display assets
@@ -23,6 +23,7 @@
   - [ADR-0010](../decisions/0010-postgres-catalog.md)
   - [Application contract](./application-contract.md)
   - [Independent applications](./independent-applications.md)
+  - [Mobile filter interaction](../../apps/mobile/README.md#navigate-the-app)
 
 PostgreSQL stores the public Scryfall catalog alongside account-owned application data. The Python
 API provides public read-only search and printing lookup through `/api/v1/mtg/catalog/search`,
@@ -178,9 +179,10 @@ parentheses. Colorless in that formula tests an empty selected field; NOT Colorl
 field. This presentation policy does not change the independent Catalog API contracts above. Mode
 and selections survive browser history, reload, Search overlay navigation and the bounded
 result-cache context. Switching fields preserves the selected colors and resets the result range
-like other filter changes. Native Search exposes equivalent labelled OR/AND/NOT controls.
-Contradictory browser parameters use NOT before AND before OR; the API rejects overlapping groups.
-The deck editor's separate catalog search does not apply this browser palette.
+like other filter changes. [Native Search](../../apps/mobile/README.md#navigate-the-app) exposes
+equivalent labelled OR/AND/NOT controls. Contradictory browser parameters use NOT before AND before
+OR; the API rejects overlapping groups. The deck editor's separate catalog search does not apply
+this browser palette.
 
 Migration `0019_catalog_color_identity.sql` derives a stored nullable five-bit `color_identity_mask`
 from the already-ingested document and indexes generation plus mask. Search enumerates the selected
@@ -219,7 +221,8 @@ ingestion or schema change is required. The first page supplies facets for the c
 filters; later pages do not replace them.
 
 Public `GET /api/v1/mtg/catalog/search` supports the existing query and pagination contract. `POST`
-on that route accepts structured filters and optional facets and name sorting.
+on that route accepts structured filters and optional facets and name sorting. Native Search uses
+POST for active filters, including filter-only browsing, and defaults to all printing languages.
 [OpenAPI](../../backend/api/src/spellbook_api/http/application.py) owns exact field names, accepted
 values, defaults, and limits. Raw search-engine expressions are not accepted.
 

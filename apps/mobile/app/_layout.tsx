@@ -42,7 +42,15 @@ function Navigation() {
 			<ScanRecovery>
 				<Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
 					<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-					<Stack.Screen name="printing/[id]" options={{ ...modalOptions, title: t('printing') }} />
+					<Stack.Screen
+						name="printing/[id]"
+						options={{
+							presentation: 'fullScreenModal',
+							headerBackVisible: false,
+							headerShadowVisible: false,
+							title: t('printing')
+						}}
+					/>
 					<Stack.Protected guard={!session && !suspended && !!preferences.origin}>
 						<Stack.Screen name="sign-in" options={{ ...modalOptions, title: t('signIn') }} />
 					</Stack.Protected>

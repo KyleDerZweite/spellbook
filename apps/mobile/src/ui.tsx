@@ -9,6 +9,7 @@ import {
 	Text,
 	TextInput,
 	View,
+	type ImageProps,
 	type TextInputProps,
 	type ViewStyle
 } from 'react-native';
@@ -31,6 +32,7 @@ export function Copy({
 
 export function Button({
 	label,
+	accessibilityLabel = label,
 	onPress,
 	disabled,
 	tone = 'secondary',
@@ -39,6 +41,7 @@ export function Button({
 	compact
 }: {
 	label: string;
+	accessibilityLabel?: string;
 	onPress: () => void;
 	disabled?: boolean;
 	tone?: 'primary' | 'secondary' | 'danger';
@@ -53,7 +56,7 @@ export function Button({
 	return (
 		<Pressable
 			accessibilityRole="button"
-			accessibilityLabel={label}
+			accessibilityLabel={accessibilityLabel}
 			accessibilityState={{ disabled, selected }}
 			disabled={disabled}
 			onPress={onPress}
@@ -69,6 +72,57 @@ export function Button({
 		>
 			{icon ?? <Text style={[styles.buttonLabel, { color }]}>{label}</Text>}
 		</Pressable>
+	);
+}
+
+export function SegmentedControl<Value extends string>({
+	label,
+	options,
+	selected,
+	onSelect,
+	disabled,
+	tabs = false
+}: {
+	label: string;
+	options: ReadonlyArray<{ value: Value; label: string }>;
+	selected: Value;
+	onSelect: (value: Value) => void;
+	disabled?: boolean;
+	tabs?: boolean;
+}) {
+	const { colors } = useApp();
+	return (
+		<View
+			accessibilityRole={tabs ? 'tablist' : 'radiogroup'}
+			accessibilityLabel={label}
+			style={[styles.segmentTrack, { backgroundColor: colors.elevated }]}
+		>
+			{options.map((option) => {
+				const active = option.value === selected;
+				return (
+					<Pressable
+						key={option.value}
+						accessibilityRole={tabs ? 'tab' : 'radio'}
+						accessibilityState={
+							tabs ? { disabled, selected: active } : { disabled, checked: active }
+						}
+						disabled={disabled}
+						onPress={() => onSelect(option.value)}
+						style={({ pressed }) => [
+							styles.segment,
+							{
+								backgroundColor: active ? colors.selection : 'transparent',
+								opacity: disabled ? 0.45 : pressed ? 0.72 : 1
+							}
+						]}
+					>
+						<Text style={[styles.segmentLabel, { color: active ? colors.text : colors.muted }]}>
+							{option.label}
+						</Text>
+					</Pressable>
+				);
+			})}
+		</View>
 	);
 }
 
@@ -134,27 +188,33 @@ export function Row({ children }: PropsWithChildren) {
 	return <View style={styles.row}>{children}</View>;
 }
 
+export function CardImage({ uri, ...props }: Omit<ImageProps, 'source'> & { uri: string }) {
+	const headers = uri.startsWith('https://cards.scryfall.io/')
+		? { 'User-Agent': 'Spellbook/0.1 (Mobile)' }
+		: undefined;
+	return <Image {...props} source={{ uri, headers }} />;
+}
+
 export function Item({
 	title,
 	subtitle,
 	image,
 	right,
+	selected,
 	onPress
 }: {
 	title: string;
 	subtitle?: string;
 	image?: string;
 	right?: ReactNode;
+	selected?: boolean;
 	onPress?: () => void;
 }) {
 	const { colors } = useApp();
 	const body = (
 		<>
 			{image ? (
-				<Image
-					source={{ uri: image }}
-					style={[styles.thumbnail, { backgroundColor: colors.elevated }]}
-				/>
+				<CardImage uri={image} style={[styles.thumbnail, { backgroundColor: colors.elevated }]} />
 			) : null}
 			<View style={styles.itemText}>
 				<Copy kind="heading">{title}</Copy>
@@ -164,12 +224,14 @@ export function Item({
 		</>
 	);
 	return (
-		<View
-			style={[styles.itemFrame, { backgroundColor: colors.surface, borderColor: colors.border }]}
-		>
+		<View style={[styles.itemFrame, { borderBottomColor: colors.border }]}>
 			{onPress ? (
 				<Pressable
-					style={styles.item}
+					style={({ pressed }) => [
+						styles.item,
+						{ backgroundColor: pressed || selected ? colors.elevated : 'transparent' }
+					]}
+					accessibilityState={{ selected }}
 					accessibilityRole="button"
 					accessibilityLabel={title}
 					onPress={onPress}
@@ -297,7 +359,7 @@ export function Pagination({
 	);
 }
 
-export const listStyle = { gap: 8, paddingBottom: 16 };
+export const listStyle = { paddingBottom: 16 };
 
 const styles = StyleSheet.create({
 	fill: { flex: 1 },
@@ -320,10 +382,28 @@ const styles = StyleSheet.create({
 		borderWidth: 1
 	},
 	buttonLabel: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+	segmentTrack: { flexDirection: 'row', borderRadius: 28, padding: 3, gap: 2 },
+	segment: {
+		flex: 1,
+		minHeight: 44,
+		alignItems: 'center',
+		justifyContent: 'center',
+		borderRadius: 26,
+		paddingHorizontal: 4,
+		paddingVertical: 6
+	},
+	segmentLabel: { fontSize: 14, fontWeight: '600', textAlign: 'center' },
 	input: { borderWidth: 1, borderRadius: 12, minHeight: 48, paddingHorizontal: 13, fontSize: 16 },
-	panel: { gap: 10, borderWidth: 1, padding: 14, borderRadius: 14 },
-	itemFrame: { borderWidth: 1, borderRadius: 13, overflow: 'hidden' },
-	item: { flexDirection: 'row', alignItems: 'center', minHeight: 65, padding: 10, gap: 10 },
+	panel: { gap: 10, borderWidth: StyleSheet.hairlineWidth, padding: 14, borderRadius: 18 },
+	itemFrame: { borderBottomWidth: StyleSheet.hairlineWidth },
+	item: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		minHeight: 66,
+		paddingVertical: 8,
+		paddingHorizontal: 6,
+		gap: 12
+	},
 	thumbnail: { width: 34, height: 47, borderRadius: 4 },
 	itemText: { flex: 1, gap: 3 },
 	loading: { paddingVertical: 18 }

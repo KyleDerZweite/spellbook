@@ -27,25 +27,31 @@ type Session = StoredSession & {
 };
 
 const dark = {
-	background: '#111525',
-	surface: '#1c2236',
-	elevated: '#272e45',
-	border: '#363e58',
-	text: '#f6f5fc',
-	muted: '#b1b8d2',
-	accent: '#c4b5fd',
-	onAccent: '#241643',
+	background: '#111111',
+	surface: '#1b1b1b',
+	elevated: '#282828',
+	border: '#393939',
+	text: '#f5f5f5',
+	muted: '#b8b8b8',
+	accent: '#f2f2f2',
+	onAccent: '#151515',
+	selection: '#414141',
+	overlay: 'rgba(0, 0, 0, 0.30)',
+	sheet: 'rgba(27, 27, 27, 0.94)',
 	danger: '#fda4af'
 };
 const light = {
-	background: '#f6f5fb',
+	background: '#f5f5f5',
 	surface: '#ffffff',
-	elevated: '#ece9f8',
-	border: '#ddd7ec',
-	text: '#1e1a30',
-	muted: '#5f5875',
-	accent: '#5b35ae',
+	elevated: '#eaeaea',
+	border: '#d6d6d6',
+	text: '#171717',
+	muted: '#5e5e5e',
+	accent: '#242424',
 	onAccent: '#ffffff',
+	selection: '#d7d7d7',
+	overlay: 'rgba(0, 0, 0, 0.23)',
+	sheet: 'rgba(255, 255, 255, 0.96)',
 	danger: '#aa1b40'
 };
 
