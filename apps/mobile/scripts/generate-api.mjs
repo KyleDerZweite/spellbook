@@ -11,7 +11,7 @@ const routes = {
 	'/api/v1/auth/qr/requests/{code}': ['get'],
 	'/api/v1/auth/qr/requests/{code}/decision': ['post'],
 	'/api/v1/auth/qr/token': ['post'],
-	'/api/v1/mtg/catalog/search': ['get'],
+	'/api/v1/mtg/catalog/search': ['get', 'post'],
 	'/api/v1/mtg/catalog/printings/{printingId}': ['get'],
 	'/api/v1/mtg/catalog/cards/{oracleId}/printings': ['get'],
 	'/api/v1/mtg/inventory': ['get', 'post'],

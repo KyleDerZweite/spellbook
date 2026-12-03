@@ -1,8 +1,14 @@
-import { Minus, Plus } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
-import { Alert, FlatList, View } from 'react-native';
+import { Minus, Plus, RefreshCw } from 'lucide-react-native';
+import { useCallback, useState, type ReactNode } from 'react';
+import { Alert, FlatList, Keyboard, View } from 'react-native';
 import type { Schema } from '../../src/api';
 import { useInventoryWrites } from '../../src/inventory-writes';
+import {
+	AppliedFilters,
+	ListFilterOverlay,
+	ListHeader,
+	type FilterChip
+} from '../../src/list-header';
 import { useDebounced, useResource } from '../../src/resource';
 import { useApp } from '../../src/session';
 import {
@@ -14,10 +20,10 @@ import {
 	Item,
 	Loading,
 	Pagination,
-	Panel,
 	Problem,
 	Row,
 	Screen,
+	SegmentedControl,
 	listStyle
 } from '../../src/ui';
 
@@ -30,24 +36,157 @@ type Condition = Schema<'InventoryWindowQuery'>['condition'];
 type Group = Pick<Schema<'InventoryGroupCount'>, 'id' | 'name'>;
 type ViewMode = 'cards' | 'groups' | 'boxes';
 const size = 50;
+type CardFilters = { finish: Finish; condition: Condition; setCode: string };
+const defaultFilters: CardFilters = {
+	finish: 'all',
+	condition: 'all',
+	setCode: ''
+};
 
-function InventoryCards({ group, clearGroup }: { group?: Group; clearGroup: () => void }) {
+function InventoryFilterOptions({
+	filters,
+	change,
+	active
+}: {
+	filters: CardFilters;
+	change: (filters: CardFilters) => void;
+	active: boolean;
+}) {
+	const { t } = useApp();
+	const [setDraft, setSetDraft] = useState(filters.setCode.toUpperCase());
+	const normalize = (value: string) => value.trim().toLowerCase();
+	const valid = (value: string) => /^[a-z0-9]{0,12}$/.test(value);
+	const commit = (next: CardFilters) => {
+		Keyboard.dismiss();
+		change(next);
+	};
+	const applySet = (value: string) => {
+		const setCode = normalize(value);
+		if (valid(setCode)) commit({ ...filters, setCode });
+	};
+	const validDraft = valid(normalize(setDraft));
+
+	return (
+		<>
+			<Copy kind="heading">{t('finish')}</Copy>
+			<SegmentedControl
+				label={t('finish')}
+				options={(['all', 'nonfoil', 'foil'] as const).map((value) => ({
+					value,
+					label: t(value)
+				}))}
+				selected={filters.finish}
+				onSelect={(finish) => commit({ ...filters, finish })}
+			/>
+			<Copy kind="heading">{t('condition')}</Copy>
+			<Row>
+				{(['all', 'NM', 'LP', 'MP', 'HP', 'DMG'] as const).map((condition) => (
+					<Button
+						key={condition}
+						label={condition === 'all' ? t('all') : condition}
+						selected={filters.condition === condition}
+						onPress={() => commit({ ...filters, condition })}
+						compact
+					/>
+				))}
+			</Row>
+			<Field
+				label={t('setCode')}
+				autoCapitalize="characters"
+				autoCorrect={false}
+				returnKeyType="done"
+				submitBehavior="submit"
+				value={setDraft}
+				onChangeText={setSetDraft}
+				onSubmitEditing={({ nativeEvent }) => applySet(nativeEvent.text)}
+				maxLength={12}
+			/>
+			{!validDraft && <Copy kind="danger">{t('invalidSetCode')}</Copy>}
+			<Row>
+				<Button
+					compact
+					label={t('applySetCode')}
+					disabled={!validDraft}
+					onPress={() => applySet(setDraft)}
+				/>
+				<Button
+					compact
+					label={t('clearFilters')}
+					disabled={!active}
+					onPress={() => commit(defaultFilters)}
+				/>
+			</Row>
+		</>
+	);
+}
+
+function InventoryCards({
+	group,
+	clearGroup,
+	viewSelector,
+	searchOpen,
+	toggleSearch,
+	filtersOpen,
+	setFiltersOpen
+}: {
+	group?: Group;
+	clearGroup: () => void;
+	viewSelector: ReactNode;
+	searchOpen: boolean;
+	toggleSearch: () => void;
+	filtersOpen: boolean;
+	setFiltersOpen: (open: boolean) => void;
+}) {
 	const { api, cache, colors, t } = useApp();
 	const [query, setQuery] = useState('');
-	const [finish, setFinish] = useState<Finish>('all');
-	const [condition, setCondition] = useState<Condition>('all');
-	const [filters, setFilters] = useState(false);
-	const [page, setPage] = useState({ key: '', offset: 0 });
+	const [filters, setFilters] = useState(defaultFilters);
+	const { finish, condition, setCode } = filters;
+	const [offset, setOffset] = useState(0);
 	const { send, status, version } = useInventoryWrites();
 	const blocked = status?.phase === 'sending' || status?.phase === 'uncertain';
 	const q = useDebounced(query.trim());
-	const key = JSON.stringify([q, finish, condition, group?.id]);
-	const offset = page.key === key ? page.offset : 0;
+	const settled = q === query.trim();
+	const key = JSON.stringify([q, finish, condition, setCode, group?.id]);
+	const changeFilters = (next: CardFilters) => {
+		setFilters(next);
+		setOffset(0);
+		setFiltersOpen(false);
+	};
+	const chips: FilterChip[] = [];
+	if (finish !== 'all') {
+		chips.push({
+			key: 'finish',
+			label: t(finish),
+			remove: () => changeFilters({ ...filters, finish: 'all' })
+		});
+	}
+	if (condition !== 'all') {
+		chips.push({
+			key: 'condition',
+			label: condition,
+			remove: () => changeFilters({ ...filters, condition: 'all' })
+		});
+	}
+	if (setCode) {
+		chips.push({
+			key: 'setCode',
+			label: setCode.toUpperCase(),
+			remove: () => changeFilters({ ...filters, setCode: '' })
+		});
+	}
 
 	const load = useCallback(
 		async (signal: AbortSignal) => {
 			const result = await api('get', '/api/v1/mtg/inventory', {
-				query: { q, finish, condition, group: group?.id, offset, limit: size },
+				query: {
+					q,
+					finish,
+					condition,
+					set: setCode ? [setCode] : undefined,
+					group: group?.id,
+					offset,
+					limit: size
+				},
 				signal
 			});
 			const entries: Entry[] = result.entries.map(
@@ -63,9 +202,10 @@ function InventoryCards({ group, clearGroup }: { group?: Group; clearGroup: () =
 			);
 			return { entries, total: result.matching.entryCount };
 		},
-		[api, condition, finish, group?.id, offset, q]
+		[api, condition, finish, group?.id, offset, q, setCode]
 	);
 	const { state, refresh } = useResource(load, {
+		enabled: settled,
 		cache,
 		cacheKey: `inventory:${key}:${offset}`,
 		revision: version
@@ -84,7 +224,10 @@ function InventoryCards({ group, clearGroup }: { group?: Group; clearGroup: () =
 							path,
 							body: { requestId, expectedQuantity }
 						})
-					: api('patch', '/api/v1/mtg/inventory/{entryId}', { path, body: { requestId, delta } })
+					: api('patch', '/api/v1/mtg/inventory/{entryId}', {
+							path,
+							body: { requestId, delta }
+						})
 		});
 	};
 
@@ -92,7 +235,11 @@ function InventoryCards({ group, clearGroup }: { group?: Group; clearGroup: () =
 		if (delta === -1 && entry.quantity === 1) {
 			Alert.alert(t('removeLast'), entry.name, [
 				{ text: t('cancel'), style: 'cancel' },
-				{ text: t('remove'), style: 'destructive', onPress: () => change(entry, delta, true) }
+				{
+					text: t('remove'),
+					style: 'destructive',
+					onPress: () => change(entry, delta, true)
+				}
 			]);
 		} else {
 			change(entry, delta);
@@ -101,54 +248,66 @@ function InventoryCards({ group, clearGroup }: { group?: Group; clearGroup: () =
 
 	return (
 		<>
+			<ListHeader
+				title={t('inventory')}
+				search={{
+					label: t('searchInventory'),
+					expanded: searchOpen,
+					active: Boolean(query.trim()),
+					onPress: toggleSearch
+				}}
+				filter={{
+					label: t('filters'),
+					expanded: filtersOpen,
+					active: chips.length > 0,
+					onPress: () => setFiltersOpen(true)
+				}}
+			>
+				<Button
+					compact
+					label={t('refresh')}
+					icon={<RefreshCw size={19} color={colors.text} />}
+					disabled={status?.phase === 'sending'}
+					onPress={refresh}
+				/>
+			</ListHeader>
+			{viewSelector}
 			{group && (
 				<Row>
 					<Copy kind="heading">{group.name}</Copy>
 					<Button label={t('close')} onPress={clearGroup} />
 				</Row>
 			)}
-			<Field label={t('searchInventory')} value={query} onChangeText={setQuery} maxLength={300} />
-			<Row>
-				<Button label={t('filters')} selected={filters} onPress={() => setFilters(!filters)} />
-				<Button label={t('refresh')} disabled={status?.phase === 'sending'} onPress={refresh} />
-			</Row>
-			{filters && (
-				<Panel>
-					<Copy kind="muted">{t('finish')}</Copy>
-					<Row>
-						{(['all', 'nonfoil', 'foil'] as const).map((value) => (
-							<Button
-								key={value}
-								label={t(value)}
-								selected={finish === value}
-								onPress={() => setFinish(value)}
-								compact
-							/>
-						))}
-					</Row>
-					<Copy kind="muted">{t('condition')}</Copy>
-					<Row>
-						{(['all', 'NM', 'LP', 'MP', 'HP', 'DMG'] as const).map((value) => (
-							<Button
-								key={value}
-								label={value === 'all' ? t('all') : value}
-								selected={condition === value}
-								onPress={() => setCondition(value)}
-								compact
-							/>
-						))}
-					</Row>
-				</Panel>
+			{searchOpen && (
+				<Field
+					autoFocus
+					returnKeyType="search"
+					label={t('searchInventory')}
+					value={query}
+					onChangeText={(text) => {
+						if (text.trim() !== query.trim()) setOffset(0);
+						setQuery(text);
+					}}
+					maxLength={300}
+				/>
+			)}
+			<AppliedFilters chips={chips} />
+			{filtersOpen && (
+				<ListFilterOverlay onClose={() => setFiltersOpen(false)}>
+					<InventoryFilterOptions
+						filters={filters}
+						change={changeFilters}
+						active={chips.length > 0}
+					/>
+				</ListFilterOverlay>
 			)}
 			<InventoryWriteStatus offline={state.status === 'ready' && state.offline} />
-			{state.status === 'loading' || q !== query.trim() ? (
+			{state.status === 'loading' || !settled ? (
 				<Loading />
 			) : state.status === 'error' ? (
 				<>
 					<Problem error={state.error} retry={refresh} />
-					{offset > 0 && (
-						<Button label={t('previous')} onPress={() => setPage({ key, offset: offset - size })} />
-					)}
+					{offset > 0 && <Button label={t('previous')} onPress={() => setOffset(offset - size)} />}
 				</>
 			) : (
 				<>
@@ -161,12 +320,7 @@ function InventoryCards({ group, clearGroup }: { group?: Group; clearGroup: () =
 						contentContainerStyle={listStyle}
 						ListEmptyComponent={<Copy kind="muted">{t('noEntries')}</Copy>}
 						ListFooterComponent={
-							<Pagination
-								offset={offset}
-								size={size}
-								total={state.data.total}
-								change={(next) => setPage({ key, offset: next })}
-							/>
+							<Pagination offset={offset} size={size} total={state.data.total} change={setOffset} />
 						}
 						renderItem={({ item }) => (
 							<Item
@@ -287,24 +441,60 @@ function Inventory() {
 	const { t } = useApp();
 	const [view, setView] = useState<ViewMode>('cards');
 	const [group, setGroup] = useState<Group>();
+	const [searchOpen, setSearchOpen] = useState(false);
+	const [filtersOpen, setFiltersOpen] = useState(false);
+	const viewSelector = (
+		<SegmentedControl
+			tabs
+			label={t('inventory')}
+			options={(['cards', 'groups', 'boxes'] as const).map((value) => ({
+				value,
+				label: t(value)
+			}))}
+			selected={view}
+			onSelect={(mode) => {
+				setView(mode);
+				setGroup(undefined);
+				setSearchOpen(false);
+				setFiltersOpen(false);
+			}}
+		/>
+	);
+	if (view === 'cards') {
+		return (
+			<InventoryCards
+				key={group?.id}
+				group={group}
+				clearGroup={() => setGroup(undefined)}
+				viewSelector={viewSelector}
+				searchOpen={searchOpen}
+				toggleSearch={() => setSearchOpen(!searchOpen)}
+				filtersOpen={filtersOpen}
+				setFiltersOpen={setFiltersOpen}
+			/>
+		);
+	}
 	return (
 		<>
-			<Row>
-				{(['cards', 'groups', 'boxes'] as const).map((mode) => (
-					<Button
-						key={mode}
-						label={t(mode)}
-						selected={view === mode}
-						onPress={() => {
-							setView(mode);
-							setGroup(undefined);
-						}}
-					/>
-				))}
-			</Row>
-			{view === 'cards' ? (
-				<InventoryCards key={group?.id} group={group} clearGroup={() => setGroup(undefined)} />
-			) : view === 'boxes' ? (
+			<ListHeader
+				title={t('inventory')}
+				search={{
+					label: t('searchInventory'),
+					onPress: () => {
+						setView('cards');
+						setSearchOpen(true);
+					}
+				}}
+				filter={{
+					label: t('inventoryCardFilters'),
+					onPress: () => {
+						setView('cards');
+						setFiltersOpen(true);
+					}
+				}}
+			/>
+			{viewSelector}
+			{view === 'boxes' ? (
 				<Boxes />
 			) : (
 				<Groups
@@ -322,8 +512,14 @@ export default function InventoryScreen() {
 	const { session, t } = useApp();
 	return (
 		<Screen inset>
-			<Copy kind="title">{t('inventory')}</Copy>
-			{session ? <Inventory key={session.user.accountId} /> : <Gate />}
+			{session ? (
+				<Inventory key={session.user.accountId} />
+			) : (
+				<>
+					<ListHeader title={t('inventory')} />
+					<Gate />
+				</>
+			)}
 		</Screen>
 	);
 }
