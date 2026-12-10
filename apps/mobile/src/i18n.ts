@@ -48,6 +48,11 @@ const en = {
 	passwordLogin: 'Use password',
 	linkDevice: 'Link this device',
 	useQr: 'Use a QR code',
+	scanQr: 'Scan QR',
+	selfHosted: 'Self-hosted',
+	qrServerApplied: 'Server set from the QR code.',
+	qrUnsupported: 'This QR code is not a Spellbook link. Scan a QR code from your Spellbook server.',
+	qrServerCameraPermission: 'Allow camera access to scan a Spellbook QR code.',
 	qrHelp:
 		'Scan this code with another device, sign in there and approve this phone. Compare the code on both screens.',
 	qrCode: 'Device approval QR code',
@@ -345,6 +350,12 @@ const de: Record<keyof typeof en, string> = {
 	passwordLogin: 'Passwort verwenden',
 	linkDevice: 'Dieses Gerät verknüpfen',
 	useQr: 'QR-Code verwenden',
+	scanQr: 'QR scannen',
+	selfHosted: 'Selbst gehostet',
+	qrServerApplied: 'Server aus dem QR-Code übernommen.',
+	qrUnsupported:
+		'Dieser QR-Code ist kein Spellbook-Link. Scanne einen QR-Code deines Spellbook-Servers.',
+	qrServerCameraPermission: 'Erlaube den Kamerazugriff, um einen Spellbook-QR-Code zu scannen.',
 	qrHelp:
 		'Scanne den Code mit einem anderen Gerät, melde dich dort an und bestätige dieses Telefon. Vergleiche den Code auf beiden Bildschirmen.',
 	qrCode: 'QR-Code zur Gerätefreigabe',
