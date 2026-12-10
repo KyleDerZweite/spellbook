@@ -1,17 +1,23 @@
+import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { HttpError, InvalidResponse, type Schema } from '../src/api';
 import { errorMessage, type Message } from '../src/i18n';
+import { ServerSettings } from '../src/server-settings';
 import { useApp } from '../src/session';
 import { normalizeOrigin } from '../src/settings';
 import { Button, Copy, Field, Loading, Panel, Screen } from '../src/ui';
 
 type Challenge = { request: Schema<'QrCreated'>; url: string };
 type Mode = 'password' | 'qr';
+type Extra = 'none' | 'scan' | 'selfHosted';
 
 export default function SignInScreen() {
-	const { guestApi, preferences, t, activate } = useApp();
+	const { guestApi, preferences, hasServerOverride, t, activate, updatePreferences } = useApp();
+	const [permission, requestPermission] = useCameraPermissions();
+	const [extra, setExtra] = useState<Extra>(hasServerOverride ? 'selfHosted' : 'none');
+	const scanned = useRef(false);
 	const operation = useRef<AbortController | null>(null);
 	useEffect(() => () => operation.current?.abort(), []);
 
@@ -22,6 +28,8 @@ export default function SignInScreen() {
 	const [message, setMessage] = useState<Message>();
 	const [error, setError] = useState<unknown>();
 	const [busy, setBusy] = useState(false);
+	const [changingServer, setChangingServer] = useState(false);
+	const pending = busy || changingServer;
 
 	const changeMode = (value: Mode) => {
 		operation.current?.abort();
@@ -32,6 +40,43 @@ export default function SignInScreen() {
 		setChallenge(undefined);
 		setMessage(undefined);
 		setError(undefined);
+	};
+
+	const saveServer = async (origin: string) => {
+		changeMode(mode);
+		setChangingServer(true);
+		try {
+			await updatePreferences({ origin });
+		} finally {
+			setChangingServer(false);
+		}
+	};
+
+	const toggleExtra = (value: Extra) => {
+		scanned.current = false;
+		setMessage(undefined);
+		setExtra(extra === value ? 'none' : value);
+	};
+
+	/** Applies the origin of any scanned http(s) URL, such as a server or approval link. */
+	const onScan = ({ data }: BarcodeScanningResult) => {
+		if (scanned.current) return;
+		scanned.current = true;
+		let origin: string | null = null;
+		try {
+			origin = normalizeOrigin(new URL(data).origin);
+		} catch {
+			origin = null;
+		}
+		if (!origin) {
+			setMessage('qrUnsupported');
+			setTimeout(() => (scanned.current = false), 1500);
+			return;
+		}
+		setExtra('none');
+		void saveServer(origin)
+			.then(() => setMessage('qrServerApplied'))
+			.catch(setError);
 	};
 
 	const authenticate = async () => {
@@ -144,7 +189,7 @@ export default function SignInScreen() {
 	return (
 		<Screen scroll>
 			<Copy kind="title">{t(mode === 'password' ? 'signIn' : 'linkDevice')}</Copy>
-			<Copy kind="muted">{preferences.origin}</Copy>
+			{hasServerOverride ? <Copy kind="muted">{preferences.origin}</Copy> : null}
 			{message ? <Copy kind="danger">{t(message)}</Copy> : null}
 			{error ? <Copy kind="danger">{errorMessage(t, error)}</Copy> : null}
 			{mode === 'password' ? (
@@ -167,10 +212,10 @@ export default function SignInScreen() {
 					<Button
 						tone="primary"
 						label={t('signIn')}
-						disabled={busy || !username.trim() || !password}
+						disabled={pending || !preferences.origin || !username.trim() || !password}
 						onPress={() => void authenticate()}
 					/>
-					<Button label={t('useQr')} disabled={busy} onPress={() => changeMode('qr')} />
+					<Button label={t('useQr')} disabled={pending} onPress={() => changeMode('qr')} />
 				</>
 			) : (
 				<>
@@ -190,7 +235,7 @@ export default function SignInScreen() {
 							<Copy kind="muted">{t('waiting')}</Copy>
 							<Button
 								label={t('openApproval')}
-								disabled={busy}
+								disabled={pending}
 								onPress={() => {
 									void Linking.openURL(challenge.url).catch(setError);
 								}}
@@ -200,18 +245,44 @@ export default function SignInScreen() {
 						<Button
 							tone="primary"
 							label={t('linkDevice')}
-							disabled={busy}
+							disabled={pending || !preferences.origin}
 							onPress={() => void startQr()}
 						/>
 					)}
 					<Button
 						label={t('passwordLogin')}
-						disabled={busy}
+						disabled={pending}
 						onPress={() => changeMode('password')}
 					/>
 				</>
 			)}
 			{busy ? <Loading /> : null}
+			<Button
+				label={t('scanQr')}
+				disabled={pending}
+				onPress={() => {
+					toggleExtra('scan');
+					if (!permission?.granted) void requestPermission();
+				}}
+			/>
+			{extra === 'scan' ? (
+				permission?.granted ? (
+					<CameraView
+						accessibilityLabel={t('qrScanner')}
+						style={{ height: 300, width: '100%', borderRadius: 12, overflow: 'hidden' }}
+						barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+						onBarcodeScanned={onScan}
+					/>
+				) : (
+					<Copy kind="muted">{t('qrServerCameraPermission')}</Copy>
+				)
+			) : null}
+			<Button
+				label={t('selfHosted')}
+				disabled={pending}
+				onPress={() => toggleExtra('selfHosted')}
+			/>
+			{extra === 'selfHosted' ? <ServerSettings disabled={pending} onSave={saveServer} /> : null}
 		</Screen>
 	);
 }

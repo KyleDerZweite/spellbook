@@ -17,6 +17,7 @@ const en = {
 	configure: 'Connect to a Spellbook server to get started.',
 	server: 'Server',
 	serverUrl: 'Server URL',
+	resetServer: 'Reset server URL',
 	localServerHint: 'Development builds also accept a local loopback HTTP URL.',
 	serverHint: 'Enter the HTTPS origin of your Spellbook instance.',
 	invalidServer: 'Enter a valid server origin, such as https://spellbook.example.',
@@ -47,6 +48,11 @@ const en = {
 	passwordLogin: 'Use password',
 	linkDevice: 'Link this device',
 	useQr: 'Use a QR code',
+	scanQr: 'Scan QR',
+	selfHosted: 'Self-hosted',
+	qrServerApplied: 'Server set from the QR code.',
+	qrUnsupported: 'This QR code is not a Spellbook link. Scan a QR code from your Spellbook server.',
+	qrServerCameraPermission: 'Allow camera access to scan a Spellbook QR code.',
 	qrHelp:
 		'Scan this code with another device, sign in there and approve this phone. Compare the code on both screens.',
 	qrCode: 'Device approval QR code',
@@ -293,7 +299,17 @@ const en = {
 	commandRejected: 'The Cardstation rejected the command',
 	deviceOffline: 'The Cardstation is offline.',
 	commandTimeout: 'The Cardstation did not answer in time.',
-	stub: 'This server uses a placeholder Scan worker. Card recognition is unavailable.'
+	stub: 'This server uses a placeholder Scan worker. Card recognition is unavailable.',
+	appUpdates: 'App updates',
+	installedVersion: 'Installed version',
+	checkForUpdates: 'Check for updates',
+	checkingForUpdates: 'Checking for updates…',
+	upToDate: 'Spellbook is up to date.',
+	updateAvailable: 'Update available',
+	updateCheckFailed: 'Spellbook could not check for updates. Try again later.',
+	update: 'Update',
+	downloadUpdate: 'Download update',
+	later: 'Later'
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -313,6 +329,7 @@ const de: Record<keyof typeof en, string> = {
 	configure: 'Verbinde die App mit einem Spellbook-Server.',
 	server: 'Server',
 	serverUrl: 'Server-URL',
+	resetServer: 'Server-URL zurücksetzen',
 	localServerHint: 'Development-Builds akzeptieren auch eine lokale HTTP-Loopback-Adresse.',
 	serverHint: 'Gib die HTTPS-Adresse deiner Spellbook-Instanz ein.',
 	invalidServer: 'Gib eine gültige Serveradresse ein, zum Beispiel https://spellbook.example.',
@@ -343,6 +360,12 @@ const de: Record<keyof typeof en, string> = {
 	passwordLogin: 'Passwort verwenden',
 	linkDevice: 'Dieses Gerät verknüpfen',
 	useQr: 'QR-Code verwenden',
+	scanQr: 'QR scannen',
+	selfHosted: 'Selbst gehostet',
+	qrServerApplied: 'Server aus dem QR-Code übernommen.',
+	qrUnsupported:
+		'Dieser QR-Code ist kein Spellbook-Link. Scanne einen QR-Code deines Spellbook-Servers.',
+	qrServerCameraPermission: 'Erlaube den Kamerazugriff, um einen Spellbook-QR-Code zu scannen.',
 	qrHelp:
 		'Scanne den Code mit einem anderen Gerät, melde dich dort an und bestätige dieses Telefon. Vergleiche den Code auf beiden Bildschirmen.',
 	qrCode: 'QR-Code zur Gerätefreigabe',
@@ -595,7 +618,17 @@ const de: Record<keyof typeof en, string> = {
 	commandRejected: 'Die Cardstation hat den Befehl abgelehnt',
 	deviceOffline: 'Die Cardstation ist offline.',
 	commandTimeout: 'Die Cardstation hat nicht rechtzeitig geantwortet.',
-	stub: 'Dieser Server nutzt einen Scan-Platzhalter. Die Kartenerkennung ist nicht verfügbar.'
+	stub: 'Dieser Server nutzt einen Scan-Platzhalter. Die Kartenerkennung ist nicht verfügbar.',
+	appUpdates: 'App-Updates',
+	installedVersion: 'Installierte Version',
+	checkForUpdates: 'Nach Updates suchen',
+	checkingForUpdates: 'Suche nach Updates…',
+	upToDate: 'Spellbook ist auf dem neuesten Stand.',
+	updateAvailable: 'Update verfügbar',
+	updateCheckFailed: 'Spellbook konnte nicht nach Updates suchen. Versuche es später erneut.',
+	update: 'Aktualisieren',
+	downloadUpdate: 'Update herunterladen',
+	later: 'Später'
 };
 
 export type Message = keyof typeof en;

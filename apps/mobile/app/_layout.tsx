@@ -4,9 +4,10 @@ import { StatusBar } from 'expo-status-bar';
 import { ScanRecovery } from '../src/scan-recovery';
 import { AppProvider, useApp } from '../src/session';
 import { Button, Loading, Screen } from '../src/ui';
+import { UpdateBanner } from '../src/update-check';
 
 function Navigation() {
-	const { ready, session, suspended, preferences, colors, t, isDark } = useApp();
+	const { ready, session, suspended, colors, t, isDark } = useApp();
 	const navigationTheme = isDark ? DarkTheme : DefaultTheme;
 	const router = useRouter();
 	const closeModal = () => {
@@ -51,7 +52,7 @@ function Navigation() {
 							title: t('printing')
 						}}
 					/>
-					<Stack.Protected guard={!session && !suspended && !!preferences.origin}>
+					<Stack.Protected guard={!session && !suspended}>
 						<Stack.Screen name="sign-in" options={{ ...modalOptions, title: t('signIn') }} />
 					</Stack.Protected>
 					<Stack.Protected guard={!!session}>
@@ -62,6 +63,7 @@ function Navigation() {
 					</Stack.Protected>
 				</Stack>
 			</ScanRecovery>
+			<UpdateBanner />
 		</ThemeProvider>
 	);
 }

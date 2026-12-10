@@ -1,10 +1,11 @@
 # Spellbook mobile
 
 - Status: Current
-- Last Reviewed: 2026-12-07
+- Last Reviewed: 2026-12-10
 - Source of Truth: Expo configuration and mobile source
 - Update Triggers:
   - Mobile development and EAS build commands
+  - Default server URL and server switching
   - API generation, card images, local storage and native dependencies
   - Native navigation, search, filter overlays and applied pills, appearance and printing details
 - Related Docs:
@@ -24,9 +25,15 @@ npm ci
 npm start
 ```
 
-Open the project in an SDK 58-compatible Expo Go or a locally built Expo app. In **More**, save the
-HTTPS origin of your Spellbook instance and sign in. Guest Search also works after setting the
-server URL.
+Open the project in an SDK 58-compatible Expo Go or a locally built Expo app. Open **More** and tap
+**Sign in**. By default, the app uses `https://spellbook.kylehub.dev` for sign-in and guest Search.
+While signed out, save another server URL in **More** or on the sign-in screen. The app keeps your
+choice across launches. **Reset server URL** restores the build's default.
+
+Set `EXPO_PUBLIC_DEFAULT_SERVER_URL` in `apps/mobile/.env.local` for local runs, in the build
+environment for exports, or in the selected EAS environment for hosted builds. Use a server origin,
+for example `EXPO_PUBLIC_DEFAULT_SERVER_URL=https://spellbook.example.com`. An empty or invalid
+value leaves the app without a default, so users can configure a server manually.
 
 To run against the repository's localhost stack, follow
 [Development startup](../../docs/operations/00_development_and_deployment.md#stable-server-site-and-optional-development).
