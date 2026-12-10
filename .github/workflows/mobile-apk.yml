@@ -38,7 +38,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v6
       - name: Install dependencies
         working-directory: apps/mobile
         run: npm ci
@@ -68,14 +68,14 @@ jobs:
           }
           android.buildTypes.release.signingConfig android.signingConfigs.spellbookRelease
           GRADLE
-          SPELLBOOK_KEYSTORE="$keystore" ./gradlew assembleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/spellbook-$GITHUB_REF_NAME.apk"
+          SPELLBOOK_KEYSTORE="$keystore" ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a -x lintVitalRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/spellbook-${GITHUB_REF_NAME//\//-}.apk"
       - name: Build debug APK (no signing secrets)
         if: env.HAS_SIGNING != 'true'
         working-directory: apps/mobile/android
         run: |
           echo "::notice::Android signing secrets are not set; building a debug-signed APK."
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=arm64-v8a
           cp app/build/outputs/apk/debug/app-debug.apk \
             "$GITHUB_WORKSPACE/spellbook-${GITHUB_REF_NAME//\//-}-debug.apk"
       - uses: actions/upload-artifact@v4

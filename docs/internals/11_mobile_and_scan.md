@@ -49,7 +49,8 @@ intended allocation of new camera workflows to the phone app and Cardstation.
 ## Android APK releases and update check
 
 [`mobile-apk.yml`](../../.github/workflows/mobile-apk.yml) builds the Expo app with `expo prebuild`
-and Gradle. A `v*` tag builds with `EXPO_PUBLIC_DEFAULT_SERVER_URL` set to
+and Gradle for the `arm64-v8a` ABI only, which covers current Android phones, and caches Gradle
+state between runs. A `v*` tag builds with `EXPO_PUBLIC_DEFAULT_SERVER_URL` set to
 `https://spellbook.kylehub.dev`; a manual run accepts a `server_url` input. Every run uploads the
 APK as a workflow artifact. Tag runs also attach it to the GitHub release that
 [`images.yml`](../../.github/workflows/images.yml) creates, waiting up to 10 minutes for that
