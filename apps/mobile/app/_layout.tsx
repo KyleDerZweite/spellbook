@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ScanRecovery } from '../src/scan-recovery';
 import { AppProvider, useApp } from '../src/session';
 import { Button, Loading, Screen } from '../src/ui';
+import { UpdateBanner } from '../src/update-check';
 
 function Navigation() {
 	const { ready, session, suspended, colors, t, isDark } = useApp();
@@ -62,6 +63,7 @@ function Navigation() {
 					</Stack.Protected>
 				</Stack>
 			</ScanRecovery>
+			<UpdateBanner />
 		</ThemeProvider>
 	);
 }

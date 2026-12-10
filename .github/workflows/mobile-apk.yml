@@ -1,0 +1,99 @@
+# Builds the Expo Android app as an APK. Version tags attach the APK to the GitHub release that
+# images.yml creates; manual runs only publish a workflow artifact. Release signing needs the four
+# ANDROID_* secrets; without them the workflow builds a debug-signed APK so installs still work.
+name: Mobile APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: Default server URL baked into the app
+        required: false
+        default: https://spellbook.kylehub.dev
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_DEFAULT_SERVER_URL: ${{ inputs.server_url || 'https://spellbook.kylehub.dev' }}
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.node-version
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install dependencies
+        working-directory: apps/mobile
+        run: npm ci
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --clean --no-install
+      - name: Build signed release APK
+        if: env.HAS_SIGNING == 'true'
+        working-directory: apps/mobile/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/release.keystore"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          # Expo's generated build.gradle signs release with the debug key, so point it at ours.
+          cat >> app/build.gradle <<'GRADLE'
+          android.signingConfigs {
+            spellbookRelease {
+              storeFile file(System.getenv('SPELLBOOK_KEYSTORE'))
+              storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+              keyAlias System.getenv('ANDROID_KEY_ALIAS')
+              keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+          }
+          android.buildTypes.release.signingConfig android.signingConfigs.spellbookRelease
+          GRADLE
+          SPELLBOOK_KEYSTORE="$keystore" ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/spellbook-$GITHUB_REF_NAME.apk"
+      - name: Build debug APK (no signing secrets)
+        if: env.HAS_SIGNING != 'true'
+        working-directory: apps/mobile/android
+        run: |
+          echo "::notice::Android signing secrets are not set; building a debug-signed APK."
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk \
+            "$GITHUB_WORKSPACE/spellbook-${GITHUB_REF_NAME//\//-}-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spellbook-apk
+          path: spellbook-*.apk
+          if-no-files-found: error
+      - name: Attach APK to the GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # images.yml creates the release after its image builds, so wait for it.
+          for attempt in $(seq 1 30); do
+            if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" spellbook-*.apk --repo "$GITHUB_REPOSITORY" --clobber
+              exit 0
+            fi
+            sleep 60
+          done
+          echo "::notice::Release '$GITHUB_REF_NAME' does not exist yet; the APK is only available as a workflow artifact."

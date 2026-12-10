@@ -8,6 +8,7 @@ import { ServerSettings } from '../../src/server-settings';
 import { useApp } from '../../src/session';
 import type { Preferences } from '../../src/settings';
 import { Button, Copy, Panel, Screen, SegmentedControl } from '../../src/ui';
+import { UpdateSettings } from '../../src/update-check';
 
 function SettingsAction({
 	icon: Icon,
@@ -174,6 +175,7 @@ export default function SettingsScreen() {
 					onSelect={(language) => void save({ language })}
 				/>
 			</Panel>
+			<UpdateSettings />
 		</Screen>
 	);
 }

@@ -299,7 +299,17 @@ const en = {
 	commandRejected: 'The Cardstation rejected the command',
 	deviceOffline: 'The Cardstation is offline.',
 	commandTimeout: 'The Cardstation did not answer in time.',
-	stub: 'This server uses a placeholder Scan worker. Card recognition is unavailable.'
+	stub: 'This server uses a placeholder Scan worker. Card recognition is unavailable.',
+	appUpdates: 'App updates',
+	installedVersion: 'Installed version',
+	checkForUpdates: 'Check for updates',
+	checkingForUpdates: 'Checking for updates…',
+	upToDate: 'Spellbook is up to date.',
+	updateAvailable: 'Update available',
+	updateCheckFailed: 'Spellbook could not check for updates. Try again later.',
+	update: 'Update',
+	downloadUpdate: 'Download update',
+	later: 'Later'
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -608,7 +618,17 @@ const de: Record<keyof typeof en, string> = {
 	commandRejected: 'Die Cardstation hat den Befehl abgelehnt',
 	deviceOffline: 'Die Cardstation ist offline.',
 	commandTimeout: 'Die Cardstation hat nicht rechtzeitig geantwortet.',
-	stub: 'Dieser Server nutzt einen Scan-Platzhalter. Die Kartenerkennung ist nicht verfügbar.'
+	stub: 'Dieser Server nutzt einen Scan-Platzhalter. Die Kartenerkennung ist nicht verfügbar.',
+	appUpdates: 'App-Updates',
+	installedVersion: 'Installierte Version',
+	checkForUpdates: 'Nach Updates suchen',
+	checkingForUpdates: 'Suche nach Updates…',
+	upToDate: 'Spellbook ist auf dem neuesten Stand.',
+	updateAvailable: 'Update verfügbar',
+	updateCheckFailed: 'Spellbook konnte nicht nach Updates suchen. Versuche es später erneut.',
+	update: 'Aktualisieren',
+	downloadUpdate: 'Update herunterladen',
+	later: 'Später'
 };
 
 export type Message = keyof typeof en;

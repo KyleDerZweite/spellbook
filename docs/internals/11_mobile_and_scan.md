@@ -1,7 +1,7 @@
 # Mobile and scan
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-10
 - Source of Truth: code, accepted local-recognition direction, maintainer's 2026-10-15 client-scope
   clarification and accepted 2026-10-16 PWA/QR contract, primary documentation and the 2026-10-19
   independent mobile design clarification
@@ -13,6 +13,7 @@
   - Transient Scan uploads, validation, limits, metadata and receipt replay
   - Recognition pipelines, fixtures, device limits, local recognition and computation-host
     evaluation
+  - Android APK release workflow, signing secrets and in-app update check
   - Public reference history, private value queries, source precision and calendar refresh
   - Continuous Lazy browsing, dialogs and selected versus implemented read limits
   - Paused Scan presentation and acceptance evidence, including retired resource gates
@@ -44,6 +45,30 @@ card artifacts remain network-only. Scan presentation is paused; the retained au
 Inventory commit. Card camera capture and local MTG recognition are not implemented.
 [ADR-0023](adr/0023-local-recognition-in-scanner-clients.md) records local recognition and the
 intended allocation of new camera workflows to the phone app and Cardstation.
+
+## Android APK releases and update check
+
+[`mobile-apk.yml`](../../.github/workflows/mobile-apk.yml) builds the Expo app with `expo prebuild`
+and Gradle. A `v*` tag builds with `EXPO_PUBLIC_DEFAULT_SERVER_URL` set to
+`https://spellbook.kylehub.dev`; a manual run accepts a `server_url` input. Every run uploads the
+APK as a workflow artifact. Tag runs also attach it to the GitHub release that
+[`images.yml`](../../.github/workflows/images.yml) creates, waiting up to 30 minutes for that
+release and logging a notice instead of failing when it does not appear.
+
+Release signing needs the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without all four, the workflow builds a debug-signed
+`spellbook-<ref>-debug.apk`. Android refuses to update an install signed with a different key, so
+switching from debug to release signing requires a reinstall.
+
+The app checks the latest GitHub release through
+[`src/updates.ts`](../../apps/mobile/src/updates.ts) without new dependencies. On Android launch it
+runs one non-blocking check and shows a dismissible banner with an Update button that opens the
+release APK, or the release page when no APK is attached. Settings shows the installed version and a
+manual check. Network errors, rate limits and timeouts after 5 seconds are silent on launch and show
+a retry message in Settings.
+
+Planned: Google Play Store distribution will replace the GitHub Releases download link, and
+`expo-updates` may deliver JavaScript-only updates over the air.
 
 ## Client scope and open responsibilities
 
