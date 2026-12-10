@@ -8,10 +8,10 @@
   - API generation, card images, local storage and native dependencies
   - Native navigation, search, filter overlays and applied pills, appearance and printing details
 - Related Docs:
-  - [Architecture](../../docs/architecture/independent-applications.md#mobile-delivery)
-  - [Authentication](../../docs/architecture/auth.md#linked-device-sessions)
-  - [Catalog search](../../docs/architecture/catalog.md#search-behavior)
-  - [Scan uploads](../../docs/architecture/mobile-and-scan.md#scan-uploads)
+  - [Architecture](../../docs/internals/03_applications_and_api.md#mobile-delivery)
+  - [Authentication](../../docs/internals/05_auth.md#linked-device-sessions)
+  - [Catalog search](../../docs/internals/06_catalog.md#search-behavior)
+  - [Scan uploads](../../docs/internals/11_mobile_and_scan.md#scan-uploads)
 
 ## Run locally
 
@@ -29,7 +29,7 @@ HTTPS origin of your Spellbook instance and sign in. Guest Search also works aft
 server URL.
 
 To run against the repository's localhost stack, follow
-[Development startup](../../docs/operations/deployment.md#stable-server-site-and-optional-development).
+[Development startup](../../docs/operations/00_development_and_deployment.md#stable-server-site-and-optional-development).
 Use `http://10.0.2.2:3000` from the Android emulator, or `http://127.0.0.1:3000` from an iOS
 simulator. Use the actual frontend port if you override it. An Android device connected over USB can
 use `adb reverse tcp:3000 tcp:3000` and `http://127.0.0.1:3000`. When building the development app

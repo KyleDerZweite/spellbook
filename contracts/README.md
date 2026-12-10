@@ -4,7 +4,7 @@
 >
 > - [`openapi.json`](./openapi.json) is the **only** list of current API routes.
 > - Removed paths return 404. There are no aliases or redirects
->   ([ADR-0029](../docs/decisions/0029-remove-replaced-interfaces.md)).
+>   ([ADR-0029](../docs/internals/adr/0029-remove-replaced-interfaces.md)).
 > - [`fixtures/wire.json`](./fixtures/wire.json) holds synthetic wire fixtures, never real account
 >   data.
 > - Also here: the shared [Cardstation sorting DSL](#shared-cardstation-sorting-dsl) schema.
@@ -13,9 +13,9 @@
 
 [`openapi.json`](./openapi.json) is the checked-in OpenAPI 3.1 structural contract. It advertises
 canonical `/api/v1/auth/...`, `/api/v1/account/...`, `/api/v1/mtg/...` and raw-form
-`/api/v1/web/...` operations under [ADR-0028](../docs/decisions/0028-versioned-game-api.md). Backend
-owns wire semantics; existing handwritten clients, TypeScript validators and presentation helpers
-remain under `src/`. The Python adapter bundles and reads the artifact and substitutes only
+`/api/v1/web/...` operations under [ADR-0028](../docs/internals/adr/0028-versioned-game-api.md).
+Backend owns wire semantics; existing handwritten clients, TypeScript validators and presentation
+helpers remain under `src/`. The Python adapter bundles and reads the artifact and substitutes only
 `servers[0].url` with `APP_ORIGIN`. It does not regenerate schemas, load an external file at
 deployment, or generate a second schema. The relative `/` server in the artifact is deployment
 neutral.
@@ -26,10 +26,10 @@ routing registers only the documented operations. HEAD and OPTIONS return 405 on
 unknown paths and trailing slashes return 404 without redirects. Scalar query parameters use the
 last supplied value; declared list filters retain all values. Request validation returns safe 400
 JSON errors rather than FastAPI 422 details.
-[ADR-0029](../docs/decisions/0029-remove-replaced-interfaces.md) removes previous API paths without
-aliases, redirects or fallback dispatch; older clients must update. Browser Auth pages retain their
-separate API form bridges. The Scan worker's internal methods and generated documentation remain
-outside the public API contract.
+[ADR-0029](../docs/internals/adr/0029-remove-replaced-interfaces.md) removes previous API paths
+without aliases, redirects or fallback dispatch; older clients must update. Browser Auth pages
+retain their separate API form bridges. The Scan worker's internal methods and generated
+documentation remain outside the public API contract.
 
 ## Wire fixtures
 
@@ -67,12 +67,13 @@ canonical shared stream path for current clients. Core fixture cases and API par
 exercise current Python implementations. Real transaction and client integration results remain
 distinct from these component checks.
 
-The [migration evidence](../docs/architecture/python-migration-evidence-baseline.md) owns functional
-evidence responsibilities and retained fixture ownership.
-[ADR-0027](../docs/decisions/0027-python-functional-migration-acceptance.md) retires strict
+The
+[migration evidence](https://github.com/KyleDerZweite/spellbook/blob/3eb6084016650ecc5408d84f6c59b7b17360fe4f/docs/architecture/python-migration-evidence-baseline.md)
+owns functional evidence responsibilities and retained fixture ownership.
+[ADR-0027](../docs/internals/adr/0027-python-functional-migration-acceptance.md) retires strict
 performance/resource proof prerequisites. The
-[accepted migration contract](../docs/architecture/python-backend-migration.md) owns migration
-architecture and separate production authority.
+[accepted migration contract](https://github.com/KyleDerZweite/spellbook/blob/3eb6084016650ecc5408d84f6c59b7b17360fe4f/docs/architecture/python-backend-migration.md)
+owns migration architecture and separate production authority.
 
 ## Shared Cardstation sorting DSL
 

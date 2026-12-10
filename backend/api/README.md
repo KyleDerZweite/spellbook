@@ -10,7 +10,7 @@
 > - No schedulers or ingestion run here. The [State worker](../workers/state/README.md) and
 >   [Catalog worker](../workers/catalog/README.md) own them.
 > - Checks:
->   [repository verification](../../docs/operations/github-automation.md#python-api-and-core).
+>   [repository verification](../../docs/operations/02_verification_and_ci.md#python-api-and-core).
 
 ## What it contains
 
@@ -22,8 +22,9 @@ The candidate assembles Auth/QR, Account/Profile/Dashboard, four canonical Catal
 Inventory/Groups/import adapters, five Valuation adapters, seven Scan adapters and SavedState. It is
 the normal API in the unmerged candidate, including nineteen Deck routes and all nine closed web
 commands. Root scripts, Compose and the explicit Python migrator use installed packages. The
-[migration contract](../../docs/architecture/python-backend-migration.md) owns functional acceptance
-and remaining integration work. There are no schedulers or ingestion jobs in this process.
+[migration contract](https://github.com/KyleDerZweite/spellbook/blob/3eb6084016650ecc5408d84f6c59b7b17360fe4f/docs/architecture/python-backend-migration.md)
+owns functional acceptance and remaining integration work. There are no schedulers or ingestion jobs
+in this process.
 
 ## Toolchain and dependencies
 
@@ -167,8 +168,9 @@ loopback listener; pass only the assigned protected environment reference and ta
 
 The shared writer owns manifests, host, native route assembly, resource construction, listener
 supervisor, admission and their tests. Core/domain and direct HTTP adapters retain their separate
-ownership. [Repository verification](../../docs/operations/github-automation.md#python-api-and-core)
-owns commands and manual native-host prerequisites. Real PostgreSQL, direct/proxy HTTP, two-process
+ownership.
+[Repository verification](../../docs/operations/02_verification_and_ci.md#python-api-and-core) owns
+commands and manual native-host prerequisites. Real PostgreSQL, direct/proxy HTTP, two-process
 SavedState and same-data rollback remain integration evidence owned by Root. Strict P01
 resource/performance proof is retired.
 

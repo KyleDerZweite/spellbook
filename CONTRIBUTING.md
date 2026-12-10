@@ -19,14 +19,15 @@ keep it in your fork and maintain that version yourself.
 2. Open an issue for bugs, feature proposals or significant changes.
 3. Plan a small, focused change.
 
-Labels follow the [issue label rules](docs/ISSUE_LABELS.md). A label describes the work and its
-status. It does not promise acceptance or a delivery date.
+Labels follow the [issue label rules](docs/operations/04_issue_labels.md). A label describes the
+work and its status. It does not promise acceptance or a delivery date.
 
 ## Development workflow
 
 1. Fork the repository and create a branch from `main`.
 2. Make your change with clear commit messages.
-3. Run the [local checks](docs/operations/github-automation.md#local-checks) for what you changed.
+3. Run the [local checks](docs/operations/02_verification_and_ci.md#local-checks) for what you
+   changed.
 4. Open a pull request against `main`.
 
 Start the app with `pnpm dev`. See the [README](README.md#develop) for details.
@@ -45,7 +46,7 @@ Reflowing text alone does not count as a new factual review and does not change 
 
 Changing, adding or removing website text? Update the English and German dictionaries in
 `frontend/src/lib/i18n/` in the same change. The
-[website language contract](docs/architecture/frontend.md#website-language) has the full rules.
+[website language contract](docs/internals/10_frontend.md#website-language) has the full rules.
 
 **Cover all text**
 
@@ -132,7 +133,7 @@ What this means in practice:
 - This policy does not allow unrelated data deletion, or resetting a real database, without
   task-specific authorization.
 
-Decision record: [ADR-0029](docs/decisions/0029-remove-replaced-interfaces.md).
+Decision record: [ADR-0029](docs/internals/adr/0029-remove-replaced-interfaces.md).
 
 ## Security
 

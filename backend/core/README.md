@@ -72,5 +72,5 @@ are synchronous signals; they never await their own recovery. Core imports neith
 FastAPI/Starlette/Uvicorn nor API, workers or clients. Workers may import Core without importing the
 HTTP adapter. The AST-based [boundary checker](../../scripts/check_python_boundaries.py) and
 negative fixtures enforce these directions. See
-[repository verification](../../docs/operations/github-automation.md#python-api-and-core) for frozen
-checks, guarded native commands and remaining acceptance.
+[repository verification](../../docs/operations/02_verification_and_ci.md#python-api-and-core) for
+frozen checks, guarded native commands and remaining acceptance.

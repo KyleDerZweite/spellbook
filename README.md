@@ -1,22 +1,26 @@
-# Spellbook
+<p align="center"><img src=".github/readme/icon.png" alt="Spellbook" width="84" /></p>
 
-> **TL;DR**
->
-> - Self-hosted, open-source **Magic: The Gathering** inventory and deck builder.
-> - Search cards, record the printings you own, build decks, see what you are missing.
-> - Try it locally: `podman-compose -f compose.yml up --build -d`, then open
->   `http://localhost:3000`.
-> - ⚠️ Unreleased. Any commit may break APIs or stored data.
+<h1 align="center">Spellbook</h1>
 
-## What you can do
+<p align="center">
+  Self-hosted, open-source Magic: The Gathering inventory, deck builder, and mobile companion.
+</p>
 
-- **Search** the Scryfall card catalog, with or without an account.
-- **Track** the exact printings you own in your Inventory.
-- **Build** decks and import or export decklists.
-- **Compare** a deck with your Inventory to see owned, alternate and missing cards.
-- **Follow** the market value of your Inventory over time.
+<p align="center">
+  <a href="docs/README.md">Docs</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href=".github/SECURITY.md">Security</a>
+</p>
 
-Terms like Printing, Inventory and Box have exact meanings. See the [glossary](GLOSSARY.md).
+<p align="center">
+  <img src=".github/readme/hero.webp" alt="Spellbook web and mobile overview" width="100%" />
+</p>
+
+Spellbook keeps track of the cards you actually own. Search the Scryfall catalog, record the exact
+Printings in your Inventory, sort them into physical Boxes, build decks, and see what you are
+missing. Terms like Printing, Inventory and Box have exact meanings, see the
+[glossary](docs/internals/00_glossary.md).
 
 ## Status
 
@@ -24,19 +28,15 @@ Spellbook is **unreleased**. APIs and stored data may break at any commit, and y
 or reimport data. Read the [pre-release policy](CONTRIBUTING.md#replacing-interfaces) before you
 rely on it.
 
-| Area                      | State                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Website, API, PostgreSQL  | Working                                                                                                      |
-| Accounts                  | Local username and password                                                                                  |
-| Mobile app                | Planned for iOS and Android, see [ADR-0031](docs/decisions/0031-expo-mobile-app-replacing-kotlin-android.md) |
-| Scan (image upload)       | Upload and manual Printing selection kept, UI entry paused                                                   |
-| Card recognition          | Not implemented. Local recognition is the planned direction                                                  |
-| Card sorter (Cardstation) | Design accepted, not implemented, see [integrations](docs/integrations/README.md)                            |
+| Area                                  | State                                                                      |
+| ------------------------------------- | -------------------------------------------------------------------------- |
+| Website, API, PostgreSQL              | Working                                                                    |
+| Mobile app (Expo, iOS & Android)      | Working MVP on `main` ([`apps/mobile/`](apps/mobile/README.md))            |
+| Physical Boxes & quantity allocations | Implemented                                                                |
+| Scan (image upload)                   | Upload and manual Printing selection kept, UI entry paused                 |
+| Cardstation (physical sorter)         | Local device software in separate repo; two-way Spellbook integration next |
 
-The [recognition decision](docs/decisions/0023-local-recognition-in-scanner-clients.md) explains how
-the planned recognition differs from today's upload and review flow.
-
-## Quick start: run it yourself
+## Quick Start
 
 You need Podman and podman-compose. No `.env` file or tunnel is needed.
 
@@ -60,21 +60,25 @@ You need Podman and podman-compose. No `.env` file or tunnel is needed.
    podman-compose -f compose.yml down
    ```
 
-Ports, storage and recovery: [Deployment](docs/operations/deployment.md#standalone-self-hosting).
+Ports, storage and recovery:
+[Deployment](docs/operations/00_development_and_deployment.md#standalone-self-hosting).
 
 ## Develop
 
-| Task                      | Command         |
-| ------------------------- | --------------- |
-| Start the development app | `pnpm dev`      |
-| Stop it and keep its data | `pnpm dev:stop` |
+| Task                                       | Command              |
+| ------------------------------------------ | -------------------- |
+| Install dependencies (Node, Python)        | `pnpm run setup`     |
+| Start the development app                  | `pnpm dev`           |
+| Stop it and keep its data                  | `pnpm dev:stop`      |
+| Check what you changed                     | `pnpm check:changed` |
+| Run core lint, type, unit and Python tests | `pnpm check:all`     |
 
 - **Without** a root `.env`: runs a separate local project at `http://localhost:3000`.
 - **With** a root `.env`: runs configured Development through its Newt tunnel.
 - Development uses normal accounts. It has no Demo seed or reset.
 
-Exact commands and private configuration:
-[Development startup](docs/operations/deployment.md#stable-server-site-and-optional-development).
+Details:
+[Development startup](docs/operations/00_development_and_deployment.md#stable-server-site-and-optional-development).
 Before a pull request, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Hosted Demo and Production
@@ -96,14 +100,14 @@ Before a pull request, read [CONTRIBUTING.md](CONTRIBUTING.md).
   private edits survive restarts.
 - Hosted Demo and Production publish no application host port.
 - A new Production installation stays stopped until you explicitly activate it.
-- The hosted Demo currently follows published images automatically, see
-  [Automatic Demo updates](docs/operations/deployment.md#automatic-demo-updates).
+- The hosted Demo follows published images automatically, see
+  [Automatic Demo updates](docs/operations/00_development_and_deployment.md#automatic-demo-updates).
 
-Full guide: [Deployment](docs/operations/deployment.md).
+Full guide: [Deployment](docs/operations/00_development_and_deployment.md).
 
 </details>
 
-## How it is built
+## Architecture
 
 | Part         | Technology                    | Where                                     |
 | ------------ | ----------------------------- | ----------------------------------------- |
@@ -111,23 +115,23 @@ Full guide: [Deployment](docs/operations/deployment.md).
 | API          | Python, FastAPI               | [`backend/api/`](backend/api/README.md)   |
 | Domain logic | Python                        | [`backend/core/`](backend/core/README.md) |
 | Workers      | Python (Catalog, State, Scan) | [`backend/workers/`](backend/workers)     |
-| Mobile app   | Expo, React Native (planned)  | `apps/mobile/`                            |
-| Data         | PostgreSQL                    | [Postgres](docs/architecture/postgres.md) |
+| Mobile app   | Expo, React Native            | [`apps/mobile/`](apps/mobile/README.md)   |
+| Data         | PostgreSQL                    | [Postgres](docs/internals/07_postgres.md) |
 | API contract | OpenAPI                       | [`contracts/`](contracts/README.md)       |
 
 ## Where to read next
 
-| I want to...                         | Read                                                            |
-| ------------------------------------ | --------------------------------------------------------------- |
-| Know what Spellbook does exactly     | [Product specification](docs/product/specification.md)          |
-| Find any document                    | [Documentation index](docs/README.md)                           |
-| Understand a domain term             | [Glossary](GLOSSARY.md)                                         |
-| Deploy or operate an instance        | [Deployment](docs/operations/deployment.md)                     |
-| Reset a password or recover accounts | [Local authentication](docs/operations/local-auth.md)           |
-| Run the checks CI runs               | [Repository verification](docs/operations/github-automation.md) |
-| See the selected UI components       | [UI components](docs/reference/ui-libraries.md)                 |
-| Contribute                           | [CONTRIBUTING.md](CONTRIBUTING.md)                              |
-| Report a vulnerability               | [Security policy](.github/SECURITY.md)                          |
+| I want to...                         | Read                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------- |
+| Know what Spellbook does exactly     | [Product specification](docs/internals/02_product.md)                |
+| See how the system fits together     | [Architecture](docs/internals/01_architecture.md)                    |
+| Find any document                    | [Documentation index](docs/README.md)                                |
+| Understand a domain term             | [Glossary](docs/internals/00_glossary.md)                            |
+| Deploy or operate an instance        | [Deployment](docs/operations/00_development_and_deployment.md)       |
+| Reset a password or recover accounts | [Local authentication](docs/operations/01_local_auth.md)             |
+| Run the checks CI runs               | [Repository verification](docs/operations/02_verification_and_ci.md) |
+| Contribute                           | [CONTRIBUTING.md](CONTRIBUTING.md)                                   |
+| Report a vulnerability               | [Security policy](.github/SECURITY.md)                               |
 
 ## Credits and license
 

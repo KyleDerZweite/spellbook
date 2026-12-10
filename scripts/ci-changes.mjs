@@ -24,11 +24,12 @@ export function classifyPaths(paths) {
 	for (const path of paths) {
 		if (
 			path.startsWith('docs/') ||
+			path.startsWith('.github/readme/') ||
 			/^[^/]+\.md$/.test(path) ||
 			/^(frontend|backend|contracts|worker|scan-worker|apps\/mobile|backend\/api|backend\/core|backend\/workers\/(catalog|scan|state))\/README\.md$/.test(
 				path
 			) ||
-			['LICENSE', 'NOTICE'].includes(path)
+			['LICENSE', 'NOTICE', '.editorconfig', 't3.json'].includes(path)
 		)
 			continue;
 		if (

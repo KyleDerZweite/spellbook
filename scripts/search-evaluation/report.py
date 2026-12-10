@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from common import ARTIFACTS, ROOT, write_json
+from common import ARTIFACTS, write_json
 
 
 def report():
@@ -98,7 +98,7 @@ def report():
             if (ARTIFACTS / "power-plan.json").exists()
             else None,
         }
-    destination = ROOT / "docs/integrations/search-evaluation-results.json"
+    destination = ARTIFACTS / "report.json"
     write_json(destination, result)
     chart_data = [
         {

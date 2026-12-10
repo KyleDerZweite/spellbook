@@ -33,9 +33,9 @@ inside the API process.
 
 ## Related docs
 
-[Worker architecture](../../../docs/architecture/worker.md) owns ingestion, publication and
-recovery. [Deployment](../../../docs/operations/deployment.md) owns runtime configuration and
-storage. [Verification](../../../docs/operations/github-automation.md) owns frozen install, lint and
-native PostgreSQL checks. The accepted
+[Worker architecture](../../../docs/internals/09_worker.md) owns ingestion, publication and
+recovery. [Deployment](../../../docs/operations/00_development_and_deployment.md) owns runtime
+configuration and storage. [Verification](../../../docs/operations/02_verification_and_ci.md) owns
+frozen install, lint and native PostgreSQL checks. The accepted
 [P13 experiment contract](https://github.com/KyleDerZweite/spellbook/issues/260) defines external
 measurement gates, without changing runtime limits or positive overrides.

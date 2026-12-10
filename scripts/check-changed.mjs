@@ -8,7 +8,7 @@ import { entries, exitCode, runSteps } from './ci-checks.mjs';
 
 const notCovered =
 	'Not covered: the Application Integration workflow, browser, PWA and ' +
-	'QR checks, container builds and deployment (docs/operations/github-automation.md).';
+	'QR checks, container builds and deployment (docs/operations/02_verification_and_ci.md).';
 
 const git = (cwd, ...args) =>
 	execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
