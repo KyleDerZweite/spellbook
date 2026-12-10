@@ -16,6 +16,7 @@
 	import { Dialog } from 'bits-ui';
 	import Archive from '@lucide/svelte/icons/archive';
 	import Box from '@lucide/svelte/icons/box';
+	import Cpu from '@lucide/svelte/icons/cpu';
 	import House from '@lucide/svelte/icons/house';
 	import Layers from '@lucide/svelte/icons/layers';
 	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
@@ -61,6 +62,11 @@
 			href: '/mtg/decks',
 			label: language.t('ui.Decks'),
 			icon: Layers
+		},
+		{
+			href: '/mtg/cardstation',
+			label: language.t('cardstation.title'),
+			icon: Cpu
 		}
 	]);
 

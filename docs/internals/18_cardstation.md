@@ -399,6 +399,13 @@ The relay never moves hardware itself and never changes Inventory or Physical Bo
 Box fields are device reports, not registry updates. The device validates and executes the Sort DSL
 offline and stays responsible for motion safety.
 
+The website page `/mtg/cardstation` loads the device list on the server, then follows the selected
+device's SSE stream. It shows the eight slots around the input hub with label, reported Box, card
+count, availability, staleness and active rule mapping, plus status and remote controls. Controls
+stay disabled while the device is offline, a command is pending or the snapshot reports
+`controlsEnabled: false`. Built-in Color and Rarity presets send `set_sort_rule` with slot 8 as
+Reject. The page only reads state and relays commands.
+
 ## State, inventory, and recovery
 
 Physical routing and digital interpretation progress separately. A presented card can be captured,
