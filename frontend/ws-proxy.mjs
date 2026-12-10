@@ -11,19 +11,29 @@ const FORWARDED_HEADERS = [
 	'user-agent'
 ];
 
+/**
+ * @param {import('node:stream').Duplex} socket
+ * @param {number} status
+ * @param {string} reason
+ */
 function reject(socket, status, reason) {
 	if (!socket.destroyed) {
 		socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\n\r\n`);
 	}
 }
 
+/** @param {string | string[] | undefined} value */
 function sanitizeHeader(value) {
 	const text = Array.isArray(value) ? value.join(', ') : value;
 	if (typeof text !== 'string' || /[\r\n]/.test(text)) return null;
 	return text;
 }
 
-/** Forward WebSocket upgrades for `/api/v1/mtg/cardstation/ws` to the private API loopback. */
+/**
+ * Forward WebSocket upgrades for `/api/v1/mtg/cardstation/ws` to the private API loopback.
+ * @param {import('node:http').Server} server
+ * @param {string} apiUrl
+ */
 export function attachCardstationWsProxy(server, apiUrl) {
 	const target = new URL(apiUrl);
 	const port = Number(target.port) || (target.protocol === 'https:' ? 443 : 80);
