@@ -21,6 +21,8 @@ class CandidateServer(uvicorn.Server):
                 port=configuration.port,
                 workers=1,
                 http="h11",
+                ws="wsproto",
+                ws_max_size=65_536,
                 proxy_headers=False,
                 server_header=False,
                 timeout_graceful_shutdown=15,

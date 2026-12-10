@@ -26,6 +26,7 @@ from spellbook_core.saved_state import create_saved_state
 
 from spellbook_api.http.admission import RequestAdmission
 from spellbook_api.http.application import create_http_application
+from spellbook_api.http.mtg.cardstation_relay import CardstationRelay
 from spellbook_api.http.routes_saved_state import create_saved_state_routes
 from spellbook_api.http.types import ApplicationLifetime, Configuration
 from spellbook_api.listener import SavedStateListener
@@ -91,6 +92,7 @@ class ApplicationResources:
         self.saved_routes = create_saved_state_routes(
             self.auth, self.saved_state, configuration.public_origin
         )
+        self.cardstation = CardstationRelay()
         self._close_task: asyncio.Task[None] | None = None
         self._closing = False
         self._started = False
@@ -113,7 +115,10 @@ class ApplicationResources:
         self.admission.close_admission()
         self.saved_state.close_admission()
         self.passwords.close_admission()
-        await self.saved_routes.close_streams()
+        try:
+            await self.saved_routes.close_streams()
+        finally:
+            await self.cardstation.close()
 
     async def _close(self) -> None:
         try:
@@ -180,6 +185,7 @@ def create_application(configuration: Configuration) -> ApplicationLifetime:
             scan=resources.scan,
             decks=resources.decks,
             saved_routes=resources.saved_routes,
+            cardstation=resources.cardstation,
             admission=resources.admission,
         )
     except BaseException:

@@ -1,7 +1,7 @@
 # Card scanner and sorter
 
 - Status: Proposed integration
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-10
 - Source of Truth: product requirements, scan API code, maintainer scope brief and supplied hardware
   concept
 - Update Triggers:
@@ -22,6 +22,7 @@
   - client feature parity
   - browser scanning and phone computation-core variants
   - linked device sessions for machine login
+  - Cardstation two-way relay routes, socket messages and relay boundaries
 - Related Docs:
   - [Product specification](02_product.md)
   - [Domain model](00_glossary.md)
@@ -365,6 +366,38 @@ The device-to-microcontroller transport is undecided. Whichever transport is cho
 commands and results, reject duplicate movement commands, and stop feeding when card position is
 unknown. Spellbook should exchange job intent and outcomes with the device controller; browser
 timing must not control individual motor pulses.
+
+## Two-way relay contract
+
+The API relays live state and operator commands between a linked Cardstation and the owning
+account's clients. [Relay types](../../contracts/src/cardstation-relay.ts) and
+[the OpenAPI schema](../../contracts/openapi.json) own the wire shapes. The relay is in memory per
+API process: it keeps the latest snapshot, which survives a disconnect but not an API restart, and
+it persists nothing.
+
+The Cardstation opens an outbound socket at `/api/v1/mtg/cardstation/ws` with
+`Authorization: Bearer <token>` of a linked device session whose type is `cardstation`. The API
+closes with 4401 for missing or invalid sessions and 4403 for other session kinds. A reconnect of
+the same device replaces the previous socket, which closes with 4409. Invalid messages close
+with 1008. The device sends `snapshot`, `command_result` and `ping` messages; `ping` re-checks the
+session and receives `pong`. The API sends `command` messages with a fresh `commandId`.
+
+| Route                                                      | Behavior                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------- |
+| `GET /api/v1/mtg/cardstation/devices`                      | Linked `cardstation` devices with live connection state     |
+| `GET /api/v1/mtg/cardstation/devices/{deviceId}/state`     | One device summary                                          |
+| `GET /api/v1/mtg/cardstation/devices/{deviceId}/events`    | SSE `state` events: current summary first, then each change |
+| `POST /api/v1/mtg/cardstation/devices/{deviceId}/commands` | Forwards `set_sort_rule`, `start`, `pause` or `stop`        |
+
+Client routes accept bearer or browser sessions of the owning account. Missing, foreign and
+non-Cardstation device IDs return the same 404. A command returns HTTP 200 with the device decision,
+`accepted` or `rejected`. HTTP 409 with kind `DeviceOffline` means no socket was connected or it
+closed before answering; kind `CommandTimeout` means no answer within 10 seconds. A disconnect marks
+the device offline at once, fails pending commands and notifies event streams.
+
+The relay never moves hardware itself and never changes Inventory or Physical Boxes. Snapshot slot
+Box fields are device reports, not registry updates. The device validates and executes the Sort DSL
+offline and stays responsible for motion safety.
 
 ## State, inventory, and recovery
 

@@ -480,10 +480,11 @@ manifests and `frontend/`, `backend/`, `contracts/` and `scripts/` in the image 
 
 The [frontend Dockerfile](../../frontend/Dockerfile) builds only web and contracts sources and
 checks client output. Its production dependency graph excludes backend, pg, Drizzle and AWS; web
-receives no database or storage secrets. Runtime starts `node frontend/build/index.js` from `/app`.
-The [API Dockerfile](../../backend/api/Dockerfile) installs frozen Python API/Core wheels and starts
-`spellbook-api`. Compose's one-shot `db-migrate` service uses that same image with the explicit
-`spellbook-migrate` entrypoint. The independent
+receives no database or storage secrets. Runtime starts `node frontend/server.mjs` from `/app`
+(wrapping `frontend/build/index.js` with WebSocket upgrade forwarding for
+`/api/v1/mtg/cardstation/ws`). The [API Dockerfile](../../backend/api/Dockerfile) installs frozen
+Python API/Core wheels and starts `spellbook-api`. Compose's one-shot `db-migrate` service uses that
+same image with the explicit `spellbook-migrate` entrypoint. The independent
 [State image](../../backend/workers/state/Dockerfile) owns only state scheduling. API/State image
 contexts are the repository root; Catalog/Scan retain package-root contexts.
 
@@ -525,9 +526,10 @@ the previous fixture. Neither workflow downloads Catalog card image files.
 Hosted and configured Development stacks publish no host ports. Standalone publishes frontend only
 on loopback. Web listens on container port 3000 and Newt reaches `frontend:3000` through the private
 Compose network. The API shares the frontend network namespace and binds only `127.0.0.1:3001`; it
-has no published port. Web forwards `/api/*` and `/openapi.json` to it. Configure external
-same-origin ingress through the independent server connector or Development tunnel. Direct API tests
-use their own loopback listener, without broadening production ingress.
+has no published port. Web forwards `/api/*`, `/openapi.json` and WebSocket upgrades for
+`/api/v1/mtg/cardstation/ws` to it. Configure external same-origin ingress through the independent
+server connector or Development tunnel. Direct API tests use their own loopback listener, without
+broadening production ingress.
 
 1. Copy `.env.example` to a private `.env` and replace the `PROD_POSTGRES_*` database credentials.
 2. Set `PROD_APP_ORIGIN` to the externally reachable application origin.

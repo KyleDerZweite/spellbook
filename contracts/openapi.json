@@ -9265,6 +9265,305 @@
 					}
 				}
 			}
+		},
+		"/api/v1/mtg/cardstation/devices": {
+			"get": {
+				"tags": ["mtg"],
+				"summary": "List the account's linked Cardstations with live relay state",
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Linked devices of type cardstation",
+						"headers": {
+							"Cache-Control": {
+								"schema": {
+									"const": "private, no-store"
+								}
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CardstationDeviceList"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/mtg/cardstation/devices/{deviceId}/state": {
+			"get": {
+				"tags": ["mtg"],
+				"summary": "Read one linked Cardstation with live relay state",
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"parameters": [
+					{
+						"name": "deviceId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Cardstation summary",
+						"headers": {
+							"Cache-Control": {
+								"schema": {
+									"const": "private, no-store"
+								}
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CardstationDeviceSummary"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Missing, foreign and non-Cardstation device IDs return the same 404",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/mtg/cardstation/devices/{deviceId}/events": {
+			"get": {
+				"tags": ["mtg"],
+				"summary": "Stream Cardstation state changes",
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"parameters": [
+					{
+						"name": "deviceId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "SSE. Each state event carries a complete CardstationDeviceSummary: one immediately, then one per snapshot, connect or disconnect. Changes may be coalesced to the latest state. Heartbeats every 15 seconds; the stream ends when the session is revoked or the API shuts down. No replay or event IDs.",
+						"content": {
+							"text/event-stream": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request or query parameters",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Missing, foreign and non-Cardstation device IDs return the same 404",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"503": {
+						"description": "Relay shutting down",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/mtg/cardstation/devices/{deviceId}/commands": {
+			"post": {
+				"tags": ["mtg"],
+				"summary": "Relay a command to an online Cardstation and await its decision",
+				"description": "The API forwards the command over the device socket and waits up to 10 seconds. HTTP 200 carries the device decision, including rejected. The API never moves hardware or changes Inventory.",
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"parameters": [
+					{
+						"name": "deviceId",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CardstationCommandRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Device decision",
+						"headers": {
+							"Cache-Control": {
+								"schema": {
+									"const": "private, no-store"
+								}
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/CardstationCommandResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "kind ValidationFailed for an invalid command or Sort DSL",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Foreign origin or cross-site form submission",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Missing, foreign and non-Cardstation device IDs return the same 404",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "kind DeviceOffline when no device socket is connected or it disconnects before answering; kind CommandTimeout when the device does not answer in time",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
 		}
 	},
 	"components": {
@@ -16051,7 +16350,393 @@
 						"minimum": 0
 					}
 				}
+			},
+			"CardstationSortRuleV1": {
+				"description": "Mirrors contracts/schemas/cardstation-sort-rule.v1.schema.json. The first matching rule wins; unreliable recognition uses fallbackSlot. Each field appears at most once per rule.",
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["dsl", "version", "name", "rules", "fallbackSlot"],
+				"properties": {
+					"dsl": {
+						"const": "spellbook.cardstation.sort"
+					},
+					"version": {
+						"const": 1
+					},
+					"name": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 100
+					},
+					"rules": {
+						"type": "array",
+						"maxItems": 64,
+						"items": {
+							"type": "object",
+							"additionalProperties": false,
+							"required": ["when", "slot"],
+							"properties": {
+								"when": {
+									"type": "array",
+									"minItems": 1,
+									"maxItems": 3,
+									"items": {
+										"oneOf": [
+											{
+												"type": "object",
+												"additionalProperties": false,
+												"required": ["field", "oneOf"],
+												"properties": {
+													"field": {
+														"const": "printedColor"
+													},
+													"oneOf": {
+														"type": "array",
+														"minItems": 1,
+														"uniqueItems": true,
+														"items": {
+															"enum": [
+																"white",
+																"blue",
+																"black",
+																"red",
+																"green",
+																"multicolor",
+																"colorless"
+															]
+														}
+													}
+												}
+											},
+											{
+												"type": "object",
+												"additionalProperties": false,
+												"required": ["field", "oneOf"],
+												"properties": {
+													"field": {
+														"const": "rarity"
+													},
+													"oneOf": {
+														"type": "array",
+														"minItems": 1,
+														"uniqueItems": true,
+														"items": {
+															"enum": ["common", "uncommon", "rare", "mythic", "special", "bonus"]
+														}
+													}
+												}
+											},
+											{
+												"type": "object",
+												"additionalProperties": false,
+												"required": ["field", "oneOf"],
+												"properties": {
+													"field": {
+														"const": "setCode"
+													},
+													"oneOf": {
+														"type": "array",
+														"minItems": 1,
+														"uniqueItems": true,
+														"items": {
+															"type": "string",
+															"pattern": "^[a-z0-9]{2,6}$"
+														}
+													}
+												}
+											}
+										]
+									}
+								},
+								"slot": {
+									"type": "integer",
+									"minimum": 1,
+									"maximum": 8
+								}
+							}
+						}
+					},
+					"fallbackSlot": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 8
+					}
+				}
+			},
+			"CardstationSlotSnapshot": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"slot",
+					"label",
+					"boxId",
+					"boxName",
+					"cardCount",
+					"available",
+					"stale",
+					"observedAt"
+				],
+				"properties": {
+					"slot": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 8
+					},
+					"label": {
+						"type": "string",
+						"maxLength": 200
+					},
+					"boxId": {
+						"type": ["string", "null"],
+						"maxLength": 200
+					},
+					"boxName": {
+						"type": ["string", "null"],
+						"maxLength": 200
+					},
+					"cardCount": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"available": {
+						"type": "boolean"
+					},
+					"stale": {
+						"type": "boolean"
+					},
+					"observedAt": {
+						"type": ["string", "null"],
+						"format": "date-time"
+					}
+				}
+			},
+			"CardstationJobSnapshot": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["jobId", "status", "ruleName", "processedCount", "error"],
+				"properties": {
+					"jobId": {
+						"type": ["string", "null"],
+						"maxLength": 200
+					},
+					"status": {
+						"enum": ["idle", "running", "paused", "stopping", "error"]
+					},
+					"ruleName": {
+						"type": ["string", "null"],
+						"maxLength": 200
+					},
+					"processedCount": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"error": {
+						"type": ["string", "null"],
+						"maxLength": 200
+					}
+				}
+			},
+			"CardstationDeviceSnapshot": {
+				"type": "object",
+				"additionalProperties": false,
+				"description": "Latest state reported by the device. The API stores it in memory only and never derives Inventory or Physical Box changes from it.",
+				"required": [
+					"revision",
+					"phase",
+					"positionKnown",
+					"simulation",
+					"controlsEnabled",
+					"slots",
+					"activeRule",
+					"job",
+					"updatedAt"
+				],
+				"properties": {
+					"revision": {
+						"type": "integer",
+						"minimum": 0
+					},
+					"phase": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 32,
+						"description": "Device phase such as idle, sorting, paused, homing or error."
+					},
+					"positionKnown": {
+						"type": "boolean"
+					},
+					"simulation": {
+						"type": "boolean"
+					},
+					"controlsEnabled": {
+						"type": "boolean"
+					},
+					"slots": {
+						"type": "array",
+						"maxItems": 8,
+						"items": {
+							"$ref": "#/components/schemas/CardstationSlotSnapshot"
+						},
+						"description": "Slot numbers are unique."
+					},
+					"activeRule": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/CardstationSortRuleV1"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"job": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/CardstationJobSnapshot"
+							},
+							{
+								"type": "null"
+							}
+						]
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
+			},
+			"CardstationDeviceSummary": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"deviceId",
+					"name",
+					"connectionState",
+					"connectedAt",
+					"lastSeenAt",
+					"snapshot"
+				],
+				"properties": {
+					"deviceId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"name": {
+						"type": ["string", "null"]
+					},
+					"connectionState": {
+						"enum": ["online", "offline"]
+					},
+					"connectedAt": {
+						"type": ["string", "null"],
+						"format": "date-time"
+					},
+					"lastSeenAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"snapshot": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/CardstationDeviceSnapshot"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"description": "Last snapshot received by this API process; retained while offline and lost on restart."
+					}
+				}
+			},
+			"CardstationDeviceList": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": ["devices"],
+				"properties": {
+					"devices": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/CardstationDeviceSummary"
+						}
+					}
+				}
+			},
+			"CardstationCommandRequest": {
+				"description": "rule is required for set_sort_rule and forbidden for other types.",
+				"oneOf": [
+					{
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["type", "rule"],
+						"properties": {
+							"type": {
+								"enum": ["set_sort_rule"]
+							},
+							"rule": {
+								"$ref": "#/components/schemas/CardstationSortRuleV1"
+							}
+						}
+					},
+					{
+						"type": "object",
+						"additionalProperties": false,
+						"required": ["type"],
+						"properties": {
+							"type": {
+								"enum": ["start", "pause", "stop"]
+							}
+						}
+					}
+				]
+			},
+			"CardstationCommandResult": {
+				"type": "object",
+				"additionalProperties": false,
+				"required": [
+					"commandId",
+					"deviceId",
+					"type",
+					"status",
+					"reason",
+					"revision",
+					"completedAt"
+				],
+				"properties": {
+					"commandId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"deviceId": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"type": {
+						"enum": ["set_sort_rule", "start", "pause", "stop"]
+					},
+					"status": {
+						"enum": ["accepted", "rejected"],
+						"description": "Decision reported by the device."
+					},
+					"reason": {
+						"type": ["string", "null"],
+						"maxLength": 200
+					},
+					"revision": {
+						"type": ["integer", "null"],
+						"minimum": 0
+					},
+					"completedAt": {
+						"type": "string",
+						"format": "date-time"
+					}
+				}
 			}
+		}
+	},
+	"x-spellbook-websockets": {
+		"/api/v1/mtg/cardstation/ws": {
+			"summary": "Outbound Cardstation device socket",
+			"description": "Authenticate with Authorization: Bearer <token> of a linked device session whose type is cardstation. The server accepts, then closes with 4401 for missing or invalid sessions, 4403 for other session kinds, 4409 when the same device reconnects elsewhere, 1008 for invalid messages, 1009 for messages over 64 KiB and 1013 during shutdown. Device to server: {type: snapshot, snapshot: CardstationDeviceSnapshot}, {type: command_result, commandId, status: accepted or rejected, reason?, revision?} and {type: ping}, answered with {type: pong} after re-checking the session. Server to device: {type: command, commandId, command: CardstationCommandRequest}. Disconnect marks the device offline and fails pending commands with DeviceOffline."
 		}
 	},
 	"tags": [
