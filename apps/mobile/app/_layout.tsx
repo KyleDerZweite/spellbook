@@ -58,6 +58,7 @@ function Navigation() {
 						<Stack.Screen name="deck/[id]" options={{ title: t('decks') }} />
 						<Stack.Screen name="scan" options={{ title: t('scan') }} />
 						<Stack.Screen name="approve-qr" options={{ title: t('approveQr') }} />
+						<Stack.Screen name="cardstation" options={{ title: t('cardstation') }} />
 					</Stack.Protected>
 				</Stack>
 			</ScanRecovery>

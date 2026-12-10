@@ -23,6 +23,7 @@
   - browser scanning and phone computation-core variants
   - linked device sessions for machine login
   - Cardstation two-way relay routes, socket messages and relay boundaries
+  - Expo Cardstation screen, polling interval and Sort Rule presets
 - Related Docs:
   - [Product specification](02_product.md)
   - [Domain model](00_glossary.md)
@@ -398,6 +399,15 @@ the device offline at once, fails pending commands and notifies event streams.
 The relay never moves hardware itself and never changes Inventory or Physical Boxes. Snapshot slot
 Box fields are device reports, not registry updates. The device validates and executes the Sort DSL
 offline and stays responsible for motion safety.
+
+The Expo app's Cardstation screen, reached from Settings, uses the list, state and command routes.
+It polls the selected device's state every 3 seconds while focused instead of the SSE route, so the
+app needs no EventSource dependency. It shows connection, simulation, phase, position, job and the
+eight slots as a ring, and sends `start`, `pause`, `stop` and the `set_sort_rule` presets from
+[the Cardstation helpers](../../apps/mobile/src/cardstation.ts). Each preset puts one printed color
+or rarity group per slot and uses slot 8 as fallback. Controls are disabled while the device is
+offline, a command is pending or the snapshot reports `controlsEnabled: false`. Pairing opens the
+existing QR approval screen, which only password sessions can use.
 
 ## State, inventory, and recovery
 
