@@ -364,7 +364,7 @@ test('shared workflow/toolchain and unknown files select every automatic suite',
 
 test('known documentation avoids runtime suites without hiding mixed source changes', () => {
 	const docs = [
-		'docs/operations/github-automation.md',
+		'docs/operations/02_verification_and_ci.md',
 		'README.md',
 		'AGENTS.md',
 		'worker/README.md',

@@ -29,7 +29,7 @@ updates:
           - minor
           - patch
 
-  # Supported updater tools: docs/operations/github-automation.md#dependabot
+  # Supported updater tools: docs/operations/02_verification_and_ci.md#dependabot
   - package-ecosystem: uv
     directories:
       - '/backend/core'

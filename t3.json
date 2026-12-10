@@ -1,0 +1,8 @@
+{
+	"scripts": [
+		{ "name": "setup", "command": "pnpm run setup", "icon": "build" },
+		{ "name": "dev", "command": "pnpm dev", "icon": "play" },
+		{ "name": "check", "command": "pnpm check:changed", "icon": "test" },
+		{ "name": "checkAll", "command": "pnpm check:all", "icon": "test" }
+	]
+}

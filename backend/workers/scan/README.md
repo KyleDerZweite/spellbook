@@ -30,7 +30,8 @@ automatically.
 
 ## Related docs
 
-[Scan architecture](../../../docs/architecture/mobile-and-scan.md) owns the request protocol and
-artifact lifecycle. [Deployment](../../../docs/operations/deployment.md) owns runtime configuration
-and storage. [Verification](../../../docs/operations/github-automation.md) owns package checks and
-the manually invoked `test:scan` suite.
+[Scan architecture](../../../docs/internals/11_mobile_and_scan.md) owns the request protocol and
+artifact lifecycle. [Deployment](../../../docs/operations/00_development_and_deployment.md) owns
+runtime configuration and storage.
+[Verification](../../../docs/operations/02_verification_and_ci.md) owns package checks and the
+manually invoked `test:scan` suite.

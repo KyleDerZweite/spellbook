@@ -1,7 +1,7 @@
 # Spellbook documentation
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-10
 - Source of Truth: mixed
 - Update Triggers:
   - Documentation ownership, product contracts and section structure
@@ -12,72 +12,93 @@
   - Markdown formatting, metadata, review dates and documentation health
   - Reader orientation: TL;DR summaries and question-based navigation
 - Related Docs:
-  - [Product](./product/README.md)
-  - [Architecture](./architecture/README.md)
+  - [Product](./internals/02_product.md)
+  - [Architecture](./internals/01_architecture.md)
+  - [Internals index](./internals/README.md)
+  - [Internals index](./internals/README.md)
   - [Operations](./operations/README.md)
-  - [Integrations](./integrations/README.md)
-  - [Decisions](./decisions/README.md)
-  - [Reference](./reference/README.md)
-  - [Issue labels](./ISSUE_LABELS.md)
+  - [Decisions](./internals/adr/README.md)
+  - [Reference](./internals/reference/README.md)
+  - [Issue labels](./operations/04_issue_labels.md)
 
 > **TL;DR**
 >
-> - New here? Read the [product specification](./product/specification.md) first.
+> - New here? Read the [product specification](./internals/02_product.md) first.
 > - Each topic has **one owning document**. Find it in the tables below.
-> - Unsure about a word? Check the [glossary](../GLOSSARY.md).
+> - Unsure about a word? Check the [glossary](internals/00_glossary.md).
 > - Code, tests and configuration settle implementation questions.
 > - Editing docs? Follow [Maintenance](#maintenance) and run `pnpm format:docs` and
 >   `pnpm lint:docs`.
 
 ## Find a document by question
 
-| I want to know...                             | Read                                                                    |
-| --------------------------------------------- | ----------------------------------------------------------------------- |
-| What Spellbook does, and what is planned      | [Product specification](./product/specification.md)                     |
-| How Deck format legality warnings work        | [Deck format legality rules](./product/deck-rules.md)                   |
-| What a domain term means                      | [Glossary](../GLOSSARY.md)                                              |
-| How market value and Inventory history work   | [Value tracking](./product/value-tracking.md)                           |
-| How value references and checkpoints are made | [Valuation](./architecture/valuation.md)                                |
-| How web, API and mobile are split             | [Independent applications](./architecture/independent-applications.md)  |
-| Which API paths exist                         | [ADR-0028: versioned game API](./decisions/0028-versioned-game-api.md)  |
-| Why old interfaces are removed immediately    | [ADR-0029](./decisions/0029-remove-replaced-interfaces.md)              |
-| How the Python backend migration is accepted  | [Python migration contract](./architecture/python-backend-migration.md) |
-| How to start, build and deploy                | [Deployment](./operations/deployment.md#independent-build-and-start)    |
-| Which checks to run before a pull request     | [Repository verification](./operations/github-automation.md)            |
-| How to label issues                           | [Issue label rules](./ISSUE_LABELS.md)                                  |
-| How to contribute and disclose AI use         | [Contribution policy](../CONTRIBUTING.md)                               |
-| Why a past strategy choice was made           | [Historical strategy wiki](./wiki/index.md)                             |
+| I want to know...                             | Read                                                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| What Spellbook does, and what is planned      | [Product specification](./internals/02_product.md)                                                       |
+| How Deck format legality warnings work        | [Deck format legality rules](./internals/13_deck_rules.md)                                               |
+| What a domain term means                      | [Glossary](internals/00_glossary.md)                                                                     |
+| How market value and Inventory history work   | [Value tracking](./internals/15_value_tracking.md)                                                       |
+| How value references and checkpoints are made | [Valuation](./internals/08_valuation.md)                                                                 |
+| How web, API and mobile are split             | [Independent applications](./internals/03_applications_and_api.md)                                       |
+| Which API paths exist                         | [ADR-0028: versioned game API](./internals/adr/0028-versioned-game-api.md)                               |
+| Why old interfaces are removed immediately    | [ADR-0029](./internals/adr/0029-remove-replaced-interfaces.md)                                           |
+| How the Python backend migration is accepted  | [ADR-0027: Python functional acceptance](./internals/adr/0027-python-functional-migration-acceptance.md) |
+| How to start, build and deploy                | [Deployment](./operations/00_development_and_deployment.md#independent-build-and-start)                  |
+| Which checks to run before a pull request     | [Repository verification](./operations/02_verification_and_ci.md)                                        |
+| How to label issues                           | [Issue label rules](./operations/04_issue_labels.md)                                                     |
+| How to contribute and disclose AI use         | [Contribution policy](../CONTRIBUTING.md)                                                                |
+| Why a past strategy choice was made           | [Historical strategy wiki](./internals/wiki/index.md)                                                    |
 
-## Sections
+## Internals
 
-| Section                                  | Owns                                                                                    |
-| ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| [Product](./product/README.md)           | Specification, terminology, routes, and design direction                                |
-| [Architecture](./architecture/README.md) | Service boundaries, data contracts, authentication, and recognition proposals           |
-| [Operations](./operations/README.md)     | Deployment, environment variables, account recovery, and repository verification        |
-| [Integrations](./integrations/README.md) | Scanner/sorter proposals, market prices, card classifiers and realtime backend research |
-| [Decisions](./decisions/README.md)       | Significant choices, tradeoffs, and explicit supersession                               |
-| [Reference](./reference/README.md)       | Selected components and external dependency documentation                               |
+The [internals index](./internals/README.md) lists every numbered document.
+
+- Product and design: [Glossary](./internals/00_glossary.md),
+  [product specification](./internals/02_product.md),
+  [card grouping](./internals/12_card_grouping.md), [Deck rules](./internals/13_deck_rules.md),
+  [routing and games](./internals/14_routing_and_games.md),
+  [value tracking](./internals/15_value_tracking.md), [UI design](./internals/16_ui_design.md), and
+  [mobile handoff](./internals/17_mobile_handoff.md).
+- Architecture: [System overview](./internals/01_architecture.md),
+  [applications and API](./internals/03_applications_and_api.md),
+  [application contract](./internals/04_application_contract.md),
+  [authentication](./internals/05_auth.md), [catalog](./internals/06_catalog.md),
+  [Postgres](./internals/07_postgres.md), [valuation](./internals/08_valuation.md),
+  [worker](./internals/09_worker.md), [frontend](./internals/10_frontend.md), and
+  [mobile and scan](./internals/11_mobile_and_scan.md).
+- Integrations: [Cardstation](./internals/18_cardstation.md),
+  [filter boxes](./internals/19_cardstation_boxes.md),
+  [sort rules](./internals/20_cardstation_sort_dsl.md), and
+  [market prices](./internals/21_market_prices.md).
+- Background: [Architecture decisions](./internals/adr/README.md),
+  [reference material](./internals/reference/README.md), and
+  [historical wiki](./internals/wiki/index.md).
+
+## Operations
+
+The [operations index](./operations/README.md) covers deployment, account recovery, private instance
+notes, repository verification, and issue labels.
 
 ## Good to know
 
-- **Value:** [Value tracking](./product/value-tracking.md) owns market value, coverage and personal
-  Inventory history. [Valuation](./architecture/valuation.md) owns reference mechanics, public
-  source history and private daily checkpoints.
-  [ADR-0020](./decisions/0020-value-only-inventory-history.md) keeps history value-only and
+- **Value:** [Value tracking](./internals/15_value_tracking.md) owns market value, coverage and
+  personal Inventory history. [Valuation](./internals/08_valuation.md) owns reference mechanics,
+  public source history and private daily checkpoints.
+  [ADR-0020](./internals/adr/0020-value-only-inventory-history.md) keeps history value-only and
   supersedes the cost-dependent design.
-- **Python backend:** The [migration contract](./architecture/python-backend-migration.md) and
-  [ADR-0027](./decisions/0027-python-functional-migration-acceptance.md) own functional acceptance
-  and the implemented Python source. [PR 276](https://github.com/KyleDerZweite/spellbook/pull/276)
-  records merge status and owner acceptance. Production operations stay separate.
-- **Interfaces:** [ADR-0028](./decisions/0028-versioned-game-api.md) owns the versioned shared/MTG
-  API. [ADR-0029](./decisions/0029-remove-replaced-interfaces.md) removes replaced interfaces
-  immediately, so older clients must update.
-- **Runtime and evidence:** [Deployment](./operations/deployment.md#independent-build-and-start)
-  owns runtime commands. [Verification](./operations/github-automation.md) owns current-artifact
+- **Python backend:** [ADR-0027](./internals/adr/0027-python-functional-migration-acceptance.md)
+  records functional acceptance of the Python migration.
+  [Repository verification](./operations/02_verification_and_ci.md#python-api-and-core) owns current
+  checks.
+- **Interfaces:** [ADR-0028](./internals/adr/0028-versioned-game-api.md) owns the versioned
+  shared/MTG API. [ADR-0029](./internals/adr/0029-remove-replaced-interfaces.md) removes replaced
+  interfaces immediately, so older clients must update.
+- **Runtime and evidence:**
+  [Deployment](./operations/00_development_and_deployment.md#independent-build-and-start) owns
+  runtime commands. [Verification](./operations/02_verification_and_ci.md) owns current-artifact
   evidence and unavailable native checks.
-- **History vs. current:** The [wiki](./wiki/index.md) keeps dated decisions and preferences.
-  Current contracts stay with the owners above.
+- **History vs. current:** The [wiki](./internals/wiki/index.md) keeps dated decisions and
+  preferences. Current contracts stay with the owners above.
 
 ## Maintenance
 
@@ -94,7 +115,7 @@ Update the owning document when behavior, routes, schemas, authentication, envir
 operator steps change. Keep requirements and planned work distinct from implemented behavior. Link
 to the owning document instead of duplicating a contract.
 
-Record significant architectural or product decisions in `decisions/`. Keep durable project
+Record significant architectural or product decisions in `docs/internals/adr/`. Keep durable project
 knowledge in its canonical document, with links from issues or commits rather than leaving that
 knowledge only there. If no owner fits, create a document in the appropriate typed section.
 
@@ -102,11 +123,11 @@ Content changes require an updated `Last Reviewed` date, relevant `Update Trigge
 `Related Docs`. Source-only line-break changes retain review dates because they do not establish a
 new factual review. Repair links affected by moves or renames in the same change. Add new files to
 their section index. Remove replaced documentation and rely on git history; do not create archives
-of replaced documents or competing descriptions of the current system. `docs/wiki/` may retain dated
-strategy history with pointers to original sources; current contracts remain with their canonical
-owners. Cite original sources without copying or archiving them in the wiki. Keep decisions that
-still apply in their ADR files. For fully superseded ADRs, retain the index entry and use Git
-history for the original text.
+of replaced documents or competing descriptions of the current system. `docs/internals/wiki/` may
+retain dated strategy history with pointers to original sources; current contracts remain with their
+canonical owners. Cite original sources without copying or archiving them in the wiki. Keep
+decisions that still apply in their ADR files. For fully superseded ADRs, retain the index entry and
+use Git history for the original text.
 
 Review documentation health at each milestone or release, or monthly during active development.
 Check claims against code, broken links, orphaned documents, duplicate contracts, and superseded
