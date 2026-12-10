@@ -29,7 +29,7 @@ export function classifyPaths(paths) {
 			/^(frontend|backend|contracts|worker|scan-worker|apps\/mobile|backend\/api|backend\/core|backend\/workers\/(catalog|scan|state))\/README\.md$/.test(
 				path
 			) ||
-			['LICENSE', 'NOTICE', '.editorconfig', 't3.json', '.plot-template.json'].includes(path)
+			['LICENSE', 'NOTICE', '.editorconfig', 't3.json'].includes(path)
 		)
 			continue;
 		if (
