@@ -37,8 +37,9 @@ preserve authority and throttle ordering before decoding. Ruff owns lint/format;
 source and tests. Pytest and httpx2 provide component/host tests and Starlette TestClient transport.
 Hatchling embeds the canonical schema and unchanged SQL/journal/snapshot assets in both
 distributions, including a wheel rebuilt from the sdist. `python-multipart==0.0.32` remains for
-account form parsing. `httpx2` is the runtime dependency for the transient Scan worker handoff. The
-regenerated API lock freezes their transitive dependencies.
+account form parsing. `httpx2` is the runtime dependency for the transient Scan worker handoff.
+`wsproto` gives the h11-based Uvicorn server WebSocket support for the outbound Cardstation relay
+socket. The regenerated API lock freezes their transitive dependencies.
 
 ## Run locally
 

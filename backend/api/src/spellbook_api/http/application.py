@@ -17,11 +17,13 @@ from spellbook_core.mtg.scan import Scan
 from spellbook_core.mtg.valuation import Valuation
 from spellbook_core.profile import Profile
 from starlette.responses import Response
+from starlette.routing import WebSocketRoute
 
 from spellbook_api.http import routes_account, routes_auth
 from spellbook_api.http.admission import RequestAdmission
 from spellbook_api.http.errors import json_response
 from spellbook_api.http.mtg import (
+    routes_cardstation,
     routes_catalog,
     routes_commands,
     routes_dashboard,
@@ -33,6 +35,7 @@ from spellbook_api.http.mtg import (
     routes_scan,
     routes_valuation,
 )
+from spellbook_api.http.mtg.cardstation_relay import CardstationRelay
 from spellbook_api.http.policy import configure_http
 from spellbook_api.http.routes_saved_state import SavedStateRoutes
 from spellbook_api.http.types import Configuration
@@ -54,6 +57,7 @@ def create_http_application(
     decks: Decks | None = None,
     physical_boxes: PhysicalBoxes | None = None,
     reference_decks: ReferenceDecks | None = None,
+    cardstation: CardstationRelay | None = None,
 ) -> FastAPI:
     resource = files("spellbook_api").joinpath("openapi.json")
     schema_text = (
@@ -146,8 +150,20 @@ def create_http_application(
                     configuration.trusted_proxy_addresses,
                 )
             )
-    elif profile is not None or dashboard is not None:
-        raise ValueError("Account routes require LocalAuth")
+        if cardstation is not None:
+            http.include_router(
+                routes_cardstation.create_cardstation_routes(
+                    auth, cardstation, configuration.public_origin
+                )
+            )
+            http.router.routes.append(
+                WebSocketRoute(
+                    routes_cardstation.SOCKET,
+                    routes_cardstation.create_cardstation_socket(auth, cardstation),
+                )
+            )
+    elif profile is not None or dashboard is not None or cardstation is not None:
+        raise ValueError("Account and Cardstation routes require LocalAuth")
     if dashboard is not None and profile is None:
         raise ValueError("Dashboard routes require Profile")
     if dashboard is not None:

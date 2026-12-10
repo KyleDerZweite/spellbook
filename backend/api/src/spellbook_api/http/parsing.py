@@ -12,7 +12,7 @@ from pydantic import ValidationError as PydanticValidationError
 from spellbook_core.validation import MISSING, js_trim
 from starlette.datastructures import UploadFile
 from starlette.formparsers import FormParser, MultiPartException
-from starlette.requests import ClientDisconnect, Request
+from starlette.requests import ClientDisconnect, HTTPConnection, Request
 
 from spellbook_api.http.errors import HttpError
 
@@ -23,7 +23,7 @@ def trim(value: str) -> str:
     return js_trim(value)
 
 
-def header(request: Request, name: str) -> str | None:
+def header(request: HTTPConnection, name: str) -> str | None:
     values = request.headers.getlist(name)
     if len(values) > 1 and name.lower() in {"authorization", "origin", "content-type"}:
         raise HttpError(400, "Repeated authority or content headers are not supported")

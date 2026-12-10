@@ -1,7 +1,7 @@
 # Card scanner and sorter
 
 - Status: Proposed integration
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-10
 - Source of Truth: product requirements, scan API code, maintainer scope brief and supplied hardware
   concept
 - Update Triggers:
@@ -22,6 +22,8 @@
   - client feature parity
   - browser scanning and phone computation-core variants
   - linked device sessions for machine login
+  - Cardstation two-way relay routes, socket messages and relay boundaries
+  - Expo Cardstation screen, polling interval and Sort Rule presets
 - Related Docs:
   - [Product specification](02_product.md)
   - [Domain model](00_glossary.md)
@@ -365,6 +367,54 @@ The device-to-microcontroller transport is undecided. Whichever transport is cho
 commands and results, reject duplicate movement commands, and stop feeding when card position is
 unknown. Spellbook should exchange job intent and outcomes with the device controller; browser
 timing must not control individual motor pulses.
+
+## Two-way relay contract
+
+The API relays live state and operator commands between a linked Cardstation and the owning
+account's clients. [Relay types](../../contracts/src/cardstation-relay.ts) and
+[the OpenAPI schema](../../contracts/openapi.json) own the wire shapes. The relay is in memory per
+API process: it keeps the latest snapshot, which survives a disconnect but not an API restart, and
+it persists nothing.
+
+The Cardstation opens an outbound socket at `/api/v1/mtg/cardstation/ws` with
+`Authorization: Bearer <token>` of a linked device session whose type is `cardstation`. The API
+closes with 4401 for missing or invalid sessions and 4403 for other session kinds. A reconnect of
+the same device replaces the previous socket, which closes with 4409. Invalid messages close
+with 1008. The device sends `snapshot`, `command_result` and `ping` messages; `ping` re-checks the
+session and receives `pong`. The API sends `command` messages with a fresh `commandId`.
+
+| Route                                                      | Behavior                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------- |
+| `GET /api/v1/mtg/cardstation/devices`                      | Linked `cardstation` devices with live connection state     |
+| `GET /api/v1/mtg/cardstation/devices/{deviceId}/state`     | One device summary                                          |
+| `GET /api/v1/mtg/cardstation/devices/{deviceId}/events`    | SSE `state` events: current summary first, then each change |
+| `POST /api/v1/mtg/cardstation/devices/{deviceId}/commands` | Forwards `set_sort_rule`, `start`, `pause` or `stop`        |
+
+Client routes accept bearer or browser sessions of the owning account. Missing, foreign and
+non-Cardstation device IDs return the same 404. A command returns HTTP 200 with the device decision,
+`accepted` or `rejected`. HTTP 409 with kind `DeviceOffline` means no socket was connected or it
+closed before answering; kind `CommandTimeout` means no answer within 10 seconds. A disconnect marks
+the device offline at once, fails pending commands and notifies event streams.
+
+The relay never moves hardware itself and never changes Inventory or Physical Boxes. Snapshot slot
+Box fields are device reports, not registry updates. The device validates and executes the Sort DSL
+offline and stays responsible for motion safety.
+
+The website page `/mtg/cardstation` loads the device list on the server, then follows the selected
+device's SSE stream. It shows the eight slots around the input hub with label, reported Box, card
+count, availability, staleness and active rule mapping, plus status and remote controls. Controls
+stay disabled while the device is offline, a command is pending or the snapshot reports
+`controlsEnabled: false`. Built-in Color and Rarity presets send `set_sort_rule` with slot 8 as
+Reject. The page only reads state and relays commands.
+
+The Expo app's Cardstation screen, reached from Settings, uses the list, state and command routes.
+It polls the selected device's state every 3 seconds while focused instead of the SSE route, so the
+app needs no EventSource dependency. It shows connection, simulation, phase, position, job and the
+eight slots as a ring, and sends `start`, `pause`, `stop` and the `set_sort_rule` presets from
+[the Cardstation helpers](../../apps/mobile/src/cardstation.ts). Each preset puts one printed color
+or rarity group per slot and uses slot 8 as fallback. Controls are disabled while the device is
+offline, a command is pending or the snapshot reports `controlsEnabled: false`. Pairing opens the
+existing QR approval screen, which only password sessions can use.
 
 ## State, inventory, and recovery
 

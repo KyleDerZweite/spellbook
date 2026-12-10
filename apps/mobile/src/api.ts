@@ -24,7 +24,11 @@ type JsonResponse<O> = O extends { responses: infer R }
 
 type Options<M extends Method, P extends Route<M>, O = Operation<M, P>> = {
 	signal?: AbortSignal;
-} & (paths[P]['parameters'] extends { path: infer Params } ? { path: Params } : { path?: never }) &
+} & (paths[P]['parameters'] extends { path: infer Params }
+	? { path: Params }
+	: O extends { parameters: { path: infer Params } }
+		? { path: Params }
+		: { path?: never }) &
 	(O extends { parameters: { query?: infer Query } } ? { query?: Query } : { query?: never }) &
 	(O extends { requestBody: { content: { 'application/json': infer Body } } }
 		? { body: Body; contentType?: never }

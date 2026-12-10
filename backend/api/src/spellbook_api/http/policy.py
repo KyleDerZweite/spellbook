@@ -32,7 +32,7 @@ DEMO_ALLOWED_POSTS = {
 def cache_policy(path: str) -> str | None:
     if (
         path == "/api/v1/mtg/physical-boxes"
-        or path.startswith("/api/v1/mtg/physical-boxes/")
+        or path.startswith(("/api/v1/mtg/physical-boxes/", "/api/v1/mtg/cardstation/"))
         or (path.startswith("/api/v1/mtg/inventory/") and path.endswith("/physical-allocations"))
     ):
         return "private, no-store"

@@ -340,4 +340,8 @@ export interface MessageParameters {
 	'inventoryImport.moreRows': { shown: string | number; total: string | number };
 	'inventoryImport.commit.one': { count: string | number };
 	'inventoryImport.commit.other': { count: string | number };
+	'cardstation.activeRule': { name: string | number };
+	'cardstation.feedback.rejected': { reason: string | number };
+	'cardstation.slot': { slot: string | number };
+	'cardstation.slotRule': { rule: string | number };
 }

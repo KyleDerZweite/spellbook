@@ -1572,6 +1572,209 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mtg/cardstation/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the account's linked Cardstations with live relay state */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Linked devices of type cardstation */
+                200: {
+                    headers: {
+                        "Cache-Control"?: "private, no-store";
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardstationDeviceList"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mtg/cardstation/devices/{deviceId}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one linked Cardstation with live relay state */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    deviceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Cardstation summary */
+                200: {
+                    headers: {
+                        "Cache-Control"?: "private, no-store";
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardstationDeviceSummary"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Missing, foreign and non-Cardstation device IDs return the same 404 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mtg/cardstation/devices/{deviceId}/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Relay a command to an online Cardstation and await its decision
+         * @description The API forwards the command over the device socket and waits up to 10 seconds. HTTP 200 carries the device decision, including rejected. The API never moves hardware or changes Inventory.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    deviceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CardstationCommandRequest"];
+                };
+            };
+            responses: {
+                /** @description Device decision */
+                200: {
+                    headers: {
+                        "Cache-Control"?: "private, no-store";
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CardstationCommandResult"];
+                    };
+                };
+                /** @description kind ValidationFailed for an invalid command or Sort DSL */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Foreign origin or cross-site form submission */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Missing, foreign and non-Cardstation device IDs return the same 404 */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description kind DeviceOffline when no device socket is connected or it disconnects before answering; kind CommandTimeout when the device does not answer in time */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mtg/deck-library": {
         parameters: {
             query?: never;
@@ -3000,6 +3203,107 @@ export interface components {
             field: "setCode";
             oneOf: string[];
         })[];
+        CardstationDeviceList: {
+            devices: components["schemas"]["CardstationDeviceSummary"][];
+        };
+        CardstationDeviceSummary: {
+            /** Format: uuid */
+            deviceId: string;
+            name: string | null;
+            /** @enum {unknown} */
+            connectionState: "online" | "offline";
+            /** Format: date-time */
+            connectedAt: string | null;
+            /** Format: date-time */
+            lastSeenAt: string;
+            /** @description Last snapshot received by this API process; retained while offline and lost on restart. */
+            snapshot: components["schemas"]["CardstationDeviceSnapshot"] | null;
+        };
+        /** @description Latest state reported by the device. The API stores it in memory only and never derives Inventory or Physical Box changes from it. */
+        CardstationDeviceSnapshot: {
+            revision: number;
+            /** @description Device phase such as idle, sorting, paused, homing or error. */
+            phase: string;
+            positionKnown: boolean;
+            simulation: boolean;
+            controlsEnabled: boolean;
+            /** @description Slot numbers are unique. */
+            slots: components["schemas"]["CardstationSlotSnapshot"][];
+            activeRule: components["schemas"]["CardstationSortRuleV1"] | null;
+            job: components["schemas"]["CardstationJobSnapshot"] | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CardstationSlotSnapshot: {
+            slot: number;
+            label: string;
+            boxId: string | null;
+            boxName: string | null;
+            cardCount: number;
+            available: boolean;
+            stale: boolean;
+            /** Format: date-time */
+            observedAt: string | null;
+        };
+        /** @description Mirrors contracts/schemas/cardstation-sort-rule.v1.schema.json. The first matching rule wins; unreliable recognition uses fallbackSlot. Each field appears at most once per rule. */
+        CardstationSortRuleV1: {
+            /** @constant */
+            dsl: "spellbook.cardstation.sort";
+            /** @constant */
+            version: 1;
+            name: string;
+            rules: {
+                when: ({
+                    /** @constant */
+                    field: "printedColor";
+                    oneOf: ("white" | "blue" | "black" | "red" | "green" | "multicolor" | "colorless")[];
+                } | {
+                    /** @constant */
+                    field: "rarity";
+                    oneOf: ("common" | "uncommon" | "rare" | "mythic" | "special" | "bonus")[];
+                } | {
+                    /** @constant */
+                    field: "setCode";
+                    oneOf: string[];
+                })[];
+                slot: number;
+            }[];
+            fallbackSlot: number;
+        };
+        CardstationJobSnapshot: {
+            jobId: string | null;
+            /** @enum {unknown} */
+            status: "idle" | "running" | "paused" | "stopping" | "error";
+            ruleName: string | null;
+            processedCount: number;
+            error: string | null;
+        };
+        /** @description rule is required for set_sort_rule and forbidden for other types. */
+        CardstationCommandRequest: {
+            /** @enum {unknown} */
+            type: "set_sort_rule";
+            rule: components["schemas"]["CardstationSortRuleV1"];
+        } | {
+            /** @enum {unknown} */
+            type: "start" | "pause" | "stop";
+        };
+        CardstationCommandResult: {
+            /** Format: uuid */
+            commandId: string;
+            /** Format: uuid */
+            deviceId: string;
+            /** @enum {unknown} */
+            type: "set_sort_rule" | "start" | "pause" | "stop";
+            /**
+             * @description Decision reported by the device.
+             * @enum {unknown}
+             */
+            status: "accepted" | "rejected";
+            reason: string | null;
+            revision: number | null;
+            /** Format: date-time */
+            completedAt: string;
+        };
         DeckLibraryPage: {
             query: components["schemas"]["DeckLibraryQuery"];
             queryKey: string;

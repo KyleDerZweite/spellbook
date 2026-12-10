@@ -5,7 +5,7 @@ import re
 
 from spellbook_core.auth import SessionAuth
 from spellbook_core.models import Actor
-from starlette.requests import Request
+from starlette.requests import HTTPConnection, Request
 from starlette.responses import Response
 
 from spellbook_api.http.errors import HttpError
@@ -14,7 +14,7 @@ from spellbook_api.http.parsing import decode_parameter, header, trim
 SESSION_COOKIE = "spellbook_session"
 
 
-def get_bearer_token(request: Request) -> str | None:
+def get_bearer_token(request: HTTPConnection) -> str | None:
     match = re.fullmatch(
         r"Bearer ([A-Za-z0-9_-]{43})",
         header(request, "authorization") or "",
