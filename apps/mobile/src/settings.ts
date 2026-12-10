@@ -21,7 +21,7 @@ export function normalizeOrigin(input: string) {
 			(!localHttp && url.protocol !== 'https:') ||
 			url.username ||
 			url.password ||
-			url.pathname !== '/' ||
+			url.pathname.replace(/\/+$/, '') ||
 			url.search ||
 			url.hash
 		)
@@ -30,6 +30,14 @@ export function normalizeOrigin(input: string) {
 	} catch {
 		return '';
 	}
+}
+
+export const defaultServerOrigin = normalizeOrigin(
+	process.env.EXPO_PUBLIC_DEFAULT_SERVER_URL ?? 'https://spellbook.kylehub.dev'
+);
+
+export function serverOrigin(preferences: Preferences) {
+	return preferences.origin || defaultServerOrigin;
 }
 
 const key = 'spellbook.preferences';

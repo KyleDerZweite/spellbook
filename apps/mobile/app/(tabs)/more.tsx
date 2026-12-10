@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { Camera, ChevronRight, Cpu, QrCode, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { errorMessage } from '../../src/i18n';
 import { ListHeader } from '../../src/list-header';
+import { ServerSettings } from '../../src/server-settings';
 import { useApp } from '../../src/session';
-import { normalizeOrigin, type Preferences } from '../../src/settings';
-import { Button, Copy, Field, Panel, Screen, SegmentedControl } from '../../src/ui';
+import type { Preferences } from '../../src/settings';
+import { Button, Copy, Panel, Screen, SegmentedControl } from '../../src/ui';
 
 function SettingsAction({
 	icon: Icon,
@@ -47,14 +48,9 @@ export default function SettingsScreen() {
 		updatePreferences,
 		signOut
 	} = useApp();
-	const [draft, setDraft] = useState(preferences.origin);
-	const [invalid, setInvalid] = useState(false);
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<unknown>();
 	const router = useRouter();
-	useEffect(() => {
-		setDraft(preferences.origin);
-	}, [preferences.origin]);
 
 	const save = async (changes: Partial<Preferences>) => {
 		setError(undefined);
@@ -62,6 +58,14 @@ export default function SettingsScreen() {
 			await updatePreferences(changes);
 		} catch (failure) {
 			setError(failure);
+		}
+	};
+	const saveServer = async (origin: string) => {
+		setPending(true);
+		try {
+			await updatePreferences({ origin });
+		} finally {
+			setPending(false);
 		}
 	};
 	const logout = async () => {
@@ -114,7 +118,7 @@ export default function SettingsScreen() {
 						<Button
 							tone="primary"
 							label={t('signIn')}
-							disabled={pending || !preferences.origin}
+							disabled={pending}
 							onPress={() => router.push('/sign-in')}
 						/>
 					</>
@@ -128,39 +132,7 @@ export default function SettingsScreen() {
 					/>
 				)}
 			</Panel>
-			<Panel>
-				<Copy kind="heading">{t('server')}</Copy>
-				{session || suspended ? (
-					<Copy>{preferences.origin}</Copy>
-				) : (
-					<Field
-						label={t('serverUrl')}
-						autoCapitalize="none"
-						autoCorrect={false}
-						keyboardType="url"
-						value={draft}
-						onChangeText={(value) => {
-							setDraft(value);
-							setInvalid(false);
-						}}
-					/>
-				)}
-				<Copy kind="muted">
-					{t(session || suspended ? 'switchServer' : __DEV__ ? 'localServerHint' : 'serverHint')}
-				</Copy>
-				{invalid ? <Copy kind="danger">{t('invalidServer')}</Copy> : null}
-				{!session && !suspended && (
-					<Button
-						label={t('save')}
-						disabled={pending || draft === preferences.origin}
-						onPress={() => {
-							const origin = normalizeOrigin(draft);
-							setInvalid(!origin);
-							if (origin) void save({ origin });
-						}}
-					/>
-				)}
-			</Panel>
+			<ServerSettings disabled={pending} onSave={saveServer} />
 			{session && (
 				<Panel style={styles.actions}>
 					<SettingsAction

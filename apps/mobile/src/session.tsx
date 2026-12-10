@@ -15,7 +15,13 @@ import { createApi, HttpError, InvalidResponse, type Api, type Schema } from './
 import { createReadCache } from './cache';
 import { InventoryWrites } from './inventory-writes';
 import { messages, type Message, type Translate } from './i18n';
-import { defaults, loadPreferences, savePreferences, type Preferences } from './settings';
+import {
+	defaults,
+	loadPreferences,
+	savePreferences,
+	serverOrigin,
+	type Preferences
+} from './settings';
 
 const sessionKey = 'spellbook.session';
 const secureOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
@@ -70,6 +76,7 @@ function persistSession({ origin, token, id, info }: StoredSession) {
 type AppContext = {
 	ready: boolean;
 	preferences: Preferences;
+	hasServerOverride: boolean;
 	session: Schema<'SessionInfo'> | undefined;
 	sessionScope?: string;
 	suspended: boolean;
@@ -122,8 +129,8 @@ export function AppProvider({ children }: PropsWithChildren) {
 					const saved: StoredSession = JSON.parse(raw);
 					const expiresAt = Date.parse(saved.info.expiresAt);
 					if (
-						saved.origin === settings.origin &&
-						settings.origin &&
+						saved.origin === serverOrigin(settings) &&
+						saved.origin &&
 						saved.token &&
 						saved.id &&
 						Number.isFinite(expiresAt) &&
@@ -164,7 +171,8 @@ export function AppProvider({ children }: PropsWithChildren) {
 		[writeSecure]
 	);
 
-	const guestApi = useMemo(() => createApi(preferences.origin), [preferences.origin]);
+	const origin = serverOrigin(preferences);
+	const guestApi = useMemo(() => createApi(origin), [origin]);
 	const sessionApi = useMemo(() => {
 		if (!session) return undefined;
 		return createApi(
@@ -237,10 +245,9 @@ export function AppProvider({ children }: PropsWithChildren) {
 	}, [checkSession, session, suspendedId]);
 
 	const activate = async (token: string, signal: AbortSignal) => {
-		const { origin } = preferences;
 		const candidate = createApi(origin, token);
 		const stillCurrent = () =>
-			!signal.aborted && !active.current && origin === preferencesRef.current.origin;
+			!signal.aborted && !active.current && origin === serverOrigin(preferencesRef.current);
 		try {
 			if (!stillCurrent()) throw new InvalidResponse();
 			const info = await candidate('get', '/api/v1/auth/session', { signal });
@@ -304,7 +311,8 @@ export function AppProvider({ children }: PropsWithChildren) {
 		<Context.Provider
 			value={{
 				ready,
-				preferences,
+				preferences: { ...preferences, origin },
+				hasServerOverride: !!preferences.origin,
 				session: visibleSession?.info,
 				sessionScope: session?.id,
 				suspended,

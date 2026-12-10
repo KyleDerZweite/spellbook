@@ -3,6 +3,7 @@ import { Linking, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { HttpError, InvalidResponse, type Schema } from '../src/api';
 import { errorMessage, type Message } from '../src/i18n';
+import { ServerSettings } from '../src/server-settings';
 import { useApp } from '../src/session';
 import { normalizeOrigin } from '../src/settings';
 import { Button, Copy, Field, Loading, Panel, Screen } from '../src/ui';
@@ -11,7 +12,7 @@ type Challenge = { request: Schema<'QrCreated'>; url: string };
 type Mode = 'password' | 'qr';
 
 export default function SignInScreen() {
-	const { guestApi, preferences, t, activate } = useApp();
+	const { guestApi, preferences, t, activate, updatePreferences } = useApp();
 	const operation = useRef<AbortController | null>(null);
 	useEffect(() => () => operation.current?.abort(), []);
 
@@ -22,6 +23,8 @@ export default function SignInScreen() {
 	const [message, setMessage] = useState<Message>();
 	const [error, setError] = useState<unknown>();
 	const [busy, setBusy] = useState(false);
+	const [changingServer, setChangingServer] = useState(false);
+	const pending = busy || changingServer;
 
 	const changeMode = (value: Mode) => {
 		operation.current?.abort();
@@ -32,6 +35,16 @@ export default function SignInScreen() {
 		setChallenge(undefined);
 		setMessage(undefined);
 		setError(undefined);
+	};
+
+	const saveServer = async (origin: string) => {
+		changeMode(mode);
+		setChangingServer(true);
+		try {
+			await updatePreferences({ origin });
+		} finally {
+			setChangingServer(false);
+		}
 	};
 
 	const authenticate = async () => {
@@ -167,10 +180,10 @@ export default function SignInScreen() {
 					<Button
 						tone="primary"
 						label={t('signIn')}
-						disabled={busy || !username.trim() || !password}
+						disabled={pending || !preferences.origin || !username.trim() || !password}
 						onPress={() => void authenticate()}
 					/>
-					<Button label={t('useQr')} disabled={busy} onPress={() => changeMode('qr')} />
+					<Button label={t('useQr')} disabled={pending} onPress={() => changeMode('qr')} />
 				</>
 			) : (
 				<>
@@ -190,7 +203,7 @@ export default function SignInScreen() {
 							<Copy kind="muted">{t('waiting')}</Copy>
 							<Button
 								label={t('openApproval')}
-								disabled={busy}
+								disabled={pending}
 								onPress={() => {
 									void Linking.openURL(challenge.url).catch(setError);
 								}}
@@ -200,18 +213,19 @@ export default function SignInScreen() {
 						<Button
 							tone="primary"
 							label={t('linkDevice')}
-							disabled={busy}
+							disabled={pending || !preferences.origin}
 							onPress={() => void startQr()}
 						/>
 					)}
 					<Button
 						label={t('passwordLogin')}
-						disabled={busy}
+						disabled={pending}
 						onPress={() => changeMode('password')}
 					/>
 				</>
 			)}
 			{busy ? <Loading /> : null}
+			<ServerSettings disabled={pending} onSave={saveServer} />
 		</Screen>
 	);
 }
