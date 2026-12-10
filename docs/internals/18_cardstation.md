@@ -23,6 +23,7 @@
   - browser scanning and phone computation-core variants
   - linked device sessions for machine login
   - Cardstation two-way relay routes, socket messages and relay boundaries
+  - Expo Cardstation screen, polling interval and Sort Rule presets
 - Related Docs:
   - [Product specification](02_product.md)
   - [Domain model](00_glossary.md)
@@ -405,6 +406,15 @@ count, availability, staleness and active rule mapping, plus status and remote c
 stay disabled while the device is offline, a command is pending or the snapshot reports
 `controlsEnabled: false`. Built-in Color and Rarity presets send `set_sort_rule` with slot 8 as
 Reject. The page only reads state and relays commands.
+
+The Expo app's Cardstation screen, reached from Settings, uses the list, state and command routes.
+It polls the selected device's state every 3 seconds while focused instead of the SSE route, so the
+app needs no EventSource dependency. It shows connection, simulation, phase, position, job and the
+eight slots as a ring, and sends `start`, `pause`, `stop` and the `set_sort_rule` presets from
+[the Cardstation helpers](../../apps/mobile/src/cardstation.ts). Each preset puts one printed color
+or rarity group per slot and uses slot 8 as fallback. Controls are disabled while the device is
+offline, a command is pending or the snapshot reports `controlsEnabled: false`. Pairing opens the
+existing QR approval screen, which only password sessions can use.
 
 ## State, inventory, and recovery
 
