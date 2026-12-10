@@ -23,7 +23,7 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     env:
       EXPO_PUBLIC_DEFAULT_SERVER_URL: ${{ inputs.server_url || 'https://spellbook.kylehub.dev' }}
       HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
@@ -89,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # images.yml creates the release after its image builds, so wait for it.
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 10); do
             if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
               gh release upload "$GITHUB_REF_NAME" spellbook-*.apk --repo "$GITHUB_REPOSITORY" --clobber
               exit 0

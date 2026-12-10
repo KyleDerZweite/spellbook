@@ -52,7 +52,7 @@ intended allocation of new camera workflows to the phone app and Cardstation.
 and Gradle. A `v*` tag builds with `EXPO_PUBLIC_DEFAULT_SERVER_URL` set to
 `https://spellbook.kylehub.dev`; a manual run accepts a `server_url` input. Every run uploads the
 APK as a workflow artifact. Tag runs also attach it to the GitHub release that
-[`images.yml`](../../.github/workflows/images.yml) creates, waiting up to 30 minutes for that
+[`images.yml`](../../.github/workflows/images.yml) creates, waiting up to 10 minutes for that
 release and logging a notice instead of failing when it does not appear.
 
 Release signing needs the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
