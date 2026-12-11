@@ -84,6 +84,9 @@ class ReportTests(unittest.TestCase):
         )
         self.assertEqual(label_from_filename("Kaninchen [BLB T0003] (DE).jpg")["number"], "0003")
         self.assertEqual(label_from_filename("Ebene (DE).jpg"), {"name": "Ebene"})
+        self.assertEqual(
+            label_from_filename("Forest [NEO] (EN) [224904].jpg"), {"name": "Forest", "set": "NEO"}
+        )
 
     def test_grading_separates_wrong_from_missing(self):
         expected = {"name": "Bonehoard", "set": "NEC", "number": "147"}
