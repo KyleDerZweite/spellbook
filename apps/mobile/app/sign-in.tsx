@@ -1,11 +1,9 @@
 import Constants from 'expo-constants';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, View } from 'react-native';
-import QRCode from 'react-native-qrcode-svg';
-import { createApi, HttpError, InvalidResponse, type Api } from '../src/api';
+import { createApi, HttpError, type Api } from '../src/api';
 import { errorMessage, type Message } from '../src/i18n';
-import { formatQrDisplayCode, parseMobileLink } from '../src/qr-code';
+import { parseMobileLink } from '../src/qr-code';
 import { ServerSettings } from '../src/server-settings';
 import { useApp } from '../src/session';
 import { normalizeOrigin } from '../src/settings';
@@ -19,10 +17,8 @@ type Challenge = {
 	expiresAt: string;
 	interval: number;
 	displayCode: string;
-	/** Approval page to show as a QR code; a claimed mobile link has none. */
-	url?: string;
 };
-type Mode = 'password' | 'qr' | 'link';
+type Mode = 'password' | 'link';
 type Extra = 'none' | 'scan' | 'selfHosted';
 
 /** The phone's name for the owner's approval prompt, within the API's device name rules. */
@@ -205,26 +201,6 @@ export default function SignInScreen() {
 		}
 	};
 
-	const startQr = () =>
-		runQr(async (signal) => {
-			const request = await guestApi('post', '/api/v1/auth/qr/requests', {
-				body: { kind: 'device', deviceName: phoneName(), deviceType: 'other' },
-				signal
-			});
-			const { code, requesterSecret, expiresAt, interval } = request;
-			const origin = normalizeOrigin(new URL(request.verificationUri).origin);
-			if (!requesterSecret || !origin) throw new InvalidResponse();
-			return {
-				api: guestApi,
-				code,
-				requesterSecret,
-				expiresAt,
-				interval,
-				displayCode: formatQrDisplayCode(code),
-				url: `${origin}/auth/approve?code=${encodeURIComponent(code)}`
-			};
-		});
-
 	const claimLink = ({ origin, code }: { origin: string; code: string }) => {
 		changeMode('link');
 		// guestApi still targets the server selected before the scan.
@@ -267,47 +243,16 @@ export default function SignInScreen() {
 						disabled={pending || !preferences.origin || !username.trim() || !password}
 						onPress={() => void authenticate()}
 					/>
-					<Button label={t('useQr')} disabled={pending} onPress={() => changeMode('qr')} />
 				</>
 			) : (
 				<>
-					{mode === 'qr' ? <Copy>{t('qrHelp')}</Copy> : null}
 					{challenge ? (
 						<Panel style={{ alignItems: 'center' }}>
-							{challenge.url ? (
-								<View
-									accessible
-									accessibilityLabel={t('qrCode')}
-									style={{ backgroundColor: '#fff', padding: 14, borderRadius: 8 }}
-								>
-									<QRCode value={challenge.url} size={192} />
-								</View>
-							) : null}
 							<Copy kind="heading">{challenge.displayCode}</Copy>
-							<Copy kind="muted">{t(challenge.url ? 'waiting' : 'waitingOnWeb')}</Copy>
-							{challenge.url ? (
-								<Button
-									label={t('openApproval')}
-									disabled={pending}
-									onPress={() => {
-										void Linking.openURL(challenge.url!).catch(setError);
-									}}
-								/>
-							) : null}
+							<Copy kind="muted">{t('waitingOnWeb')}</Copy>
 						</Panel>
-					) : mode === 'qr' ? (
-						<Button
-							tone="primary"
-							label={t('linkDevice')}
-							disabled={pending || !preferences.origin}
-							onPress={() => void startQr()}
-						/>
 					) : null}
-					<Button
-						label={t(mode === 'link' ? 'cancel' : 'passwordLogin')}
-						disabled={pending && mode !== 'link'}
-						onPress={() => changeMode('password')}
-					/>
+					<Button label={t('cancel')} onPress={() => changeMode('password')} />
 				</>
 			)}
 			{busy ? <Loading /> : null}
