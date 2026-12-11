@@ -3,6 +3,7 @@
 	const language = useLanguage();
 	import { reconcileProfileCardDraft } from '#lib/profile/saved.ts';
 	import { savedProfile } from '#lib/saved-state/profile.svelte.ts';
+	import ProfileSavedStateStatus from '#lib/saved-state/ProfileSavedStateStatus.svelte';
 	import { enhance } from '$app/forms';
 	import { onMount, untrack, tick } from 'svelte';
 	import ProfileCard from '#lib/components/profile/ProfileCard.svelte';
@@ -123,14 +124,7 @@
 </svelte:head>
 
 <div class="settings-page">
-	{#if savedProfile.status !== 'live' && savedProfile.status !== 'idle'}<p
-			role="status"
-			class="text-sm text-text-secondary"
-		>
-			{language.t('sentence.Saved.changes.synchronization.is.p0', {
-				p0: String(savedProfile.status)
-			})}
-		</p>{/if}
+	<ProfileSavedStateStatus />
 	<div class="page-title"><h1>{language.t('ui.Profile.Card')}</h1></div>
 	<div class="settings-profile">
 		<div bind:this={preview} class="settings-preview" class:sticky-preview={canStick}>

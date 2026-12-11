@@ -1522,7 +1522,7 @@
 			</div>
 		{:else}
 			<div class="inventory-toolbar" bind:this={toolbar} bind:offsetHeight={toolbarHeight}>
-				<div class="inventory-search">
+				<div class="inventory-search search-field">
 					<Search size={16} aria-hidden="true" class="shrink-0" /><input
 						type="search"
 						bind:this={searchInput}
@@ -2577,22 +2577,6 @@
 		margin-bottom: 0.5rem;
 		align-items: center;
 		gap: 0.75rem;
-	}
-	.inventory-search {
-		position: relative;
-		min-width: 0;
-	}
-	.inventory-search :global(svg) {
-		position: absolute;
-		left: 0.75rem;
-		top: 50%;
-		transform: translateY(-50%);
-		color: var(--color-text-muted);
-		pointer-events: none;
-	}
-	.inventory-search input {
-		width: 100%;
-		padding-left: 2.5rem;
 	}
 	.clear-filters {
 		min-height: 44px;

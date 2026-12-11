@@ -2,6 +2,7 @@
 	import { useLanguage } from '#lib/i18n/context.ts';
 	const language = useLanguage();
 	import { savedProfile } from '#lib/saved-state/profile.svelte.ts';
+	import ProfileSavedStateStatus from '#lib/saved-state/ProfileSavedStateStatus.svelte';
 	import { enhance } from '$app/forms';
 	import { untrack, tick, onMount } from 'svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -81,14 +82,7 @@
 	/>
 </svelte:head>
 <div class="profile-page">
-	{#if savedProfile.status !== 'live' && savedProfile.status !== 'idle'}<p
-			role="status"
-			class="text-sm text-text-secondary"
-		>
-			{language.t('sentence.Saved.changes.synchronization.is.p0', {
-				p0: String(savedProfile.status)
-			})}
-		</p>{/if}
+	<ProfileSavedStateStatus />
 	<div class="page-title"><h1>{language.t('ui.Profile')}</h1></div>
 	<p id="power-user-search" class="text-sm text-text-secondary">
 		{language.t('ui.Power.user.search')} <kbd>Ctrl / Cmd + K</kbd>

@@ -31,9 +31,9 @@ it('reserves only the visited Inventory segment without an unfetched deep prefix
 			onRange: () => {}
 		}
 	}).body;
-	expect(output).toContain('height: 19200px');
+	expect(output).toContain('height: calc(var(--virtual-row-estimate) * 200 + 0px)');
 	expect(output).toContain('data-inventory-index="8000"');
-	expect(output).toContain('top: 0px');
+	expect(output).toContain('top: calc(var(--virtual-row-estimate) * 0 + 0px)');
 });
 
 it('starts the Boxes directory at its selected 200-row segment', () => {

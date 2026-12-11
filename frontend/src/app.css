@@ -646,9 +646,10 @@ button:disabled {
 		display: flex;
 		flex-direction: column;
 	}
+	/* Content fills at least one viewport, so the footer always starts below the fold. */
 	.app-content {
 		flex: 1 0 auto;
-		min-height: 0;
+		min-height: 100dvh;
 	}
 	.page-title h1,
 	.account-form h1 {
@@ -733,7 +734,32 @@ button:disabled {
 	body:has(.print-document) .app-main,
 	body:has(.print-document) .app-content {
 		display: block;
+		min-height: 0;
 	}
+}
+
+/* Shared search input with a leading icon inside the field. */
+.search-field {
+	position: relative;
+	min-width: 0;
+}
+.search-field > svg {
+	position: absolute;
+	left: 0.75rem;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--color-text-muted);
+	pointer-events: none;
+}
+.search-field > input {
+	width: 100%;
+	padding-left: 2.5rem;
+}
+
+/* Pre-hydration placeholders: reserve enhanced geometry with JS, keep native fallbacks without it. */
+html:not(.js) .js-only,
+html.js .no-js-only {
+	display: none !important;
 }
 
 /* Shared outer width for every account workspace. */

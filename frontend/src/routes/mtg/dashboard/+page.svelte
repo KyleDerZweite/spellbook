@@ -107,7 +107,6 @@
 <style>
 	.dashboard-page {
 		width: min(calc(100% - 4rem), 100rem);
-		padding-block: 64px 32px;
 	}
 	.dashboard-empty {
 		padding: 24px;
@@ -124,7 +123,6 @@
 	@media (max-width: 700px) {
 		.dashboard-page {
 			width: calc(100% - 2rem);
-			padding-block: 24px 32px;
 		}
 	}
 </style>

@@ -1,4 +1,6 @@
 (() => {
+	// Lets CSS reserve space for enhanced controls before hydration; no-JS keeps native fallbacks.
+	document.documentElement.classList.add('js');
 	const key = 'spellbook-theme';
 	const media = window.matchMedia('(prefers-color-scheme: dark)');
 	const valid = (value) => ['light', 'dark', 'system'].includes(value);

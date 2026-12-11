@@ -24,7 +24,7 @@
 </script>
 
 <aside
-	class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
+	class="demo-banner flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
 	aria-label={language.t('demo.title')}
 >
 	<div>
@@ -36,3 +36,11 @@
 	</button>
 	{#if failed}<p role="alert">{language.t('ui.Could.not.save.Try.again')}</p>{/if}
 </aside>
+
+<style>
+	/* Align with the shared workspace edge instead of spanning the whole shell. */
+	.demo-banner {
+		width: min(calc(100% - 2rem), var(--layout-wide-width));
+		margin: var(--space-page-margin) auto 0;
+	}
+</style>

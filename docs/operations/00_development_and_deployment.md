@@ -1,7 +1,7 @@
 # Deployment
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-11
 - Source of Truth: repo config
 - Update Triggers:
   - Three-file Compose selection, isolated projects, root configuration and standalone defaults.
@@ -307,10 +307,9 @@ details, Inventory and Decks, then Settings against the
 narrow layouts, keyboard navigation, and pending/error states. The
 [UI direction](../internals/16_ui_design.md) owns shared controls, brand and scrolling behavior.
 Record the selected journey and concrete rough edges before agreeing on a useful implementation
-slice with the maintainer. [Issue 214](https://github.com/KyleDerZweite/spellbook/issues/214) owns
-the later polish scope and [issue 168](https://github.com/KyleDerZweite/spellbook/issues/168) owns
-its deferred implementation. The landing page and paused Scan presentation retain their existing
-scope.
+slice with the maintainer. [Issue 168](https://github.com/KyleDerZweite/spellbook/issues/168) owns
+the polish scope and its implementation. The landing page and paused Scan presentation retain their
+existing scope.
 
 The Demo bundle supports Catalog search, Inventory and the starter Deck without provider
 credentials. It does not establish fresh market prices, live provider ingestion, production database

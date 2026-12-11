@@ -340,7 +340,10 @@
 				{language.t('ui.Filters')}{activeFilterCount ? ` (${activeFilterCount})` : ''}
 			</button>
 		{:else}
-			<details class="w-full">
+			<span class="js-only btn btn-secondary pointer-events-none md:hidden" aria-hidden="true">
+				{language.t('ui.Filters')}
+			</span>
+			<details class="no-js-only w-full">
 				<summary>{language.t('ui.Filters')}</summary>
 				<div class="grid gap-4 sm:grid-cols-4">
 					<fieldset>
@@ -415,7 +418,7 @@
 	<div class="search-content flex items-start gap-4">
 		{#if mounted}<div class="search-sidebar shrink-0" class:filters-open={filtersOpen}>
 				<SearchFilters {filters} {facets} />
-			</div>{/if}
+			</div>{:else}<div class="search-sidebar js-only shrink-0" aria-hidden="true"></div>{/if}
 		<div bind:this={resultsElement} class="w-full min-w-0 flex-1">
 			<h2
 				bind:this={resultsHeading}
