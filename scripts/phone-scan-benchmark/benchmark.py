@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 FIELDS = ("name", "set", "number", "printing")
 # Example: "Aus dem Grab holen [M10 062] (DE).jpg"
-LABEL = re.compile(r"^(?P<name>.+?)(?: \[(?P<set>\w+)(?: T?(?P<number>\w+))?\])? \([^()]*\)$")
+LABEL = re.compile(r"^(?P<name>.+?)(?: \[(?P<set>\w+)(?: T?(?P<number>\w+))?\])? \([^()]*\)(?: \[\d+\])?$")
 
 
 def read_catalog(path: Path, languages: set[str]) -> Iterator[Printing]:
