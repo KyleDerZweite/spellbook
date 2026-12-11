@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Camera, ChevronRight, Cpu, QrCode, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, Cpu, QrCode, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { errorMessage } from '../../src/i18n';
@@ -141,8 +141,6 @@ export default function SettingsScreen() {
 						label={t('cardstation')}
 						onPress={() => router.push('/cardstation')}
 					/>
-					<View style={[styles.separator, { backgroundColor: colors.border }]} />
-					<SettingsAction icon={Camera} label={t('scan')} onPress={() => router.push('/scan')} />
 					{!session.readOnlyDemo && !session.device && (
 						<>
 							<View style={[styles.separator, { backgroundColor: colors.border }]} />
