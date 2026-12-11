@@ -14,7 +14,11 @@
     },
     "android": {
       "package": "dev.spellbook.mobile",
-      "allowBackup": false
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#182039"
+      }
     },
     "plugins": [
       "expo-router",

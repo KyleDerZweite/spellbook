@@ -1,7 +1,7 @@
 # Mobile and scan
 
 - Status: Canonical
-- Last Reviewed: 2026-12-10
+- Last Reviewed: 2026-12-11
 - Source of Truth: code, accepted local-recognition direction, maintainer's 2026-10-15 client-scope
   clarification and accepted 2026-10-16 PWA/QR contract, primary documentation and the 2026-10-19
   independent mobile design clarification
@@ -16,7 +16,8 @@
   - Android APK release workflow, signing secrets and in-app update check
   - Public reference history, private value queries, source precision and calendar refresh
   - Continuous Lazy browsing, dialogs and selected versus implemented read limits
-  - Paused Scan presentation and acceptance evidence, including retired resource gates
+  - Paused web and mobile Scan presentation and acceptance evidence, including retired resource
+    gates
 - Related Docs:
   - [Application contract](./04_application_contract.md)
   - [Frontend](./10_frontend.md)
@@ -30,6 +31,7 @@
   - [Proposed card robot](18_cardstation.md)
   - [ADR-0003](adr/0003-pwa-first-mobile-and-server-side-scan.md)
   - [ADR-0023](adr/0023-local-recognition-in-scanner-clients.md)
+  - [Mobile Settings Scan entry](https://github.com/KyleDerZweite/spellbook/issues/497)
   - [Independent applications](./03_applications_and_api.md)
   - [Worker](./09_worker.md)
   - [Historical P13 resource contract](https://github.com/KyleDerZweite/spellbook/issues/260)
@@ -147,8 +149,9 @@ The
 compares these options against primary sources and different operator/contributor perspectives. Its
 recommendations and experiments do not settle this open split.
 
-Scan UI development is paused by the product owner on 2026-10-07. Navigation, Inventory and
-Dashboard no longer expose Scan entrypoints. The existing authenticated route, sessions, backend
+Scan UI development is paused by the product owner on 2026-10-07. Web navigation, Inventory and
+Dashboard no longer expose Scan entrypoints. The mobile app omits the Scan action from Settings
+while the server Scan pipeline is incomplete. The existing authenticated route, sessions, backend
 contracts and API remain available to preserve prior work. The normal development launcher starts
 the installed Python API, web application and independent workers, including the retained Scan
 scaffold. Recognition changes are deferred.
