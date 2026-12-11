@@ -1,17 +1,40 @@
+import Constants from 'expo-constants';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import { HttpError, InvalidResponse, type Schema } from '../src/api';
+import { createApi, HttpError, InvalidResponse, type Api } from '../src/api';
 import { errorMessage, type Message } from '../src/i18n';
+import { formatQrDisplayCode, parseMobileLink } from '../src/qr-code';
 import { ServerSettings } from '../src/server-settings';
 import { useApp } from '../src/session';
 import { normalizeOrigin } from '../src/settings';
 import { Button, Copy, Field, Loading, Panel, Screen } from '../src/ui';
 
-type Challenge = { request: Schema<'QrCreated'>; url: string };
-type Mode = 'password' | 'qr';
+type Challenge = {
+	api: Api;
+	origin?: string;
+	code: string;
+	requesterSecret: string;
+	expiresAt: string;
+	interval: number;
+	displayCode: string;
+	/** Approval page to show as a QR code; a claimed mobile link has none. */
+	url?: string;
+};
+type Mode = 'password' | 'qr' | 'link';
 type Extra = 'none' | 'scan' | 'selfHosted';
+
+/** The phone's name for the owner's approval prompt, within the API's device name rules. */
+function phoneName() {
+	const name = Constants.deviceName?.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '').trim() ?? '';
+	let truncated = '';
+	for (const char of name) {
+		if (truncated.length + char.length > 64) break;
+		truncated += char;
+	}
+	return truncated.trim() || 'Spellbook Mobile';
+}
 
 export default function SignInScreen() {
 	const { guestApi, preferences, hasServerOverride, t, activate, updatePreferences } = useApp();
@@ -29,7 +52,7 @@ export default function SignInScreen() {
 	const [error, setError] = useState<unknown>();
 	const [busy, setBusy] = useState(false);
 	const [changingServer, setChangingServer] = useState(false);
-	const pending = busy || changingServer;
+	const pending = busy || changingServer || mode === 'link';
 
 	const changeMode = (value: Mode) => {
 		operation.current?.abort();
@@ -58,10 +81,11 @@ export default function SignInScreen() {
 		setExtra(extra === value ? 'none' : value);
 	};
 
-	/** Applies the origin of any scanned http(s) URL, such as a server or approval link. */
+	/** Claims a scanned mobile link; any other Spellbook URL only selects its server. */
 	const onScan = ({ data }: BarcodeScanningResult) => {
 		if (scanned.current) return;
 		scanned.current = true;
+		const link = parseMobileLink(data);
 		let origin: string | null = null;
 		try {
 			origin = normalizeOrigin(new URL(data).origin);
@@ -75,7 +99,7 @@ export default function SignInScreen() {
 		}
 		setExtra('none');
 		void saveServer(origin)
-			.then(() => setMessage('qrServerApplied'))
+			.then(() => (link ? claimLink(link) : setMessage('qrServerApplied')))
 			.catch(setError);
 	};
 
@@ -107,7 +131,8 @@ export default function SignInScreen() {
 		}
 	};
 
-	const startQr = async () => {
+	/** Shows the challenge, then polls until the owner decides and signs this phone in. */
+	const runQr = async (open: (signal: AbortSignal) => Promise<Challenge>) => {
 		if (operation.current) return;
 		const controller = new AbortController();
 		operation.current = controller;
@@ -122,21 +147,14 @@ export default function SignInScreen() {
 				operation.current = null;
 				setBusy(false);
 				setChallenge(undefined);
+				setMode((current) => (current === 'link' ? 'password' : current));
 			}
 		};
 
 		try {
-			const request = await guestApi('post', '/api/v1/auth/qr/requests', {
-				body: { kind: 'device', deviceName: 'Spellbook Mobile', deviceType: 'other' },
-				signal
-			});
-			const origin = normalizeOrigin(new URL(request.verificationUri).origin);
-			if (!request.requesterSecret || !origin) throw new InvalidResponse();
+			const request = await open(signal);
 			if (signal.aborted) return;
-			setChallenge({
-				request,
-				url: `${origin}/auth/approve?code=${encodeURIComponent(request.code)}`
-			});
+			setChallenge(request);
 			setBusy(false);
 
 			const schedule = () => {
@@ -154,7 +172,7 @@ export default function SignInScreen() {
 						finish();
 						return;
 					}
-					const result = await guestApi('post', '/api/v1/auth/qr/token', {
+					const result = await request.api('post', '/api/v1/auth/qr/token', {
 						body: { code: request.code, requesterSecret: request.requesterSecret },
 						signal
 					});
@@ -165,7 +183,7 @@ export default function SignInScreen() {
 					}
 					if (result.status === 'authenticated' && result.token) {
 						setBusy(true);
-						await activate(result.token, signal);
+						await activate(result.token, signal, request.origin);
 					} else {
 						setMessage('qrEnded');
 					}
@@ -180,10 +198,44 @@ export default function SignInScreen() {
 			schedule();
 		} catch (failure) {
 			if (!signal.aborted) {
-				setError(failure);
+				if (failure instanceof HttpError && failure.status === 404) setMessage('qrEnded');
+				else setError(failure);
 				finish();
 			}
 		}
+	};
+
+	const startQr = () =>
+		runQr(async (signal) => {
+			const request = await guestApi('post', '/api/v1/auth/qr/requests', {
+				body: { kind: 'device', deviceName: phoneName(), deviceType: 'other' },
+				signal
+			});
+			const { code, requesterSecret, expiresAt, interval } = request;
+			const origin = normalizeOrigin(new URL(request.verificationUri).origin);
+			if (!requesterSecret || !origin) throw new InvalidResponse();
+			return {
+				api: guestApi,
+				code,
+				requesterSecret,
+				expiresAt,
+				interval,
+				displayCode: formatQrDisplayCode(code),
+				url: `${origin}/auth/approve?code=${encodeURIComponent(code)}`
+			};
+		});
+
+	const claimLink = ({ origin, code }: { origin: string; code: string }) => {
+		changeMode('link');
+		// guestApi still targets the server selected before the scan.
+		const api = createApi(origin);
+		return runQr(async (signal) => {
+			const { comparisonCode, ...claim } = await api('post', '/api/v1/auth/qr/links/claim', {
+				body: { code, deviceName: phoneName(), deviceType: 'other' },
+				signal
+			});
+			return { ...claim, api, origin, code, displayCode: comparisonCode };
+		});
 	};
 
 	return (
@@ -219,39 +271,41 @@ export default function SignInScreen() {
 				</>
 			) : (
 				<>
-					<Copy>{t('qrHelp')}</Copy>
+					{mode === 'qr' ? <Copy>{t('qrHelp')}</Copy> : null}
 					{challenge ? (
 						<Panel style={{ alignItems: 'center' }}>
-							<View
-								accessible
-								accessibilityLabel={t('qrCode')}
-								style={{ backgroundColor: '#fff', padding: 14, borderRadius: 8 }}
-							>
-								<QRCode value={challenge.url} size={192} />
-							</View>
-							<Copy kind="heading">
-								{challenge.request.code.slice(0, 4)}-{challenge.request.code.slice(4, 8)}
-							</Copy>
-							<Copy kind="muted">{t('waiting')}</Copy>
-							<Button
-								label={t('openApproval')}
-								disabled={pending}
-								onPress={() => {
-									void Linking.openURL(challenge.url).catch(setError);
-								}}
-							/>
+							{challenge.url ? (
+								<View
+									accessible
+									accessibilityLabel={t('qrCode')}
+									style={{ backgroundColor: '#fff', padding: 14, borderRadius: 8 }}
+								>
+									<QRCode value={challenge.url} size={192} />
+								</View>
+							) : null}
+							<Copy kind="heading">{challenge.displayCode}</Copy>
+							<Copy kind="muted">{t(challenge.url ? 'waiting' : 'waitingOnWeb')}</Copy>
+							{challenge.url ? (
+								<Button
+									label={t('openApproval')}
+									disabled={pending}
+									onPress={() => {
+										void Linking.openURL(challenge.url!).catch(setError);
+									}}
+								/>
+							) : null}
 						</Panel>
-					) : (
+					) : mode === 'qr' ? (
 						<Button
 							tone="primary"
 							label={t('linkDevice')}
 							disabled={pending || !preferences.origin}
 							onPress={() => void startQr()}
 						/>
-					)}
+					) : null}
 					<Button
-						label={t('passwordLogin')}
-						disabled={pending}
+						label={t(mode === 'link' ? 'cancel' : 'passwordLogin')}
+						disabled={pending && mode !== 'link'}
 						onPress={() => changeMode('password')}
 					/>
 				</>

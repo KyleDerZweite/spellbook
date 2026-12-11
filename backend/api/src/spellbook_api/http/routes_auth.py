@@ -182,6 +182,27 @@ def create_auth_routes(
                     response, QR_COOKIE, f"{created['code']}.{secret}", QR_COOKIE_PATH, 300, origin
                 )
             return response
+        if operation == "create-link":
+            actor = await require_account_owner(request, auth, origin)
+            await qr_body(request, set())
+            link = await auth.qr.create_link(actor, address)
+            # The fragment keeps the code out of access logs when a browser opens the QR URL.
+            return json_response(
+                {**link, "qrUrl": f"{origin}/#mobile-link={link['code']}"},
+                status=201,
+                headers=headers,
+            )
+        if operation == "claim-link":
+            body = await qr_body(request, {"code", "deviceName", "deviceType"})
+            link_code = body.get("code")
+            if not isinstance(link_code, str) or not valid_session_token(link_code):
+                raise HttpError(400, "Invalid QR code")
+            return json_response(
+                await auth.qr.claim_link(
+                    link_code, address, body.get("deviceName"), body.get("deviceType")
+                ),
+                headers=headers,
+            )
         if operation in {"inspect", "decide"}:
             guard = require_account_owner if operation == "decide" else require_mobile_auth
             actor = await guard(request, auth, origin)
@@ -250,6 +271,12 @@ def create_auth_routes(
     async def qr_decide(request: Request, code: str) -> Response:
         return await qr(request, {"code": code}, "decide")
 
+    async def qr_create_link(request: Request) -> Response:
+        return await qr(request, {}, "create-link")
+
+    async def qr_claim_link(request: Request) -> Response:
+        return await qr(request, {}, "claim-link")
+
     async def qr_token(request: Request) -> Response:
         return await qr(request, {}, "token")
 
@@ -273,6 +300,12 @@ def create_auth_routes(
         qr_decide,
         methods=["POST"],
         response_model=None,
+    )
+    router.add_api_route(
+        "/api/v1/auth/qr/links", qr_create_link, methods=["POST"], response_model=None
+    )
+    router.add_api_route(
+        "/api/v1/auth/qr/links/claim", qr_claim_link, methods=["POST"], response_model=None
     )
     router.add_api_route("/api/v1/auth/qr/token", qr_token, methods=["POST"], response_model=None)
     return router
