@@ -239,6 +239,13 @@
 			"when": 1795910400000,
 			"tag": "0033_physical_box_allocations",
 			"breakpoints": true
+		},
+		{
+			"idx": 34,
+			"version": "7",
+			"when": 1796947200000,
+			"tag": "0034_mobile_link_requests",
+			"breakpoints": true
 		}
 	]
 }

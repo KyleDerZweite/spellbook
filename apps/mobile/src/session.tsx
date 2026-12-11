@@ -89,7 +89,7 @@ type AppContext = {
 	colors: typeof light;
 	isDark: boolean;
 	notice?: Message;
-	activate: (token: string, signal: AbortSignal) => Promise<void>;
+	activate: (token: string, signal: AbortSignal, origin?: string) => Promise<void>;
 	signOut: () => Promise<void>;
 	updatePreferences: (changes: Partial<Preferences>) => Promise<void>;
 };
@@ -171,8 +171,8 @@ export function AppProvider({ children }: PropsWithChildren) {
 		[writeSecure]
 	);
 
-	const origin = serverOrigin(preferences);
-	const guestApi = useMemo(() => createApi(origin), [origin]);
+	const currentOrigin = serverOrigin(preferences);
+	const guestApi = useMemo(() => createApi(currentOrigin), [currentOrigin]);
 	const sessionApi = useMemo(() => {
 		if (!session) return undefined;
 		return createApi(
@@ -244,7 +244,8 @@ export function AppProvider({ children }: PropsWithChildren) {
 		return () => clearTimeout(timer);
 	}, [checkSession, session, suspendedId]);
 
-	const activate = async (token: string, signal: AbortSignal) => {
+	/** `origin` is the server that issued the token; it must still be the selected server. */
+	const activate = async (token: string, signal: AbortSignal, origin = currentOrigin) => {
 		const candidate = createApi(origin, token);
 		const stillCurrent = () =>
 			!signal.aborted && !active.current && origin === serverOrigin(preferencesRef.current);
@@ -311,7 +312,7 @@ export function AppProvider({ children }: PropsWithChildren) {
 		<Context.Provider
 			value={{
 				ready,
-				preferences: { ...preferences, origin },
+				preferences: { ...preferences, origin: currentOrigin },
 				hasServerOverride: !!preferences.origin,
 				session: visibleSession?.info,
 				sessionScope: session?.id,

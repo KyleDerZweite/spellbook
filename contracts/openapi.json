@@ -1674,6 +1674,214 @@
 				}
 			}
 		},
+		"/api/v1/auth/qr/links": {
+			"post": {
+				"summary": "Create a five-minute QR link for signing in a mobile device",
+				"description": "Creates a device request bound to the current session, which alone can inspect and decide it. The QR contains only qrUrl: the server origin and the single-use code. No-store.",
+				"tags": ["auth"],
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"additionalProperties": false
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "Created mobile link",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/QrLinkCreated"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid QR request fields",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Authentication required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Invalid request origin, a linked device session (kind DeviceSessionForbidden) or the read-only shared Demo account (kind DEMO_ACCOUNT_READ_ONLY)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "QR JSON body exceeds 1 KiB",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"415": {
+						"description": "Use application/json",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "QR request limit reached; wait before retrying",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "QR authorization unavailable",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/auth/qr/links/claim": {
+			"post": {
+				"summary": "Claim a mobile link once for the scanning device",
+				"description": "The first claim becomes the requester. It grants no session: the owner must approve it, after which the device redeems code and requesterSecret at /api/v1/auth/qr/token. No-store.",
+				"tags": ["auth"],
+				"security": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/QrLinkClaimRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Claimed mobile link awaiting approval",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/QrLinkClaimed"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid QR request fields",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Invalid request origin or read-only shared Demo account (kind DEMO_ACCOUNT_READ_ONLY)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown, expired or already claimed link",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "QR JSON body exceeds 1 KiB",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"415": {
+						"description": "Use application/json",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "QR request limit reached; wait before retrying",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "QR authorization unavailable",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/auth/qr/token": {
 			"post": {
 				"summary": "Poll and redeem a QR request once using its private requester credential",
@@ -9780,6 +9988,82 @@
 				"required": ["code", "kind", "expiresAt", "interval", "verificationUri"],
 				"additionalProperties": false
 			},
+			"QrLinkCreated": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{43}$"
+					},
+					"expiresAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"interval": {
+						"type": "integer",
+						"const": 3
+					},
+					"qrUrl": {
+						"type": "string",
+						"format": "uri"
+					}
+				},
+				"required": ["code", "expiresAt", "interval", "qrUrl"],
+				"additionalProperties": false
+			},
+			"QrLinkClaimRequest": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{43}$"
+					},
+					"deviceName": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64,
+						"description": "Self-reported and shown as such on approval. Trimmed, 1 to 64 UTF-16 units, without control, format or line/paragraph separator characters."
+					},
+					"deviceType": {
+						"oneOf": [
+							{
+								"$ref": "#/components/schemas/DeviceType"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"description": "Defaults to other."
+					}
+				},
+				"required": ["code", "deviceName"],
+				"additionalProperties": false
+			},
+			"QrLinkClaimed": {
+				"type": "object",
+				"properties": {
+					"requesterSecret": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{43}$",
+						"description": "Private to the claiming device. Never place this secret in a QR, URL or log."
+					},
+					"comparisonCode": {
+						"type": "string",
+						"pattern": "^[0-9A-F]{4}-[0-9A-F]{4}$",
+						"description": "Shown on both screens so the owner can recognize the claiming device."
+					},
+					"expiresAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"interval": {
+						"type": "integer",
+						"const": 3
+					}
+				},
+				"required": ["requesterSecret", "comparisonCode", "expiresAt", "interval"],
+				"additionalProperties": false
+			},
 			"QrRequestInfo": {
 				"type": "object",
 				"properties": {
@@ -9816,6 +10100,10 @@
 						"type": "string",
 						"format": "date-time",
 						"description": "Request creation time."
+					},
+					"comparisonCode": {
+						"type": ["string", "null"],
+						"description": "Present for mobile links only; null until a device claims the link. Shown on both screens."
 					}
 				},
 				"required": ["code", "kind", "status", "expiresAt", "createdAt"],

@@ -1,7 +1,7 @@
 # Authentication
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-11
 - Source of Truth: code
 - Update Triggers:
   - Credentials, sessions, bearer tokens, origin checks and safe HTTP validation errors
@@ -95,6 +95,30 @@ The protocol is:
   creates a linked device session. It never grants a session to a caller knowing only the public QR
   code.
 
+## Mobile link
+
+A signed-in browser can sign in the mobile app. The link is a device request created by the owner
+and claimed by the phone, so decisions, polling, expiry and issuance follow the protocol above.
+[Migration 0034](../../backend/drizzle/0034_mobile_link_requests.sql) adds `owner_session_hash` to
+`qr_authorizations` and leaves `secret_hash` null until the claim.
+
+1. `POST /api/v1/auth/qr/links` with `{}` requires a password session. Linked device and shared Demo
+   sessions receive HTTP 403. It returns `code`, `expiresAt`, `interval` and `qrUrl`, which is
+   `<public origin>/#mobile-link=<code>`. The fragment keeps the code out of access logs.
+2. The app scans `qrUrl`, selects that server and calls `POST /api/v1/auth/qr/links/claim` without a
+   session, sending `code`, `deviceName` and optional `deviceType`. The first claim wins and
+   receives `requesterSecret` and `comparisonCode`. Unknown, expired and claimed codes return
+   HTTP 404.
+3. The browser polls `GET /api/v1/auth/qr/requests/{code}`, which adds `comparisonCode` for a link
+   (null before the claim), and shows the device name and code. Approval uses the decision endpoint
+   with `confirmed: true`. Denial also cancels an unclaimed link.
+4. The app polls `POST /api/v1/auth/qr/token` with its secret and receives one linked device
+   session.
+
+Only the session that created a link can inspect or decide it; others receive HTTP 404. Someone who
+photographs the QR can claim it first but cannot redeem it without approval. The comparison code
+derives from the claiming device's secret, so the owner's phone does not show the attacker's code.
+
 ## Linked device sessions
 
 A card sorting robot such as the Cardstation signs in through the device QR flow and receives a
@@ -154,7 +178,7 @@ recovery delete device sessions like any other session.
 - Unknown, malformed and other accounts' IDs return HTTP 404.
 
 The `/settings` page lists linked devices with name, type, linked date and last activity, and offers
-rename and revoke. Revocation asks for confirmation first.
+rename, revoke and [mobile link](#mobile-link) creation. Revocation asks for confirmation first.
 
 Browser creation/redemption rejects an already authenticated browser rather than silently switching
 accounts. An unsigned requester cannot assert a desired account; account choice happens on the
@@ -413,6 +437,8 @@ revalidation, expiry, queues and listener recovery.
 | `GET /api/v1/auth/qr/requests/{code}`                          | Inspect a request as a signed-in actor                                |
 | `POST /api/v1/auth/qr/requests/{code}/decision`                | Explicit signed-in approval or denial                                 |
 | `POST /api/v1/auth/qr/token`                                   | Redeem with the private browser cookie or device secret               |
+| `POST /api/v1/auth/qr/links`                                   | Create a mobile link as the account owner                             |
+| `POST /api/v1/auth/qr/links/claim`                             | Claim a mobile link for the scanning device                           |
 | `POST /auth/logout`                                            | Revoke the browser session and redirect to `/`                        |
 | `POST /api/v1/auth/register`                                   | Accept JSON credentials and return a session token with HTTP 201      |
 | `POST /api/v1/auth/login`                                      | Accept JSON credentials and return a session token with HTTP 200      |

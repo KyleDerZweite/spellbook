@@ -58,6 +58,8 @@ const en = {
 	qrCode: 'Device approval QR code',
 	openApproval: 'Open approval page',
 	waiting: 'Waiting for approval…',
+	waitingOnWeb:
+		'Waiting for confirmation on Web. Approve this device there if it shows the same code.',
 	qrEnded: 'This request ended. Start a new request to link this device.',
 	qrInterrupted:
 		'Approval could not be confirmed. Start a new request if this code was already used.',
@@ -371,6 +373,8 @@ const de: Record<keyof typeof en, string> = {
 	qrCode: 'QR-Code zur Gerätefreigabe',
 	openApproval: 'Freigabeseite öffnen',
 	waiting: 'Warte auf Freigabe…',
+	waitingOnWeb:
+		'Warte auf Bestätigung im Web. Gib dieses Gerät dort frei, wenn derselbe Code angezeigt wird.',
 	qrEnded: 'Die Anfrage ist beendet. Starte eine neue Anfrage, um dieses Gerät zu verknüpfen.',
 	qrInterrupted:
 		'Die Freigabe konnte nicht bestätigt werden. Starte eine neue Anfrage, falls der Code bereits verwendet wurde.',

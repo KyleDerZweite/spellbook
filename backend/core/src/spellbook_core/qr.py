@@ -1,4 +1,8 @@
-"""Five-minute one-use QR authorization with live approver-session fencing."""
+"""Five-minute one-use QR authorization with live approver-session fencing.
+
+A mobile link reverses the first step: the owner's session creates a device request without a
+requester, and the first device to claim it becomes the requester.
+"""
 
 import secrets
 from dataclasses import dataclass
@@ -50,7 +54,7 @@ class Redemption:
 @dataclass(frozen=True)
 class _Challenge:
     code_hash: str
-    secret_hash: str
+    secret_hash: str | None
     kind: str
     status: str
     approver_account_id: str | None
@@ -59,6 +63,7 @@ class _Challenge:
     created_at: datetime | None = None
     device_name: str | None = None
     device_type: str | None = None
+    owner_session_hash: str | None = None
 
 
 def _code_hash(code: str) -> str:
@@ -80,7 +85,14 @@ def _info(code: str, row: _Challenge) -> dict[str, object]:
         # Self-reported by the requesting device; the approval screen labels it as such.
         info["deviceName"] = row.device_name
         info["deviceType"] = row.device_type
+    if row.owner_session_hash is not None:
+        info["comparisonCode"] = _comparison_code(row.secret_hash) if row.secret_hash else None
     return info
+
+
+def _comparison_code(secret_hash: str) -> str:
+    """Identify the claiming device. The link code cannot: everyone who saw the QR knows it."""
+    return f"{secret_hash[:4]}-{secret_hash[4:8]}".upper()
 
 
 def device_metadata(kind: str, name_input: object, type_input: object) -> DeviceMetadata:
@@ -137,7 +149,8 @@ class QrAuth:
         async with tx.cursor(row_factory=class_row(_Challenge)) as cursor:
             await cursor.execute(
                 "SELECT code_hash,secret_hash,kind,status,approver_account_id,"
-                "approver_session_hash,expires_at,created_at,device_name,device_type "
+                "approver_session_hash,expires_at,created_at,device_name,device_type,"
+                "owner_session_hash "
                 "FROM qr_authorizations WHERE code_hash=%s" + (" FOR UPDATE" if lock else ""),
                 (_code_hash(code),),
             )
@@ -179,7 +192,61 @@ class QrAuth:
         if kind not in {"browser", "device"}:
             raise QrAuthError("ValidationFailed", "Invalid QR request kind")
         device = device_metadata(kind, device_name, device_type)
-        code, secret = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+        secret = secrets.token_urlsafe(32)
+        code, expires = await self._insert(kind, hash_session_token(secret), device)
+        return {
+            "code": code,
+            "kind": kind,
+            "requesterSecret": secret,
+            "expiresAt": iso_timestamp(expires),
+            "interval": 3,
+        }
+
+    async def create_link(self, actor: Actor, address: str) -> dict[str, object]:
+        """Create a device request that only this session can inspect and decide."""
+        self._attempt(self._creation, address)
+        await self._auth.require_actor(actor)
+        code, expires = await self._insert(
+            "device", None, DeviceMetadata(None, None), self._auth._digest(actor)
+        )
+        return {"code": code, "expiresAt": iso_timestamp(expires), "interval": 3}
+
+    async def claim_link(
+        self, code: str, address: str, device_name: object, device_type: object = None
+    ) -> dict[str, object]:
+        """Make the first caller the requester; only owner approval grants a session."""
+        self._attempt(self._decision, address)
+        device = device_metadata("device", device_name, device_type)
+        if device.name is None:
+            raise QrAuthError("ValidationFailed", "Device name required")
+        secret = secrets.token_urlsafe(32)
+        digest = hash_session_token(secret)
+        async with transaction(self._pool) as tx:
+            cursor = await tx.execute(
+                "UPDATE qr_authorizations SET secret_hash=%s,device_name=%s,device_type=%s "
+                "WHERE code_hash=%s AND owner_session_hash IS NOT NULL AND secret_hash IS NULL "
+                "AND status='pending' AND expires_at>%s RETURNING expires_at",
+                (digest, device.name, device.type, _code_hash(code), self._auth.now()),
+            )
+            row = await cursor.fetchone()
+        if row is None:
+            raise QrAuthError("NotFound", "This link code is invalid, expired or already used.")
+        assert isinstance(row[0], datetime)
+        return {
+            "requesterSecret": secret,
+            "comparisonCode": _comparison_code(digest),
+            "expiresAt": iso_timestamp(row[0]),
+            "interval": 3,
+        }
+
+    async def _insert(
+        self,
+        kind: str,
+        secret_hash: str | None,
+        device: DeviceMetadata,
+        owner_session_hash: str | None = None,
+    ) -> tuple[str, datetime]:
+        code = secrets.token_urlsafe(32)
         created = self._auth.now()
         expires = created + timedelta(minutes=5)
         async with transaction(self._pool) as tx:
@@ -191,30 +258,32 @@ class QrAuth:
             )
             await tx.execute(
                 "INSERT INTO qr_authorizations(code_hash,secret_hash,kind,expires_at,created_at,"
-                "device_name,device_type) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                "device_name,device_type,owner_session_hash) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)",
                 (
                     hash_session_token(code),
-                    hash_session_token(secret),
+                    secret_hash,
                     kind,
                     expires,
                     created,
                     device.name,
                     device.type,
+                    owner_session_hash,
                 ),
             )
-        return {
-            "code": code,
-            "kind": kind,
-            "requesterSecret": secret,
-            "expiresAt": iso_timestamp(expires),
-            "interval": 3,
-        }
+        return code, expires
+
+    @staticmethod
+    def _require_link_owner(row: _Challenge, digest: str) -> None:
+        if row.owner_session_hash is not None and row.owner_session_hash != digest:
+            raise QrAuthError("NotFound", "QR request not found. Start a new request.")
 
     async def inspect(self, actor: Actor, code: str, address: str) -> dict[str, object]:
         self._attempt(self._poll, address)
         await self._auth.require_actor(actor)
         async with transaction(self._pool, read_only=True) as tx:
-            return _info(code, await self._read(code, tx))
+            row = await self._read(code, tx)
+        self._require_link_owner(row, self._auth._digest(actor))
+        return _info(code, row)
 
     async def decide(
         self, actor: Actor, code: str, decision: str, address: str, confirmed: bool = False
@@ -228,6 +297,9 @@ class QrAuth:
         async with transaction(self._pool) as tx:
             await self._lock_profile(tx, user.account_id)
             row = await self._read(code, tx, lock=True)
+            self._require_link_owner(row, digest)
+            if decision == "approve" and row.secret_hash is None:
+                raise QrAuthError("Conflict", "No device has scanned this code yet.")
             if decision == "approve" and row.kind == "device" and not confirmed:
                 raise QrAuthError(
                     "ConfirmationRequired",

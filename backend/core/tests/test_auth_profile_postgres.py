@@ -571,3 +571,119 @@ def test_linked_device_list_rename_revoke_and_account_isolation() -> None:
             assert await f.auth.validate_session(alive[0]) is None
 
     asyncio.run(scenario())
+
+
+async def mobile_link(f: Fixture) -> str:
+    code = str((await f.auth.qr.create_link(f.first.user, "fixture"))["code"])
+    f.codes.append(code)
+    return code
+
+
+def test_mobile_link_requires_claim_and_owner_approval_and_issues_one_device_session() -> None:
+    async def scenario() -> None:
+        async with fixture() as f:
+            qr = f.auth.qr
+            code = await mobile_link(f)
+            created = await qr.inspect(f.first.user, code, "fixture")
+            assert created["status"] == "pending" and created["comparisonCode"] is None
+            # Knowing the code, as anyone who saw the QR does, grants nothing.
+            with pytest.raises(QrAuthError, match="Invalid requester credentials"):
+                await qr.redeem(code, Requester(requester_secret=code), "fixture")
+            with pytest.raises(QrAuthError, match="No device has scanned"):
+                await qr.decide(f.first.user, code, "approve", "fixture", True)
+            with pytest.raises(QrAuthError, match="Invalid device name"):
+                await qr.claim_link(code, "fixture", "a\nb")
+            with pytest.raises(QrAuthError, match="Device name required"):
+                await qr.claim_link(code, "fixture", None)
+
+            claims = await asyncio.gather(
+                qr.claim_link(code, "fixture", " Pixel ", "other"),
+                qr.claim_link(code, "fixture", "Attacker"),
+                return_exceptions=True,
+            )
+            claimed = [value for value in claims if isinstance(value, dict)]
+            assert len(claimed) == 1
+            refused = next(value for value in claims if isinstance(value, QrAuthError))
+            assert refused.kind == "NotFound"
+            requester = Requester(requester_secret=str(claimed[0]["requesterSecret"]))
+            info = await qr.inspect(f.first.user, code, "fixture")
+            assert info["deviceName"] in ("Pixel", "Attacker") and info["deviceType"] == "other"
+            assert info["comparisonCode"] == claimed[0]["comparisonCode"]
+
+            # Only the owning session sees or decides the link.
+            other = await f.auth.authenticate("login", f.first.user.username, PASSWORD)
+            assert other
+            for actor in (f.second.user, other.user):
+                with pytest.raises(QrAuthError, match="not found"):
+                    await qr.inspect(actor, code, "fixture")
+                for decision in ("approve", "deny"):
+                    with pytest.raises(QrAuthError, match="not found"):
+                        await qr.decide(actor, code, decision, "fixture", True)
+
+            assert (await qr.redeem(code, requester, "fixture")).status == "pending"
+            with pytest.raises(QrAuthError) as unconfirmed:
+                await qr.decide(f.first.user, code, "approve", "fixture")
+            assert unconfirmed.value.kind == "ConfirmationRequired"
+            await qr.decide(f.first.user, code, "approve", "fixture", True)
+            results = await asyncio.gather(
+                qr.redeem(code, requester, "fixture"), qr.redeem(code, requester, "fixture")
+            )
+            assert sorted(r.status for r in results) == ["authenticated", "consumed"]
+            session = next(r.session for r in results if r.session)
+            assert session
+            inspected = await f.auth.inspect_session(session.token)
+            assert inspected and inspected.user.account_id == f.first.user.account_id
+            assert inspected.device and inspected.device.type == "other"
+            devices = (await f.auth.devices.list(f.first.user))["devices"]
+            assert isinstance(devices, list)
+            assert [device["id"] for device in devices] == [inspected.device.id]
+
+    asyncio.run(scenario())
+
+
+def test_mobile_link_denial_expiry_and_owner_sign_out_issue_no_session() -> None:
+    async def scenario() -> None:
+        async with fixture() as f:
+            qr = f.auth.qr
+
+            async def claim(code: str) -> Requester:
+                claimed = await qr.claim_link(code, "fixture", "Phone")
+                return Requester(requester_secret=str(claimed["requesterSecret"]))
+
+            async def expire(code: str) -> None:
+                async with transaction(f.pool) as tx:
+                    await tx.execute(
+                        "UPDATE qr_authorizations SET expires_at=now()-interval '1 second' "
+                        "WHERE code_hash=%s",
+                        (hash_session_token(code),),
+                    )
+
+            canceled = await mobile_link(f)
+            await qr.decide(f.first.user, canceled, "deny", "fixture")
+            expired = await mobile_link(f)
+            await expire(expired)
+            ordinary, _ = await challenge(f)
+            for code in (canceled, expired, ordinary, "x" * 43):
+                with pytest.raises(QrAuthError) as refused:
+                    await claim(code)
+                assert refused.value.kind == "NotFound"
+
+            denied = await mobile_link(f)
+            requester = await claim(denied)
+            await qr.decide(f.first.user, denied, "deny", "fixture")
+            assert (await qr.redeem(denied, requester, "fixture")).status == "denied"
+
+            late = await mobile_link(f)
+            requester = await claim(late)
+            await expire(late)
+            decided = await qr.decide(f.first.user, late, "approve", "fixture", True)
+            assert decided["status"] == "expired"
+            assert (await qr.redeem(late, requester, "fixture")).status == "expired"
+
+            revoked = await mobile_link(f)
+            requester = await claim(revoked)
+            await qr.decide(f.first.user, revoked, "approve", "fixture", True)
+            await f.auth.revoke_session(f.first.session.token)
+            assert (await qr.redeem(revoked, requester, "fixture")).status == "expired"
+
+    asyncio.run(scenario())

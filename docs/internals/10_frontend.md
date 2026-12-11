@@ -1,7 +1,7 @@
 # Frontend
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-11
 - Source of Truth: code, accepted design requirements and upstream runtime documentation
 - Update Triggers:
   - Website shell and presentation:
@@ -631,8 +631,9 @@ paths preserve the request. All `/auth/*` and `/app*` page responses use `no-sto
 `Referrer-Policy: no-referrer`. The server-only `qr-page.ts` adapter calls remote
 `auth.qr.inspect`/`decide` and maps the local `QrAuthError` to page errors/form failures. Pages
 import no backend internals. `/settings` renders the Linked devices section from
-`LinkedDevices.svelte`, with rename and confirmed revoke form intents. Backend Auth owns the
-decision and session binding described in
+`LinkedDevices.svelte`, with rename and confirmed revoke form intents. `MobileLink.svelte` in that
+section creates a [mobile link](./05_auth.md#mobile-link), shows its QR and asks for Approve or
+Deny. Backend Auth owns the decision and session binding described in
 [authentication](./05_auth.md#pwa-and-qr-sign-in-implementation-contract).
 
 Desktop login displays a locally rendered QR beside the existing password form. Polling follows the

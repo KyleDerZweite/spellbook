@@ -10,6 +10,7 @@ const routes = {
 	'/api/v1/auth/qr/requests': ['post'],
 	'/api/v1/auth/qr/requests/{code}': ['get'],
 	'/api/v1/auth/qr/requests/{code}/decision': ['post'],
+	'/api/v1/auth/qr/links/claim': ['post'],
 	'/api/v1/auth/qr/token': ['post'],
 	'/api/v1/mtg/catalog/search': ['get', 'post'],
 	'/api/v1/mtg/catalog/printings/{printingId}': ['get'],

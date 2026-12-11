@@ -61,6 +61,7 @@ def test_qr_device_metadata_reaches_core_and_unknown_fields_stay_rejected() -> N
     [
         ("POST", "/api/v1/account/password", {"currentPassword": "a", "newPassword": "b"}),
         ("POST", f"/api/v1/auth/qr/requests/{CODE}/decision", {"decision": "approve"}),
+        ("POST", "/api/v1/auth/qr/links", {}),
         ("GET", "/api/v1/account/devices", None),
         ("PATCH", f"/api/v1/account/devices/{DEVICE_ID}", {"name": "New"}),
         ("DELETE", f"/api/v1/account/devices/{DEVICE_ID}", None),
@@ -77,6 +78,7 @@ def test_device_sessions_are_forbidden_on_owner_operations(
     assert response.json()["kind"] == "DeviceSessionForbidden"
     d.auth.change_password.assert_not_awaited()
     d.auth.qr.decide.assert_not_awaited()
+    d.auth.qr.create_link.assert_not_awaited()
     d.auth.devices.list.assert_not_awaited()
     d.auth.devices.rename.assert_not_awaited()
     d.auth.devices.revoke.assert_not_awaited()
@@ -166,3 +168,60 @@ def test_device_confirmation_is_forwarded_and_type_checked() -> None:
         "message": "Confirm it.",
         "status": 400,
     }
+
+
+def test_mobile_link_creation_requires_an_owner_and_exposes_only_the_code() -> None:
+    d = Dependencies()
+    d.auth.qr.create_link.return_value = {"code": CODE, "expiresAt": EXPIRES, "interval": 3}
+    path = "/api/v1/auth/qr/links"
+    cookie = {"Cookie": f"spellbook_session={TOKEN}"}
+    with TestClient(d.app) as client:
+        assert client.post(path, json={}).status_code == 401
+        assert client.post(path, json={}, headers=cookie).status_code == 403
+        assert client.post(path, json={"account": "x"}, headers=BEARER).status_code == 400
+        d.auth.qr.create_link.assert_not_awaited()
+        created = client.post(path, json={}, headers={**cookie, "Origin": ORIGIN})
+    assert created.status_code == 201
+    assert created.headers["cache-control"] == "no-store"
+    assert created.json() == {
+        "code": CODE,
+        "expiresAt": EXPIRES,
+        "interval": 3,
+        "qrUrl": f"{ORIGIN}/#mobile-link={CODE}",
+    }
+    d.auth.qr.create_link.assert_awaited_once_with(ACTOR, "testclient")
+
+
+def test_shared_demo_session_cannot_create_or_claim_mobile_links() -> None:
+    d = Dependencies(demo_mode=True)
+    with TestClient(d.app) as client:
+        for path in ("/api/v1/auth/qr/links", "/api/v1/auth/qr/links/claim"):
+            response = client.post(path, json={}, headers=BEARER)
+            assert response.status_code == 403
+            assert response.json()["kind"] == "DEMO_ACCOUNT_READ_ONLY"
+    d.auth.qr.create_link.assert_not_awaited()
+    d.auth.qr.claim_link.assert_not_awaited()
+
+
+def test_mobile_link_claim_is_unauthenticated_and_validated() -> None:
+    d = Dependencies()
+    claimed = {
+        "requesterSecret": TOKEN,
+        "comparisonCode": "1A2B-3C4D",
+        "expiresAt": EXPIRES,
+        "interval": 3,
+    }
+    d.auth.qr.claim_link.return_value = claimed
+    path = "/api/v1/auth/qr/links/claim"
+    body = {"code": CODE, "deviceName": "Pixel", "deviceType": "other"}
+    with TestClient(d.app) as client:
+        ok = client.post(path, json=body)
+        assert ok.status_code == 200 and ok.json() == claimed
+        assert ok.headers["cache-control"] == "no-store"
+        d.auth.qr.claim_link.assert_awaited_once_with(CODE, "testclient", "Pixel", "other")
+        assert client.post(path, json={**body, "code": "short"}).status_code == 400
+        assert client.post(path, json={**body, "extra": 1}).status_code == 400
+        foreign = client.post(path, json=body, headers={"Origin": "https://evil.example"})
+        assert foreign.status_code == 403
+        d.auth.qr.claim_link.side_effect = QrAuthError("NotFound", "Used.")
+        assert client.post(path, json=body).status_code == 404

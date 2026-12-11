@@ -59,7 +59,9 @@
 				{/if}
 				<div>
 					<dt class="text-text-secondary">{language.t('qr.displayCode')}</dt>
-					<dd class="font-mono text-lg">{formatQrDisplayCode(request.code)}</dd>
+					<dd class="font-mono text-lg">
+						{request.comparisonCode ?? formatQrDisplayCode(request.code)}
+					</dd>
 				</div>
 				<div>
 					<dt class="text-text-secondary">{language.t('qr.requestedAt')}</dt>

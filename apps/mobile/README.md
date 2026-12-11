@@ -139,3 +139,7 @@ for the configured server only. Scanning opens a review of the service, account,
 request time and, for device requests, the reported device name and type. Approval always needs an
 explicit tap, and device requests also need the confirmation switch. Linked-device sessions cannot
 approve requests, matching the server's `DeviceSessionForbidden` rule.
+
+Scan QR on the sign-in screen also accepts the mobile link shown in the web Settings under Linked
+devices. The app selects that server, shows a comparison code and signs in after approval on the
+web. Any other Spellbook URL only selects its server.

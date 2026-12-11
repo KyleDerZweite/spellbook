@@ -1,7 +1,7 @@
 # Routes and supported game, paused Scan entrypoints
 
 - Status: Canonical
-- Last Reviewed: 2026-11-28
+- Last Reviewed: 2026-12-11
 - Source of Truth: route handlers and server hooks
 - Update Triggers:
   - Deck import/download/print/playtest and Inventory CSV export routes
@@ -82,6 +82,8 @@ The [web routes](../../frontend/src/routes/) own pages and the same-origin API p
 | `/api/v1/auth/qr/requests/[code]`          | Authenticated GET inspects public request status                                                                                                                      |
 | `/api/v1/auth/qr/requests/[code]/decision` | Authenticated POST explicitly approves or denies                                                                                                                      |
 | `/api/v1/auth/qr/token`                    | POST redeems with the private requester credential                                                                                                                    |
+| `/api/v1/auth/qr/links`                    | Owner POST creates a five-minute mobile link                                                                                                                          |
+| `/api/v1/auth/qr/links/claim`              | POST claims a mobile link for the scanning device                                                                                                                     |
 | `/api/v1/account/profile`                  | Authenticated GET profile read and PATCH supplied preference/card fields                                                                                              |
 | `/api/v1/mtg/dashboard`                    | Authenticated GET account aggregates and deck availability summaries                                                                                                  |
 | `/api/v1/account/password`                 | Authenticated POST password rotation and replacement session                                                                                                          |

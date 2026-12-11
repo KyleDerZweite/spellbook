@@ -606,6 +606,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/qr/links/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim a mobile link once for the scanning device
+         * @description The first claim becomes the requester. It grants no session: the owner must approve it, after which the device redeems code and requesterSecret at /api/v1/auth/qr/token. No-store.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["QrLinkClaimRequest"];
+                };
+            };
+            responses: {
+                /** @description Claimed mobile link awaiting approval */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["QrLinkClaimed"];
+                    };
+                };
+                /** @description Invalid QR request fields */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Invalid request origin or read-only shared Demo account (kind DEMO_ACCOUNT_READ_ONLY) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Unknown, expired or already claimed link */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description QR JSON body exceeds 1 KiB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Use application/json */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description QR request limit reached; wait before retrying */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description QR authorization unavailable */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/qr/token": {
         parameters: {
             query?: never;
@@ -2874,12 +2980,31 @@ export interface components {
              * @description Request creation time.
              */
             createdAt: string;
+            /** @description Present for mobile links only; null until a device claims the link. Shown on both screens. */
+            comparisonCode?: string | null;
         };
         QrDecisionRequest: {
             /** @enum {unknown} */
             decision: "approve" | "deny";
             /** @description Must be true to approve a device request; otherwise 400 with kind ConfirmationRequired. Denials and browser approvals ignore it. */
             confirmed?: boolean;
+        };
+        QrLinkClaimRequest: {
+            code: string;
+            /** @description Self-reported and shown as such on approval. Trimmed, 1 to 64 UTF-16 units, without control, format or line/paragraph separator characters. */
+            deviceName: string;
+            /** @description Defaults to other. */
+            deviceType?: components["schemas"]["DeviceType"] | null;
+        };
+        QrLinkClaimed: {
+            /** @description Private to the claiming device. Never place this secret in a QR, URL or log. */
+            requesterSecret: string;
+            /** @description Shown on both screens so the owner can recognize the claiming device. */
+            comparisonCode: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @constant */
+            interval: 3;
         };
         QrTokenRequest: {
             code: string;

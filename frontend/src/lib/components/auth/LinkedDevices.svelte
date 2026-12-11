@@ -2,6 +2,7 @@
 	import { useLanguage } from '#lib/i18n/context.ts';
 	const language = useLanguage();
 	import { enhance } from '$app/forms';
+	import MobileLink from './MobileLink.svelte';
 	import ConfirmationDialog from '#lib/components/ui/dialog/ConfirmationDialog.svelte';
 	import { DEVICE_NAME_MAX_LENGTH, type LinkedDevice } from '@spellbook/contracts/devices.ts';
 	import type { SubmitFunction } from '$app/forms';
@@ -45,6 +46,7 @@
 <section class="linked-devices" aria-labelledby="linked-devices-title">
 	<h2 id="linked-devices-title">{language.t('devices.title')}</h2>
 	<p class="text-sm text-text-secondary">{language.t('devices.description')}</p>
+	<MobileLink />
 	{#if result?.message}<p
 			role="status"
 			class="text-sm"

@@ -16,6 +16,28 @@ export interface QrRequestInfo {
 	/** Present for device requests only; self-reported by the requesting device. */
 	deviceName?: string | null;
 	deviceType?: DeviceType | null;
+	/** Present for mobile links only; null until a device claims the link. */
+	comparisonCode?: string | null;
+}
+/** A device request created by a signed-in owner for a phone to claim. */
+export interface QrLinkCreated {
+	code: string;
+	expiresAt: string;
+	interval: 3;
+	qrUrl: string;
+}
+export interface QrLinkClaimRequest {
+	code: string;
+	deviceName: string;
+	deviceType?: DeviceType;
+}
+export interface QrLinkClaimed {
+	/** Redeems the link at the QR token endpoint once the owner approves. */
+	requesterSecret: string;
+	/** Shown on both screens so the owner can recognize the claiming device. */
+	comparisonCode: string;
+	expiresAt: string;
+	interval: 3;
 }
 export interface QrCreated {
 	code: string;

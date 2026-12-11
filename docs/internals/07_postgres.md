@@ -1,7 +1,7 @@
 # Postgres
 
 - Status: Canonical
-- Last Reviewed: 2026-11-26
+- Last Reviewed: 2026-12-11
 - Source of Truth: code
 - Update Triggers:
   - global Reference deck persistence and migration 0031
@@ -113,7 +113,8 @@ expiry, revocation and idempotent decisions.
 - `auth_sessions` stores hashed opaque tokens and their expiry; linked device sessions add
   `device_id`, `device_name`, `device_type` and `last_seen_at` (migration
   `0028_linked_device_sessions.sql`), and `qr_authorizations` stores the self-reported device name
-  and type of device requests
+  and type of device requests. Migration `0034_mobile_link_requests.sql` adds the owner session of a
+  [mobile link](./05_auth.md#mobile-link)
 - `auth_identities` retains historical provider mappings but is no longer used for authentication
 - MTG is the only implemented adapter today
 - `inventories` and `decks` are the current canonical domain objects
