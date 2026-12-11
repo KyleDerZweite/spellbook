@@ -119,9 +119,10 @@ Scan and Settings share `.workspace-container`, with width
 `min(calc(100% - 2rem), var(--layout-wide-width))`. The regular Dashboard retains the container base
 but uses a route-owned wider four-column composition, capped at 100rem, with narrow-screen gutters.
 The shared outer limit is `clamp(72rem, 84vw, 150rem)`. The landing uses this limit with responsive
-padding. Public home and hero use column flex layouts to fill the space remaining after the header
-and actual footer content. Short viewports scroll naturally. Background tiles and the deckbox scale
-within separate bounds, while action text stays at its normal size.
+padding. `.app-content` has a minimum height of one viewport (`100dvh`), so the footer always starts
+below the fold. Public home and hero use column flex layouts to fill that first viewport. Short
+viewports scroll naturally. Background tiles and the deckbox scale within separate bounds, while
+action text stays at its normal size.
 
 [AccountLayout](../../frontend/src/lib/components/auth/AccountLayout.svelte) owns the shared login
 and registration form frame, selected logo and functional heading. Its narrow content centers within

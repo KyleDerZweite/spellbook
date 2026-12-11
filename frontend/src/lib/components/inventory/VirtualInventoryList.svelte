@@ -56,7 +56,8 @@
 		);
 	}
 	const heights = new Map<number, { id: string; height: number }>();
-	const estimate = 96;
+	// Matches --virtual-row-estimate, so server-rendered rows already sit at their client offsets.
+	let estimate = $state(80);
 	let resizeObserver: ResizeObserver | undefined;
 	let previousListTop: number | undefined;
 	let prependAnchor:
@@ -87,6 +88,18 @@
 		let value = index * estimate;
 		for (const [i, row] of heights) if (i < index) value += row.height - estimate;
 		return value;
+	}
+	/** CSS offset from the span start; unmeasured rows use the responsive CSS estimate. */
+	function cssOffset(index: number) {
+		measurementVersion;
+		let rows = 0,
+			pixels = 0;
+		for (const [i, row] of heights)
+			if (i >= span.start && i < index) {
+				rows++;
+				pixels += row.height;
+			}
+		return `calc(var(--virtual-row-estimate) * ${index - span.start - rows} + ${pixels}px)`;
 	}
 	function indexAt(top: number, bounds = span) {
 		const absolute = top + offset(bounds.start);
@@ -126,10 +139,6 @@
 		return heights.size;
 	});
 	let rows = $derived(inventoryRowSlots(queryKey, indexes, rendered));
-	let extent = $derived.by(() => {
-		measurementVersion;
-		return offset(span.end) - offset(span.start);
-	});
 	export function anchor() {
 		const relativeTop = viewport ? viewportTop() - viewport.getBoundingClientRect().top : scrollTop;
 		const captured = captureBrowseAnchor(
@@ -254,7 +263,18 @@
 	$effect(() => {
 		if (!viewport) return;
 		const element = viewport;
+		const readEstimate = () => {
+			const value = parseFloat(
+				getComputedStyle(element).getPropertyValue('--virtual-row-estimate')
+			);
+			if (value > 0) estimate = value;
+		};
+		readEstimate();
 		const scroll = () => readGeometry();
+		const resize = () => {
+			readEstimate();
+			readGeometry();
+		};
 		const focus = (event: FocusEvent) => {
 			const target = event.target;
 			if (!(target instanceof HTMLElement)) return;
@@ -276,7 +296,7 @@
 			focusedSnapshot = { queryKey, index, entry };
 		};
 		window.addEventListener('scroll', scroll, { passive: true });
-		window.addEventListener('resize', scroll, { passive: true });
+		window.addEventListener('resize', resize, { passive: true });
 		element.addEventListener('focusin', focus);
 		let layoutFrame = 0;
 		resizeObserver = new ResizeObserver(() => {
@@ -297,7 +317,7 @@
 		if (element.parentElement) resizeObserver.observe(element.parentElement);
 		return () => {
 			window.removeEventListener('scroll', scroll);
-			window.removeEventListener('resize', scroll);
+			window.removeEventListener('resize', resize);
 			element.removeEventListener('focusin', focus);
 			resizeObserver?.disconnect();
 			if (layoutFrame) cancelAnimationFrame(layoutFrame);
@@ -356,7 +376,7 @@
 	bind:this={viewport}
 	class="virtual-inventory"
 	aria-label={language.t('ui.Inventory.entries')}
-	style:height={`${extent}px`}
+	style:height={cssOffset(span.end)}
 	data-browse-span-start={span.start}
 	data-browse-span-end={span.end}
 	data-measurements={measuredCount}
@@ -367,7 +387,7 @@
 			data-inventory-index={slot.index}
 			data-inventory-query={slot.queryKey}
 			data-inventory-entry={slot.entry?.id}
-			style:top={`${offset(slot.index) - offset(span.start)}px`}
+			style:top={cssOffset(slot.index)}
 			use:measure={slot}
 		>
 			{#if slot.entry}{@render row(slot.entry, slot.index)}{:else}<div
@@ -380,6 +400,8 @@
 
 <style>
 	.virtual-inventory {
+		/* Typical row height plus the 8px row gap, per Inventory row layout. */
+		--virtual-row-estimate: 80px;
 		position: relative;
 		margin: 0;
 		padding: 0;
@@ -394,8 +416,13 @@
 		min-width: 0;
 		list-style: none;
 	}
+	@media (max-width: 1100px) {
+		.virtual-inventory {
+			--virtual-row-estimate: 128px;
+		}
+	}
 	.row-placeholder {
-		height: 88px;
+		height: calc(var(--virtual-row-estimate) - 8px);
 		background: var(--color-surface);
 		border-radius: 0.5rem;
 		opacity: 0.45;

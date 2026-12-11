@@ -3,6 +3,7 @@
 	const language = useLanguage();
 	import { workspaceSavedState } from './workspace.svelte.ts';
 	import type { ResourceSubscription } from './workspace.ts';
+	import FloatingStatus from '#lib/components/ui/FloatingStatus.svelte';
 	let { resource }: { resource: ResourceSubscription | undefined } = $props();
 	const transport = $derived(workspaceSavedState.getState());
 	const resourceState = $derived(resource?.getState());
@@ -29,7 +30,7 @@
 </script>
 
 {#if pending && (immediate || visibleResource === resource)}
-	<div class="my-2 flex flex-wrap items-center gap-2 text-sm text-text-secondary">
+	<FloatingStatus>
 		<p role="status">
 			{resourceState?.error ||
 				(transport === 'live'
@@ -46,5 +47,5 @@
 				{language.t('ui.Retry.saved.data')}
 			</button>
 		{/if}
-	</div>
+	</FloatingStatus>
 {/if}

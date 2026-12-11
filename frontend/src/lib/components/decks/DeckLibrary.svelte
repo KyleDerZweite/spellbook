@@ -579,6 +579,12 @@
 	}
 	onMount(() => {
 		alive = true;
+		if (wrapper) {
+			// Start the virtual layout from the server-rendered grid geometry to avoid a hydration jump.
+			width = wrapper.getBoundingClientRect().width;
+			for (const tile of wrapper.querySelectorAll<HTMLElement>('[data-library-id]'))
+				heights.set(tile.dataset.libraryId!, tile.getBoundingClientRect().height);
+		}
 		enhanced = true;
 		library.seed(accountId, page);
 		const observer = new ResizeObserver(() => schedule());
@@ -624,13 +630,52 @@
 
 <SavedStateStatus resource={subscription} />
 {#if !terminal}
+	{#snippet toolbarMenus()}
+		<FilterPopover
+			bind:open={filterOpen}
+			active={!!selectedFormat}
+			label={language.t('ui.Filter.decks')}
+		>
+			{@render filterChoices()}
+			<Button type="submit" form={directoryFormId} variant="secondary">
+				{language.t('ui.Apply.filters')}
+			</Button>
+		</FilterPopover>
+		<ActionMenu
+			label={language.t('ui.Sort.decks')}
+			variant="toolbar"
+			items={[
+				{ label: language.t('ui.Recently.edited'), onSelect: () => void sortBy('updated:desc') },
+				{ label: language.t('ui.Name.A.to.Z'), onSelect: () => void sortBy('name:asc') },
+				{ label: language.t('ui.Name.Z.to.A'), onSelect: () => void sortBy('name:desc') }
+			]}
+		>
+			{#snippet trigger()}<ArrowUpDown size={16} aria-hidden="true" class="shrink-0" />{language.t(
+					'ui.Sort'
+				)}{/snippet}
+		</ActionMenu>
+	{/snippet}
+	{#snippet exportToggle()}
+		<Button
+			variant={selectingForExport ? 'default' : 'secondary'}
+			aria-pressed={selectingForExport}
+			onclick={() => {
+				selectingForExport = !selectingForExport;
+				if (!selectingForExport) selectedDeckIds = [];
+			}}
+		>
+			<Download size={16} aria-hidden="true" class="shrink-0" />{language.t(
+				'missingExport.actionShort'
+			)}
+		</Button>
+	{/snippet}
 	<form id={directoryFormId} class="directory-controls" method="GET" onsubmit={filter}>
 		{#if route.url.searchParams.get('q')}<input
 				type="hidden"
 				name="q"
 				value={route.url.searchParams.get('q') ?? ''}
 			/>{/if}
-		<div class="directory-search">
+		<div class="directory-search search-field">
 			<Search size={16} aria-hidden="true" class="shrink-0" />
 			<input
 				class="input"
@@ -645,36 +690,16 @@
 		{#if enhanced}<input type="hidden" name="dirFormat" value={selectedFormat} />{/if}
 		{#if enhanced}
 			<input type="hidden" name="dirSort" value={selectedSort} />
-			<FilterPopover
-				bind:open={filterOpen}
-				active={!!selectedFormat}
-				label={language.t('ui.Filter.decks')}
-			>
-				{@render filterChoices()}
-				<Button type="submit" form={directoryFormId} variant="secondary">
-					{language.t('ui.Apply.filters')}
-				</Button>
-			</FilterPopover>
-			<ActionMenu
-				label={language.t('ui.Sort.decks')}
-				variant="toolbar"
-				items={[
-					{ label: language.t('ui.Recently.edited'), onSelect: () => void sortBy('updated:desc') },
-					{ label: language.t('ui.Name.A.to.Z'), onSelect: () => void sortBy('name:asc') },
-					{ label: language.t('ui.Name.Z.to.A'), onSelect: () => void sortBy('name:desc') }
-				]}
-			>
-				{#snippet trigger()}<ArrowUpDown
-						size={16}
-						aria-hidden="true"
-						class="shrink-0"
-					/>{language.t('ui.Sort')}{/snippet}
-			</ActionMenu>
+			{@render toolbarMenus()}
 		{:else}
-			<details class="directory-filters">
+			<!-- Reserves the enhanced toolbar geometry until hydration; native controls serve no-JS. -->
+			<div class="js-only toolbar-placeholder" aria-hidden="true" inert>
+				{@render toolbarMenus()}
+			</div>
+			<details class="directory-filters no-js-only">
 				<summary>{language.t('ui.Filter')}</summary>{@render filterChoices()}
 			</details>
-			<label>
+			<label class="no-js-only">
 				{language.t('ui.Sort')}
 				<select name="dirSort" value={page.query.sort}>
 					<option value="updated:desc">{language.t('ui.Recently.edited')}</option><option
@@ -684,7 +709,9 @@
 					</option><option value="name:desc">{language.t('ui.Name.Z.to.A')}</option>
 				</select>
 			</label>
-			<Button variant="secondary" type="submit">{language.t('ui.Search')}</Button>
+			<Button variant="secondary" type="submit" class="no-js-only">
+				{language.t('ui.Search')}
+			</Button>
 		{/if}
 		{#if analysisUnavailable}<p role="status">{language.t('demo.localAnalysis')}</p>{:else}<label
 				class="ownership-filter"
@@ -726,19 +753,14 @@
 				<List size={16} aria-hidden="true" class="shrink-0" />{language.t('ui.Compact.table')}
 			</Button>
 		</div>
-		{#if enhanced && current.globalTotal > 0 && !analysisUnavailable}
-			<Button
-				variant={selectingForExport ? 'default' : 'secondary'}
-				aria-pressed={selectingForExport}
-				onclick={() => {
-					selectingForExport = !selectingForExport;
-					if (!selectingForExport) selectedDeckIds = [];
-				}}
-			>
-				<Download size={16} aria-hidden="true" class="shrink-0" />{language.t(
-					'missingExport.actionShort'
-				)}
-			</Button>
+		{#if current.globalTotal > 0 && !analysisUnavailable}
+			{#if enhanced}{@render exportToggle()}{:else}<div
+					class="js-only toolbar-placeholder"
+					aria-hidden="true"
+					inert
+				>
+					{@render exportToggle()}
+				</div>{/if}
 		{/if}
 		<p class="directory-total">
 			{current.matchingTotal.toLocaleString(
@@ -1146,13 +1168,10 @@
 		gap: 0.5rem;
 	}
 	.directory-search {
-		position: relative;
 		flex: 1 1 16rem;
-		min-width: 0;
 	}
-	.directory-search input {
-		width: 100%;
-		padding-left: 2.5rem;
+	.toolbar-placeholder {
+		display: contents;
 	}
 	.directory-total {
 		color: var(--color-text-muted);

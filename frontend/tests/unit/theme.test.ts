@@ -19,6 +19,7 @@ function boot(saved: string | null = null, blocked = false) {
 	const root = {
 		dataset: { theme: '' },
 		classList: {
+			add: (name: string) => classes.add(name),
 			toggle: (name: string, on: boolean) => (on ? classes.add(name) : classes.delete(name))
 		}
 	};
@@ -57,6 +58,7 @@ function boot(saved: string | null = null, blocked = false) {
 describe('theme bootstrap', () => {
 	it('follows system changes until an explicit preference is selected', () => {
 		const page = boot();
+		expect(page.classes.has('js')).toBe(true);
 		expect(page.classes.has('light')).toBe(true);
 		page.system(true);
 		expect(page.classes.has('dark')).toBe(true);

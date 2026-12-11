@@ -1,7 +1,7 @@
 # UI design direction
 
 - Status: Canonical
-- Last Reviewed: 2026-12-02
+- Last Reviewed: 2026-12-11
 - Source of Truth: accepted product requirements, application components, selected logo and
   component choices
 - Update Triggers:
@@ -887,14 +887,15 @@ and native input behavior. Reduced motion disables decorative transitions. Retai
 and visible artwork credits. Essential actions work without hover. Keep animation out of quantity
 editing and dense card comparison.
 
-The primary landing reference is a 1920 by 1080 viewport at normal browser zoom. Keep the hero and
-footer together without unnecessary vertical scrolling, and also check reduced browser height on
-that display. The composition uses the available viewport height and shared fluid outer width; 2560
-by 1440 and narrow layouts remain responsive checks. Search, Inventory, Decks, Scan, Dashboard and
-Settings share one workspace width; the full-width header keeps navigation centered independently of
-its edge controls. Artwork and the deckbox grow within bounds while text retains readable sizes.
-Account for the actual footer height and allow natural scrolling when content needs more space. Do
-not fill excess space with headings, repeated artwork strips or unsupported product copy.
+The primary landing reference is a 1920 by 1080 viewport at normal browser zoom. The hero fills the
+first viewport, and also check reduced browser height on that display. Since 2026-12-11, at Kyle's
+request, every page's content fills at least one viewport, so the footer always starts below the
+fold and is reached by scrolling. The composition uses the available viewport height and shared
+fluid outer width; 2560 by 1440 and narrow layouts remain responsive checks. Search, Inventory,
+Decks, Scan, Dashboard and Settings share one workspace width; the full-width header keeps
+navigation centered independently of its edge controls. Artwork and the deckbox grow within bounds
+while text retains readable sizes. Allow natural scrolling when content needs more space. Do not
+fill excess space with headings, repeated artwork strips or unsupported product copy.
 
 At 640 CSS pixels or less, shared form dialogs, filter popovers and Inventory action menus open as
 bottom sheets. They have rounded top corners, space for the bottom safe area and a visible Close
@@ -968,6 +969,29 @@ Toolbar and header alignment rules:
 - Wrap toolbar controls cleanly by logical group on narrow viewports.
 - Keep root header heights (`72px` desktop, `64px` mobile) and scroll clearance (`16px`) on the 8px
   grid.
+
+## Layout stability
+
+Loading, hydration and background refreshes must not move content the user is reading. The first
+polish pass for [issue #168](https://github.com/KyleDerZweite/spellbook/issues/168) on 2026-12-11
+applies these rules:
+
+- Transient status, such as saved-state refreshes, renders through the shared
+  [`FloatingStatus`](../../frontend/src/lib/components/ui/FloatingStatus.svelte), which floats above
+  the bottom edge instead of entering page flow. Persistent errors next to their control stay
+  inline.
+- Enhanced controls that replace a native no-JavaScript fallback reserve their geometry before
+  hydration. `static/theme.js` adds `html.js` before first paint; `.js-only` placeholders render
+  only with JavaScript and `.no-js-only` fallbacks only without it.
+- Virtual lists position unmeasured rows with a responsive CSS estimate (`--virtual-row-estimate`)
+  that matches the typical row height of that breakpoint, so server-rendered rows already sit at
+  their client offsets.
+- Search inputs with a leading icon use the shared `.search-field` wrapper.
+- Workspaces use the shared `.workspace-container` block padding. Route styles may change width only
+  where this document or [Frontend architecture](10_frontend.md) records it.
+
+The collapsing desktop navigation labels on scroll are an accepted interaction inside the sticky
+header and are excluded from this rule.
 
 ## UI icons
 

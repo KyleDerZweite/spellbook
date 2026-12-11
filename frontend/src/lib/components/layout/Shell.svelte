@@ -84,7 +84,7 @@
 
 	.app-content:has(> :global(.full-search)) {
 		flex: 1 0 0;
-		min-height: calc(32rem + var(--app-header-height));
+		min-height: max(100dvh, calc(32rem + var(--app-header-height)));
 	}
 	.app-content:has(> :global(.public-home)),
 	.app-content:has(> :global(.full-search)),
