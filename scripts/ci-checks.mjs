@@ -98,6 +98,7 @@ export const entries = {
 		each(
 			'apps/mobile',
 			'npm ci',
+			'node --test scripts/set-release-version.test.mjs',
 			'npm run generate:api -- --check',
 			'npm run typecheck',
 			'npm run export'
