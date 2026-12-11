@@ -58,6 +58,15 @@ APK as a workflow artifact. Tag runs also attach it to the GitHub release that
 [`images.yml`](../../.github/workflows/images.yml) creates, waiting up to 10 minutes for that
 release and logging a notice instead of failing when it does not appear.
 
+Before `expo prebuild`,
+[`set-release-version.mjs`](../../apps/mobile/scripts/set-release-version.mjs) writes `version` and
+`versionCode` into the CI copy of `app.json`. A tag `vX.Y.Z` sets `versionCode` to
+`(X * 10000 + Y * 100 + Z) * 1000 + 999`. Pre-releases `prealpha.N`, `alpha.N`, `beta.N` and `rc.N`
+replace `999` with `N`, `200 + N`, `400 + N` and `600 + N`, so each newer release installs over
+older ones. The build fails for other tag formats, `Y` or `Z` above 99, or `N` above 199. Manual
+runs keep the committed version and use the workflow run number as `versionCode`. They do not
+install over a release, but any release updates them.
+
 Release signing needs the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
 `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without all four, the workflow builds a debug-signed
 `spellbook-<ref>-debug.apk`. Android refuses to update an install signed with a different key, so

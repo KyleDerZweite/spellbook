@@ -189,6 +189,7 @@ test('automatic CI runs only the five scoped jobs', () => {
 	assert.match(mobile, /run: node scripts\/ci-checks.mjs mobile\n/);
 	assert.deepEqual(commands('mobile'), [
 		'apps/mobile: npm ci',
+		'apps/mobile: node --test scripts/set-release-version.test.mjs',
 		'apps/mobile: npm run generate:api -- --check',
 		'apps/mobile: npm run typecheck',
 		'apps/mobile: npm run export'
