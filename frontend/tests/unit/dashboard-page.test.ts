@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ dashboard: vi.fn() }));
 vi.mock('../../src/lib/server/data/dashboard.ts', () => ({ getDashboard: mocks.dashboard }));
-import { load } from '../../src/routes/mtg/dashboard/+page.server';
+import { load } from '../../src/routes/dashboard/+page.server';
 beforeEach(() => vi.clearAllMocks());
 describe('private dashboard loader', () => {
 	it('queries only the authenticated account', async () => {

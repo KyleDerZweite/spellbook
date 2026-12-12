@@ -1692,9 +1692,6 @@
 	"games.planned.body": "Dieses Spiel ist noch nicht in Spellbook. Katalog, Inventar und Deckbuilder dafür gibt es noch nicht. Magic: The Gathering ist heute verfügbar.",
 	"games.openMagicSearch": "Magic-Suche öffnen",
 	"games.overview": "{game}-Übersicht öffnen",
-	"games.available": "Verfügbar",
-	"games.hub.title": "Alle Spiele",
-	"games.hub.body": "Eine Übersicht für alle Spiele in Spellbook. Magic: The Gathering ist heute verfügbar; die anderen Spiele sind geplant und haben noch keine Daten.",
 	"games.section.empty": "Die {game}-{section} ist noch nicht gebaut. Für dieses Spiel gibt es noch keine Daten.",
 	"games.section.searchHint": "Die Suche ist für dieses Spiel noch nicht verfügbar."
 }

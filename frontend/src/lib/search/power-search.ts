@@ -21,7 +21,7 @@ const targets: (PowerSearchRow & { aliases: string[] })[] = [
 		kind: 'page',
 		name: 'Dashboard',
 		description: '',
-		href: '/mtg/dashboard',
+		href: '/dashboard',
 		aliases: ['übersicht', 'dashboard']
 	},
 	{

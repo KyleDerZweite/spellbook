@@ -1,7 +1,7 @@
 # Spellbook product specification
 
 - Status: Canonical
-- Last Reviewed: 2026-12-02
+- Last Reviewed: 2026-12-12
 - Source of Truth: application code, tests, accepted product requirements
 - Update Triggers:
   - Account and platform behavior:
@@ -243,8 +243,8 @@ TCG templates, public sharing, image export and rank remain future work.
 ## Dashboard
 
 The public `/` landing is stable across sessions. Signed-in users open their private account summary
-at `/mtg/dashboard`; Inventory remains the default destination after login or registration without
-an explicit safe return path.
+at `/dashboard`; Inventory remains the default destination after login or registration without an
+explicit safe return path.
 
 Dashboard totals distinguish physical copies, canonical card names, printings, sets, foil copies and
 decks. Set, finish and condition distributions use owned quantities. The regular Dashboard follows

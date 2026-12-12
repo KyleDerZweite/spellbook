@@ -45,10 +45,9 @@ only; they require their own catalog and workflow implementation before becoming
 cookie never selects them. Cardstation remains MTG-only; the planned-game placeholders do not imply
 sorter or recognition support for other games. Workspace navigation follows the game prefix of the
 current page, so Search, Inventory and Decks switch together with the game; the Cardstation link
-appears only in the MTG workspace. `/dashboard` is the shared all-games dashboard and the only
-dashboard for planned games; MTG additionally keeps its detailed dashboard at `/mtg/dashboard`.
-Per-game counts belong in the shared dashboard once a game has data, and a dedicated per-game
-dashboard is introduced only when a game has metrics of its own.
+appears only in the MTG workspace. `/dashboard` is the shared dashboard route; it currently shows
+the MTG dashboard content and will aggregate per-game counts once other games have data. There is no
+per-game dashboard prefix.
 
 The [web routes](../../frontend/src/routes/) own pages and the same-origin API proxy. The
 [backend route registry](../../backend/api/src/spellbook_api/http/application.py) owns API handlers;
@@ -60,7 +59,6 @@ The [web routes](../../frontend/src/routes/) own pages and the same-origin API p
 | Route                                      | Access and behavior                                                                                                                                                   |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                                        | Public landing for signed-out and signed-in users                                                                                                                     |
-| `/mtg/dashboard`                           | Authenticated account summaries and per-deck availability                                                                                                             |
 | `/mtg/search`                              | Public catalog search and printing details                                                                                                                            |
 | `/mtg/inventory/[entryId]`                 | Authenticated SSR owned-entry Notes/Groups/reviewed Remove forms                                                                                                      |
 | `/mtg/inventory`                           | Authenticated bounded Inventory pages, GET filters and form actions                                                                                                   |
@@ -82,7 +80,7 @@ The [web routes](../../frontend/src/routes/) own pages and the same-origin API p
 | `/auth/approve`                            | Accepted authenticated explicit Approve/Deny page, selected by `code` query                                                                                           |
 | `/auth/register`                           | Local account registration page and form action                                                                                                                       |
 | `/auth/logout`                             | POST revokes the browser session and clears its cookie                                                                                                                |
-| `/dashboard`                               | Public `noindex` shared all-games dashboard; MTG links to its detailed dashboard, planned games to their overview                                                     |
+| `/dashboard`                               | Authenticated shared dashboard; currently shows the MTG account summaries and per-deck availability, later per-game counts                                            |
 | `/pokemon`, `/yugioh`, `/digimon`          | Public `noindex` placeholder pages for planned games; showcase cards only, no catalog, inventory or decks                                                             |
 | `/pokemon/search`                          | Public `noindex` empty Search stub for a planned game; disabled filter field, no catalog query                                                                        |
 | `/pokemon/inventory`, `/pokemon/decks`     | Public `noindex` empty stubs for a planned game; no account data                                                                                                      |

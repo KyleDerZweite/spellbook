@@ -1541,7 +1541,7 @@ test('built HTTP application preserves public Catalog and local account journeys
 				assert.ok(Buffer.byteLength(text) <= 33500);
 
 				assert.equal(summary.inventoryCards, undefined);
-				const page = await request('/mtg/dashboard', undefined, {
+				const page = await request('/dashboard', undefined, {
 					cookie: `spellbook_session=${account.token}`
 				});
 				assert.equal(page.status, 200);

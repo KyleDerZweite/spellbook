@@ -52,7 +52,7 @@
 	</nav>
 	<div class="actions">
 		<a class="btn btn-ghost" href="/{game}">{language.t('games.overview', { game: name })}</a>
-		<a class="btn btn-ghost" href="/dashboard">{language.t('games.hub.title')}</a>
+		<a class="btn btn-ghost" href="/dashboard">{language.t('ui.Dashboard')}</a>
 	</div>
 </div>
 

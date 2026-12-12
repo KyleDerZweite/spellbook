@@ -1,7 +1,7 @@
 # Frontend
 
 - Status: Canonical
-- Last Reviewed: 2026-12-11
+- Last Reviewed: 2026-12-12
 - Source of Truth: code, accepted design requirements and upstream runtime documentation
 - Update Triggers:
   - Website shell and presentation:
@@ -78,7 +78,7 @@ The root `/` always renders the shared
 [PublicLanding](../../frontend/src/lib/components/showcase/PublicLanding.svelte), including for
 signed-in users. Its native GET search form targets public `/mtg/search` with the query in `q`. With
 JavaScript, it opens the shared Search overlay above the mounted landing page. The private
-`/mtg/dashboard` is a separate account workspace.
+`/dashboard` is a separate account workspace; it currently shows the MTG dashboard content.
 [The product specification](02_product.md#dashboard) owns its summaries and limits.
 
 The public root uses Background with an interactive Commander deckbox and shared design tokens. The
