@@ -42,7 +42,8 @@ planned games. It identifies Magic with the Mana Font planeswalker symbol. The `
 workspace game identity; the cookie retains the selection for shared pages. Unsupported cookie
 values reset to MTG. Planned games (`pokemon`, `yugioh`, `digimon`) have public placeholder pages
 only; they require their own catalog and workflow implementation before becoming selectable, and the
-cookie never selects them.
+cookie never selects them. Cardstation remains MTG-only; the planned-game placeholders do not imply
+sorter or recognition support for other games.
 
 The [web routes](../../frontend/src/routes/) own pages and the same-origin API proxy. The
 [backend route registry](../../backend/api/src/spellbook_api/http/application.py) owns API handlers;
