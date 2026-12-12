@@ -43,7 +43,10 @@ workspace game identity; the cookie retains the selection for shared pages. Unsu
 values reset to MTG. Planned games (`pokemon`, `yugioh`, `digimon`) have public placeholder pages
 only; they require their own catalog and workflow implementation before becoming selectable, and the
 cookie never selects them. Cardstation remains MTG-only; the planned-game placeholders do not imply
-sorter or recognition support for other games.
+sorter or recognition support for other games. Workspace navigation follows the game prefix of the
+current page, so Search, Inventory and Decks switch together with the game; the Cardstation link
+appears only in the MTG workspace. `/dashboard` is the shared all-games hub that links to each game
+dashboard; per-game counts belong there once a game has data.
 
 The [web routes](../../frontend/src/routes/) own pages and the same-origin API proxy. The
 [backend route registry](../../backend/api/src/spellbook_api/http/application.py) owns API handlers;
@@ -52,51 +55,58 @@ The [web routes](../../frontend/src/routes/) own pages and the same-origin API p
 
 ## Pages and account routes
 
-| Route                                      | Access and behavior                                                                                                                                                   |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                        | Public landing for signed-out and signed-in users                                                                                                                     |
-| `/mtg/dashboard`                           | Authenticated account summaries and per-deck availability                                                                                                             |
-| `/mtg/search`                              | Public catalog search and printing details                                                                                                                            |
-| `/mtg/inventory/[entryId]`                 | Authenticated SSR owned-entry Notes/Groups/reviewed Remove forms                                                                                                      |
-| `/mtg/inventory`                           | Authenticated bounded Inventory pages, GET filters and form actions                                                                                                   |
-| `/mtg/scan`                                | Authenticated image upload, candidate review, and explicit inventory commit                                                                                           |
-| `/mtg/decks`                               | Authenticated deck library; `deck=ID` selects the editor; native tasks use `flow`                                                                                     |
-| `/mtg/decks/import`                        | Authenticated preview and explicit creation of a complete new Deck                                                                                                    |
-| `/mtg/decks/[deckId]/print`                | Authenticated native browser print view of an owned Deck                                                                                                              |
-| `/mtg/decks/[deckId]/print/cards`          | Authenticated DIN A4 card image sheet of an owned Deck for browser printing                                                                                           |
-| `/mtg/decks/[deckId]/playtest`             | Authenticated ephemeral client-side Goldfish/Solitaire playtester of an owned Deck without persistence                                                                |
-| `/mtg/decks/[deckId]/export`               | Authenticated Arena/simple text, CSV or Spellbook JSON download of an owned Deck                                                                                      |
-| `/settings`                                | Authenticated contact email and Edit avatar dialog; excluded from indexing                                                                                            |
-| `/settings/profile-card`                   | Authenticated private card editor and artwork save; excluded from indexing                                                                                            |
-| `/settings/password`                       | Authenticated current-password-confirmed change; form disabled in disposable Demo mode, and Production rejects changes for the shared `demo` credential on submission |
-| `/auth/login`                              | Local password form; accepted delivery adds QR sign-in alongside it                                                                                                   |
-| `/auth/login/demo`                         | Pre-filled shared `demo` sign-in form; 404 unless demo login or Demo mode is on                                                                                       |
-| `/demo`                                    | Redirects to `/auth/login/demo`; 404 unless demo login or Demo mode is on                                                                                             |
-| `/app`                                     | Accepted public PWA launch/install hub and existing account/workspace links                                                                                           |
-| `/app/connect`                             | Accepted authenticated camera/manual same-instance authorization QR scanner                                                                                           |
-| `/auth/approve`                            | Accepted authenticated explicit Approve/Deny page, selected by `code` query                                                                                           |
-| `/auth/register`                           | Local account registration page and form action                                                                                                                       |
-| `/auth/logout`                             | POST revokes the browser session and clears its cookie                                                                                                                |
-| `/pokemon`, `/yugioh`, `/digimon`          | Public `noindex` placeholder pages for planned games; showcase cards only, no catalog, inventory or decks                                                             |
-| `/privacy`, `/terms`                       | Public information pages                                                                                                                                              |
-| `/api/v1/auth/register`                    | POST creates a local account and returns a bearer session                                                                                                             |
-| `/api/v1/auth/login`                       | POST verifies local credentials and returns a bearer session                                                                                                          |
-| `/api/v1/auth/qr/requests`                 | POST creates a five-minute browser/device authorization request                                                                                                       |
-| `/api/v1/auth/qr/requests/[code]`          | Authenticated GET inspects public request status                                                                                                                      |
-| `/api/v1/auth/qr/requests/[code]/decision` | Authenticated POST explicitly approves or denies                                                                                                                      |
-| `/api/v1/auth/qr/token`                    | POST redeems with the private requester credential                                                                                                                    |
-| `/api/v1/auth/qr/links`                    | Owner POST creates a five-minute mobile link                                                                                                                          |
-| `/api/v1/auth/qr/links/claim`              | POST claims a mobile link for the scanning device                                                                                                                     |
-| `/api/v1/account/profile`                  | Authenticated GET profile read and PATCH supplied preference/card fields                                                                                              |
-| `/api/v1/mtg/dashboard`                    | Authenticated GET account aggregates and deck availability summaries                                                                                                  |
-| `/api/v1/account/password`                 | Authenticated POST password rotation and replacement session                                                                                                          |
-| `/api/v1/account/events`                   | Authenticated GET SavedState event stream                                                                                                                             |
-| `/api/v1/auth/session`                     | Authenticated GET selected-session inspection                                                                                                                         |
-| `/api/v1/auth/logout`                      | POST revokes the presented bearer session                                                                                                                             |
-| `/openapi.json`                            | API description                                                                                                                                                       |
-| `/llms.txt`                                | Public Markdown overview, application links, and agent registration rules                                                                                             |
-| `/agents.md`                               | Permanent same-origin redirect to `/llms.txt`                                                                                                                         |
-| `/robots.txt`, `/sitemap.xml`              | Search-engine metadata                                                                                                                                                |
+| Route                                                        | Access and behavior                                                                                                                                                   |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                          | Public landing for signed-out and signed-in users                                                                                                                     |
+| `/mtg/dashboard`                                             | Authenticated account summaries and per-deck availability                                                                                                             |
+| `/mtg/search`                                                | Public catalog search and printing details                                                                                                                            |
+| `/mtg/inventory/[entryId]`                                   | Authenticated SSR owned-entry Notes/Groups/reviewed Remove forms                                                                                                      |
+| `/mtg/inventory`                                             | Authenticated bounded Inventory pages, GET filters and form actions                                                                                                   |
+| `/mtg/scan`                                                  | Authenticated image upload, candidate review, and explicit inventory commit                                                                                           |
+| `/mtg/decks`                                                 | Authenticated deck library; `deck=ID` selects the editor; native tasks use `flow`                                                                                     |
+| `/mtg/decks/import`                                          | Authenticated preview and explicit creation of a complete new Deck                                                                                                    |
+| `/mtg/decks/[deckId]/print`                                  | Authenticated native browser print view of an owned Deck                                                                                                              |
+| `/mtg/decks/[deckId]/print/cards`                            | Authenticated DIN A4 card image sheet of an owned Deck for browser printing                                                                                           |
+| `/mtg/decks/[deckId]/playtest`                               | Authenticated ephemeral client-side Goldfish/Solitaire playtester of an owned Deck without persistence                                                                |
+| `/mtg/decks/[deckId]/export`                                 | Authenticated Arena/simple text, CSV or Spellbook JSON download of an owned Deck                                                                                      |
+| `/settings`                                                  | Authenticated contact email and Edit avatar dialog; excluded from indexing                                                                                            |
+| `/settings/profile-card`                                     | Authenticated private card editor and artwork save; excluded from indexing                                                                                            |
+| `/settings/password`                                         | Authenticated current-password-confirmed change; form disabled in disposable Demo mode, and Production rejects changes for the shared `demo` credential on submission |
+| `/auth/login`                                                | Local password form; accepted delivery adds QR sign-in alongside it                                                                                                   |
+| `/auth/login/demo`                                           | Pre-filled shared `demo` sign-in form; 404 unless demo login or Demo mode is on                                                                                       |
+| `/demo`                                                      | Redirects to `/auth/login/demo`; 404 unless demo login or Demo mode is on                                                                                             |
+| `/app`                                                       | Accepted public PWA launch/install hub and existing account/workspace links                                                                                           |
+| `/app/connect`                                               | Accepted authenticated camera/manual same-instance authorization QR scanner                                                                                           |
+| `/auth/approve`                                              | Accepted authenticated explicit Approve/Deny page, selected by `code` query                                                                                           |
+| `/auth/register`                                             | Local account registration page and form action                                                                                                                       |
+| `/auth/logout`                                               | POST revokes the browser session and clears its cookie                                                                                                                |
+| `/dashboard`                                                 | Public `noindex` all-games hub; links to each game dashboard with its availability status                                                                             |
+| `/pokemon`, `/yugioh`, `/digimon`                            | Public `noindex` placeholder pages for planned games; showcase cards only, no catalog, inventory or decks                                                             |
+| `/pokemon/search`                                            | Public `noindex` empty Search stub for a planned game; disabled filter field, no catalog query                                                                        |
+| `/pokemon/inventory`, `/pokemon/decks`, `/pokemon/dashboard` | Public `noindex` empty stubs for a planned game; no account data                                                                                                      |
+| `/yugioh/search`                                             | Public `noindex` empty Search stub for a planned game; disabled filter field, no catalog query                                                                        |
+| `/yugioh/inventory`, `/yugioh/decks`, `/yugioh/dashboard`    | Public `noindex` empty stubs for a planned game; no account data                                                                                                      |
+| `/digimon/search`                                            | Public `noindex` empty Search stub for a planned game; disabled filter field, no catalog query                                                                        |
+| `/digimon/inventory`, `/digimon/decks`, `/digimon/dashboard` | Public `noindex` empty stubs for a planned game; no account data                                                                                                      |
+| `/privacy`, `/terms`                                         | Public information pages                                                                                                                                              |
+| `/api/v1/auth/register`                                      | POST creates a local account and returns a bearer session                                                                                                             |
+| `/api/v1/auth/login`                                         | POST verifies local credentials and returns a bearer session                                                                                                          |
+| `/api/v1/auth/qr/requests`                                   | POST creates a five-minute browser/device authorization request                                                                                                       |
+| `/api/v1/auth/qr/requests/[code]`                            | Authenticated GET inspects public request status                                                                                                                      |
+| `/api/v1/auth/qr/requests/[code]/decision`                   | Authenticated POST explicitly approves or denies                                                                                                                      |
+| `/api/v1/auth/qr/token`                                      | POST redeems with the private requester credential                                                                                                                    |
+| `/api/v1/auth/qr/links`                                      | Owner POST creates a five-minute mobile link                                                                                                                          |
+| `/api/v1/auth/qr/links/claim`                                | POST claims a mobile link for the scanning device                                                                                                                     |
+| `/api/v1/account/profile`                                    | Authenticated GET profile read and PATCH supplied preference/card fields                                                                                              |
+| `/api/v1/mtg/dashboard`                                      | Authenticated GET account aggregates and deck availability summaries                                                                                                  |
+| `/api/v1/account/password`                                   | Authenticated POST password rotation and replacement session                                                                                                          |
+| `/api/v1/account/events`                                     | Authenticated GET SavedState event stream                                                                                                                             |
+| `/api/v1/auth/session`                                       | Authenticated GET selected-session inspection                                                                                                                         |
+| `/api/v1/auth/logout`                                        | POST revokes the presented bearer session                                                                                                                             |
+| `/openapi.json`                                              | API description                                                                                                                                                       |
+| `/llms.txt`                                                  | Public Markdown overview, application links, and agent registration rules                                                                                             |
+| `/agents.md`                                                 | Permanent same-origin redirect to `/llms.txt`                                                                                                                         |
+| `/robots.txt`, `/sitemap.xml`                                | Search-engine metadata                                                                                                                                                |
 
 The QR API is integrated. The `/app`, `/app/connect`, `/auth/approve` and login presentation rows
 describe the accepted delivery; the PWA pages and navigation are implemented. Target verification is
@@ -209,7 +219,7 @@ paths, have no handlers or compatibility redirects. Use the current `/mtg/...` p
 return the ordinary not-found response. `/mtg` and `/mtg/` redirect to `/mtg/search`.
 
 The game index redirect runs before the destination authentication guard. Planned game prefixes have
-only their placeholder page until their catalog and workflows are implemented; child paths return
-the ordinary not-found response, whose primary action links back to the placeholder.
+only their placeholder pages until their catalog and workflows are implemented; unknown child paths
+return the ordinary not-found response, whose primary action links back to the placeholder.
 [ADR-0013](adr/0013-game-prefixed-workspaces.md) owns game-prefixed pages;
 [ADR-0029](adr/0029-remove-replaced-interfaces.md) removes their old aliases.

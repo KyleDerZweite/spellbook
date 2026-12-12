@@ -29,7 +29,7 @@
 </svelte:head>
 
 <div class="public-home">
-	<PublicLanding seed={data.landingSeed} apkHref={data.appRelease.android.href} />
+	<PublicLanding seed={data.landingSeed} />
 </div>
 
 <style>

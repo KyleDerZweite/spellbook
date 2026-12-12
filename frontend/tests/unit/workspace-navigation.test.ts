@@ -7,6 +7,10 @@ describe('workspace bottom navigation', () => {
 		'/mtg/search',
 		'/mtg/inventory/[entryId]',
 		'/mtg/decks/[deckId]/playtest',
+		'/pokemon/search',
+		'/yugioh/inventory',
+		'/digimon/dashboard',
+		'/dashboard',
 		'/settings',
 		'/settings/physical-boxes',
 		'/app/connect'

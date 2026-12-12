@@ -31,7 +31,8 @@ const NO_INDEX_PATH_PREFIXES = [
 	'/app',
 	'/pokemon',
 	'/yugioh',
-	'/digimon'
+	'/digimon',
+	'/dashboard'
 ];
 const SINGLE_HEADERS = new Set(['authorization', 'origin', 'content-type']);
 

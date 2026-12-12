@@ -27,13 +27,16 @@
 		})),
 		...PLANNED_GAMES.map((game) => ({
 			label: `${language.t(NAME_KEYS[game])} · ${language.t('games.comingSoon')}`,
-			href: `/${game}`,
+			href: `/${game}/search`,
 			icon: game === 'pokemon' ? pokemonIcon : game === 'yugioh' ? yugiohIcon : digimonIcon
 		}))
 	]);
 </script>
 
 <ActionMenu label={triggerLabel} {items} iconOnly sheetOnMobile>
+	{#snippet header()}
+		<a class="hub-link" href="/dashboard">{language.t('games.hub.title')}</a>
+	{/snippet}
 	{#snippet trigger()}
 		<i class="ms ms-planeswalker game-symbol" aria-hidden="true"></i>
 	{/snippet}
@@ -52,5 +55,16 @@
 	.game-symbol-menu {
 		font-size: 1rem;
 		color: var(--color-warning);
+	}
+	.hub-link {
+		color: var(--color-text-secondary);
+		font-size: var(--text-meta);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.hub-link:hover {
+		color: var(--color-text-primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 </style>

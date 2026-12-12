@@ -326,7 +326,6 @@
 	"ui.Preview.previous.card": "Preview previous card",
 	"ui.Preview.next.card": "Preview next card",
 	"ui.Card.search": "Card search",
-	"ui.Magic.The.Gathering.only.for.now": "Magic: The Gathering only for now. Pokémon, Yu-Gi-Oh! and Digimon are planned.",
 	"ui.Close.value.history": "Close value history",
 	"ui.More.results": "More results",
 	"ui.Previous.200.results": "Previous 200 results",
@@ -1692,5 +1691,10 @@
 	"games.notAvailableYet": "Not available yet",
 	"games.planned.body": "This game is not in Spellbook yet. There is no catalog, inventory, or deck builder for it. Magic: The Gathering is available today.",
 	"games.openMagicSearch": "Open Magic search",
-	"games.overview": "Open {game} overview"
+	"games.overview": "Open {game} overview",
+	"games.available": "Available",
+	"games.hub.title": "All games",
+	"games.hub.body": "One overview for every game in Spellbook. Magic: The Gathering is available today; the other games are planned and have no data yet.",
+	"games.section.empty": "The {game} {section} is not built yet. There is no data to show for this game.",
+	"games.section.searchHint": "Search is not available for this game yet."
 }

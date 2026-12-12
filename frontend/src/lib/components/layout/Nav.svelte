@@ -33,6 +33,7 @@
 	import ThemeToggle from './ThemeToggle.svelte';
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
 	import GameSwitcher from './GameSwitcher.svelte';
+	import { gameFromPathname } from '#lib/state/activeGame.svelte.ts';
 
 	const search = getSearchSession();
 	const user = $derived(
@@ -42,32 +43,38 @@
 				? authState.user
 				: page.data.user
 	);
+	const currentGame = $derived(gameFromPathname(page.url.pathname));
+	const gamePrefix = $derived(`/${currentGame}`);
 	const NAV_LINKS = $derived([
 		{
-			href: user ? '/mtg/dashboard' : '/',
+			href: user ? `${gamePrefix}/dashboard` : '/',
 			label: user ? language.t('ui.Dashboard') : language.t('ui.Home'),
 			icon: user ? LayoutGrid : House
 		},
 		{
-			href: '/mtg/search',
+			href: `${gamePrefix}/search`,
 			label: language.t('ui.Search'),
 			icon: Search
 		},
 		{
-			href: '/mtg/inventory',
+			href: `${gamePrefix}/inventory`,
 			label: language.t('ui.Inventory'),
 			icon: Archive
 		},
 		{
-			href: '/mtg/decks',
+			href: `${gamePrefix}/decks`,
 			label: language.t('ui.Decks'),
 			icon: Layers
 		},
-		{
-			href: '/mtg/cardstation',
-			label: language.t('cardstation.title'),
-			icon: Cpu
-		}
+		...(currentGame === 'mtg'
+			? [
+					{
+						href: '/mtg/cardstation',
+						label: language.t('cardstation.title'),
+						icon: Cpu
+					}
+				]
+			: [])
 	]);
 
 	const workspace = $derived(hasWorkspaceNavigation(page.route.id, !!user));

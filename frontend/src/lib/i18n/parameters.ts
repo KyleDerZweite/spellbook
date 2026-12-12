@@ -346,4 +346,5 @@ export interface MessageParameters {
 	'cardstation.slotRule': { rule: string | number };
 	'games.current': { game: string | number };
 	'games.overview': { game: string | number };
+	'games.section.empty': { game: string | number; section: string | number };
 }
