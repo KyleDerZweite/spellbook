@@ -6,6 +6,18 @@ export const DEFAULT_GAME: Game = 'mtg';
 /** Games that actually have catalog + inventory support right now. */
 export const AVAILABLE_GAMES: Game[] = ['mtg'];
 
+/** Games with a public placeholder page, but no catalog or inventory yet. */
+export const PLANNED_GAMES: Game[] = ['pokemon', 'yugioh', 'digimon'];
+
+/** Every game Spellbook knows about, available or planned. */
+export const ALL_GAMES: Game[] = [...AVAILABLE_GAMES, ...PLANNED_GAMES];
+
+/** Game prefix of a pathname, falling back to MTG on shared and unknown paths. */
+export function gameFromPathname(pathname: string): Game {
+	const segment = pathname.split('/').filter(Boolean)[0];
+	return ALL_GAMES.includes(segment as Game) ? (segment as Game) : DEFAULT_GAME;
+}
+
 export function isAvailableGame(value: unknown): value is Game {
 	return typeof value === 'string' && AVAILABLE_GAMES.includes(value as Game);
 }

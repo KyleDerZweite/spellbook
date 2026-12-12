@@ -44,7 +44,7 @@ export interface SearchResult {
 	facets?: FacetResponse;
 }
 
-export type Game = 'mtg' | 'pokemon' | 'yugioh';
+export type Game = 'mtg' | 'pokemon' | 'yugioh' | 'digimon';
 
 /** MTG color identifiers. */
 export type ManaColor = 'W' | 'U' | 'B' | 'R' | 'G' | 'C';

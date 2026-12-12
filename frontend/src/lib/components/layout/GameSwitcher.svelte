@@ -1,38 +1,56 @@
 <script lang="ts">
 	import { useLanguage } from '#lib/i18n/context.ts';
 	const language = useLanguage();
-	import { goto } from '$app/navigation';
-	import { activeGameState, AVAILABLE_GAMES } from '#lib/state/activeGame.svelte.ts';
-	import TooltipButton from '#lib/components/ui/tooltip/TooltipButton.svelte';
-	let open = $state(false);
+	import ActionMenu from '#lib/components/ui/menu/ActionMenu.svelte';
+	import { activeGameState, AVAILABLE_GAMES, PLANNED_GAMES } from '#lib/state/activeGame.svelte.ts';
+	import type { Game } from '#lib/search/types.ts';
+	import CircleDot from '@lucide/svelte/icons/circle-dot';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Hexagon from '@lucide/svelte/icons/hexagon';
 
-	async function cycleGame() {
-		const index = AVAILABLE_GAMES.indexOf(activeGameState.current);
-		const next = AVAILABLE_GAMES[(index + 1) % AVAILABLE_GAMES.length];
-		if (!next || next === activeGameState.current) {
-			open = true;
-			return;
-		}
-		open = false;
-		await goto(`/${next}/search`);
-		activeGameState.set(next);
-	}
+	const NAME_KEYS = {
+		mtg: 'games.mtg',
+		pokemon: 'games.pokemon',
+		yugioh: 'games.yugioh',
+		digimon: 'games.digimon'
+	} as const satisfies Record<Game, string>;
+
+	const triggerLabel = $derived(
+		`${language.t('games.select')}: ${language.t(NAME_KEYS[activeGameState.current])}`
+	);
+
+	const items = $derived([
+		...AVAILABLE_GAMES.map((game) => ({
+			label: language.t(NAME_KEYS[game]),
+			href: `/${game}/search`,
+			icon: game === 'mtg' ? mtgIcon : undefined
+		})),
+		...PLANNED_GAMES.map((game) => ({
+			label: `${language.t(NAME_KEYS[game])} · ${language.t('games.comingSoon')}`,
+			href: `/${game}/search`,
+			icon: game === 'pokemon' ? pokemonIcon : game === 'yugioh' ? yugiohIcon : digimonIcon
+		}))
+	]);
 </script>
 
-<TooltipButton
-	label={language.t('ui.Game.Magic.The.Gathering')}
-	tooltip={language.t('ui.Magic.The.Gathering.Only.available.game')}
-	bind:open
-	keepOpenOnClick
-	align="end"
-	onclick={cycleGame}
->
-	<i class="ms ms-planeswalker game-symbol" aria-hidden="true"></i>
-</TooltipButton>
+<ActionMenu label={triggerLabel} {items} iconOnly sheetOnMobile>
+	{#snippet trigger()}
+		<i class="ms ms-planeswalker game-symbol" aria-hidden="true"></i>
+	{/snippet}
+</ActionMenu>
+
+{#snippet mtgIcon()}<i class="ms ms-planeswalker game-symbol-menu" aria-hidden="true"></i>{/snippet}
+{#snippet pokemonIcon()}<CircleDot size={16} aria-hidden="true" class="shrink-0" />{/snippet}
+{#snippet yugiohIcon()}<Eye size={16} aria-hidden="true" class="shrink-0" />{/snippet}
+{#snippet digimonIcon()}<Hexagon size={16} aria-hidden="true" class="shrink-0" />{/snippet}
 
 <style>
 	.game-symbol {
 		font-size: 1.2rem;
+		color: var(--color-warning);
+	}
+	.game-symbol-menu {
+		font-size: 1rem;
 		color: var(--color-warning);
 	}
 </style>

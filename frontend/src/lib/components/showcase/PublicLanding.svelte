@@ -7,7 +7,7 @@
 	import LandingCommander from './LandingCommander.svelte';
 	import SearchBar from '#lib/components/search/SearchBar.svelte';
 
-	let { seed, apkHref }: { seed: number; apkHref: string } = $props();
+	let { seed }: { seed: number } = $props();
 
 	const search = getSearchSession();
 	let query = $state('');
@@ -19,7 +19,7 @@
 </script>
 
 <div class="public-landing backdrop-family">
-	<LandingBackdrop {seed} action={searchAction} notice={supportNotice} deck={deckCard} />
+	<LandingBackdrop {seed} action={searchAction} deck={deckCard} />
 </div>
 
 {#snippet deckCard()}
@@ -46,14 +46,6 @@
 			submitLabel="Search cards"
 		/>
 	</form>
-	<a href={apkHref} class="btn btn-secondary mt-3">{language.t('install.android.download')}</a>
-{/snippet}
-{#snippet supportNotice()}
-	<p class="support-note">
-		<i class="ms ms-planeswalker" aria-hidden="true"></i>{language.t(
-			'ui.Magic.The.Gathering.only.for.now'
-		)}
-	</p>
 {/snippet}
 
 <style>
@@ -81,26 +73,6 @@
 	}
 	.landing-search {
 		width: min(100%, clamp(320px, 28vw, 480px));
-	}
-	.support-note {
-		display: flex;
-		align-items: center;
-		gap: 0.625rem;
-		width: fit-content;
-		max-width: 100%;
-		font-size: 0.75rem;
-		font-weight: 500;
-		color: var(--color-text-secondary);
-		background: var(--color-surface);
-		border-radius: 0.375rem;
-		padding: 0.625rem 0.75rem;
-		margin-top: 1rem;
-		line-height: 1.5;
-	}
-	.support-note i {
-		color: var(--color-warning);
-		font-size: 0.9rem;
-		flex-shrink: 0;
 	}
 	@media (max-width: 1000px) {
 		.public-landing {

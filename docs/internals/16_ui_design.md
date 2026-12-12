@@ -1,7 +1,7 @@
 # UI design direction
 
 - Status: Canonical
-- Last Reviewed: 2026-12-11
+- Last Reviewed: 2026-12-12
 - Source of Truth: accepted product requirements, application components, selected logo and
   component choices
 - Update Triggers:
@@ -590,7 +590,7 @@ not imply visitor ownership, an account import or an internal public deck page.
 [Asset provenance](reference/website-icons.md#card-showcase-assets) owns the source;
 [frontend architecture](10_frontend.md) owns component responsibilities.
 
-The private Dashboard at `/mtg/dashboard` follows the selected two-row card reference above. Four
+The private Dashboard at `/dashboard` follows the selected two-row card reference above. Four
 metrics lead into ranked Set bars, an exclusive card-type donut, mana-color identity bars and recent
 Inventory edits. The optional details disclosure retains per-Deck availability rings and Finish,
 Condition and Extra copies bars with native data. Scan entrypoints and pending-review presentation

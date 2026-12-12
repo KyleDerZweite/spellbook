@@ -344,4 +344,7 @@ export interface MessageParameters {
 	'cardstation.feedback.rejected': { reason: string | number };
 	'cardstation.slot': { slot: string | number };
 	'cardstation.slotRule': { rule: string | number };
+	'games.current': { game: string | number };
+	'games.overview': { game: string | number };
+	'games.section.empty': { game: string | number; section: string | number };
 }

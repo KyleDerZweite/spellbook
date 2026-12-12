@@ -3,10 +3,13 @@ import { hasWorkspaceNavigation } from '#lib/components/layout/workspace-navigat
 
 describe('workspace bottom navigation', () => {
 	it.each([
-		'/mtg/dashboard',
 		'/mtg/search',
 		'/mtg/inventory/[entryId]',
 		'/mtg/decks/[deckId]/playtest',
+		'/pokemon/search',
+		'/yugioh/inventory',
+		'/digimon/decks',
+		'/dashboard',
 		'/settings',
 		'/settings/physical-boxes',
 		'/app/connect'

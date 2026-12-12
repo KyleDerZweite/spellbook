@@ -15,7 +15,7 @@ import { ACTIVE_GAME_COOKIE, DEFAULT_GAME, isAvailableGame } from '#lib/state/ac
 
 const PUBLIC_PATH_PREFIXES = ['/auth/', '/privacy', '/terms'];
 const PROTECTED_PATH_PREFIXES = [
-	'/mtg/dashboard',
+	'/dashboard',
 	'/mtg/inventory',
 	'/mtg/decks',
 	'/mtg/scan',
@@ -23,7 +23,17 @@ const PROTECTED_PATH_PREFIXES = [
 	'/settings',
 	'/app/connect'
 ];
-const NO_INDEX_PATH_PREFIXES = ['/auth/', '/api/', '/mtg/', '/settings', '/app'];
+const NO_INDEX_PATH_PREFIXES = [
+	'/auth/',
+	'/api/',
+	'/mtg/',
+	'/settings',
+	'/app',
+	'/pokemon',
+	'/yugioh',
+	'/digimon',
+	'/dashboard'
+];
 const SINGLE_HEADERS = new Set(['authorization', 'origin', 'content-type']);
 
 function isPublicPath(pathname: string): boolean {

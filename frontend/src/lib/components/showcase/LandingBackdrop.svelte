@@ -5,12 +5,10 @@
 
 	let {
 		action,
-		notice,
 		deck,
 		seed
 	}: {
 		action: Snippet;
-		notice: Snippet;
 		deck?: Snippet;
 		seed: number;
 	} = $props();
@@ -43,7 +41,6 @@
 	<div class="entry">
 		<h1 id="backdrop-heading" class="sr-only">Spellbook</h1>
 		<div class="entry-action">{@render action()}</div>
-		{@render notice()}
 	</div>
 	{#if deck}
 		<div class="deck-entry">{@render deck()}</div>

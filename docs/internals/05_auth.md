@@ -1,7 +1,7 @@
 # Authentication
 
 - Status: Canonical
-- Last Reviewed: 2026-12-11
+- Last Reviewed: 2026-12-12
 - Source of Truth: code
 - Update Triggers:
   - Credentials, sessions, bearer tokens, origin checks and safe HTTP validation errors
@@ -496,10 +496,10 @@ both proxy trust settings.
 
 ## Access and recovery
 
-`/mtg/dashboard`, `/mtg/inventory`, `/mtg/decks`, `/mtg/scan`, and `/settings`, including their
-child routes, require authentication. The accepted `/app/connect` and `/auth/approve` pages also
-require sign-in; `/app` remains a public install/launch hub. Catalog browsing at `/mtg/search` and
-read-only `/api/v1/mtg/catalog/*` endpoints is public. Saving inventory or decks still requires
+`/dashboard`, `/mtg/inventory`, `/mtg/decks`, `/mtg/scan`, and `/settings`, including their child
+routes, require authentication. The accepted `/app/connect` and `/auth/approve` pages also require
+sign-in; `/app` remains a public install/launch hub. Catalog browsing at `/mtg/search` and read-only
+`/api/v1/mtg/catalog/*` endpoints is public. Saving inventory or decks still requires
 authentication. Replaced flat MTG and collection URLs have no compatibility redirects and return the
 ordinary not-found response. The public root remains the landing after sign-in. Login and
 registration default to `/mtg/inventory`; a safe explicit `returnTo` preserves its path and query,
