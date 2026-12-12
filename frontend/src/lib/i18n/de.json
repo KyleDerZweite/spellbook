@@ -326,7 +326,7 @@
 	"ui.Preview.previous.card": "Vorherige Karte anzeigen",
 	"ui.Preview.next.card": "Nächste Karte anzeigen",
 	"ui.Card.search": "Kartensuche",
-	"ui.Magic.The.Gathering.only.for.now": "Derzeit nur Magic: The Gathering.",
+	"ui.Magic.The.Gathering.only.for.now": "Derzeit nur Magic: The Gathering. Pokémon, Yu-Gi-Oh! und Digimon sind geplant.",
 	"ui.Close.value.history": "Wertverlauf schließen",
 	"ui.More.results": "Weitere Ergebnisse",
 	"ui.Previous.200.results": "Vorherige 200 Ergebnisse",
@@ -1681,5 +1681,16 @@
 	"cardstation.slotUnavailable": "Nicht verfügbar",
 	"cardstation.slotStale": "Veraltet",
 	"cardstation.slotReject": "Ausschuss",
-	"cardstation.slotRule": "Regel: {rule}"
+	"cardstation.slotRule": "Regel: {rule}",
+	"games.select": "Spiel wählen",
+	"games.current": "Aktuell: {game}",
+	"games.mtg": "Magic: The Gathering",
+	"games.pokemon": "Pokémon",
+	"games.yugioh": "Yu-Gi-Oh!",
+	"games.digimon": "Digimon",
+	"games.comingSoon": "Bald verfügbar",
+	"games.notAvailableYet": "Noch nicht verfügbar",
+	"games.planned.body": "Dieses Spiel ist noch nicht in Spellbook. Katalog, Inventar und Deckbuilder dafür gibt es noch nicht. Magic: The Gathering ist heute verfügbar.",
+	"games.openMagicSearch": "Magic-Suche öffnen",
+	"games.overview": "{game}-Übersicht öffnen"
 }

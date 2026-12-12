@@ -6,6 +6,9 @@ export const DEFAULT_GAME: Game = 'mtg';
 /** Games that actually have catalog + inventory support right now. */
 export const AVAILABLE_GAMES: Game[] = ['mtg'];
 
+/** Games with a public placeholder page, but no catalog or inventory yet. */
+export const PLANNED_GAMES: Game[] = ['pokemon', 'yugioh', 'digimon'];
+
 export function isAvailableGame(value: unknown): value is Game {
 	return typeof value === 'string' && AVAILABLE_GAMES.includes(value as Game);
 }

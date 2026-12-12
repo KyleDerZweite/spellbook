@@ -23,7 +23,16 @@ const PROTECTED_PATH_PREFIXES = [
 	'/settings',
 	'/app/connect'
 ];
-const NO_INDEX_PATH_PREFIXES = ['/auth/', '/api/', '/mtg/', '/settings', '/app'];
+const NO_INDEX_PATH_PREFIXES = [
+	'/auth/',
+	'/api/',
+	'/mtg/',
+	'/settings',
+	'/app',
+	'/pokemon',
+	'/yugioh',
+	'/digimon'
+];
 const SINGLE_HEADERS = new Set(['authorization', 'origin', 'content-type']);
 
 function isPublicPath(pathname: string): boolean {

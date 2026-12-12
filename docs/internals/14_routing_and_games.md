@@ -1,7 +1,7 @@
 # Routes and supported game, paused Scan entrypoints
 
 - Status: Canonical
-- Last Reviewed: 2026-12-11
+- Last Reviewed: 2026-12-12
 - Source of Truth: route handlers and server hooks
 - Update Triggers:
   - Deck import/download/print/playtest and Inventory CSV export routes
@@ -37,11 +37,12 @@ Spellbook supports MTG. Game-specific pages use the `/mtg/` prefix. Public home,
 account settings, and legal pages remain shared; canonical API operations use the versioned shared
 and MTG namespaces selected by [ADR-0028](adr/0028-versioned-game-api.md). Previous API paths return
 404 without aliases or redirects under [ADR-0029](adr/0029-remove-replaced-interfaces.md). The
-header game icon sits immediately before the theme control. It identifies Magic with the Mana Font
-planeswalker symbol and a tooltip. Cycling is inactive while MTG is the only available game. The
-`/mtg/` layout owns workspace game identity; the cookie retains the selection for shared pages.
-Unsupported cookie values reset to MTG. Additional games require their own catalog and workflow
-implementation before becoming selectable.
+header game icon sits immediately before the theme control and opens a menu of the available and
+planned games. It identifies Magic with the Mana Font planeswalker symbol. The `/mtg/` layout owns
+workspace game identity; the cookie retains the selection for shared pages. Unsupported cookie
+values reset to MTG. Planned games (`pokemon`, `yugioh`, `digimon`) have public placeholder pages
+only; they require their own catalog and workflow implementation before becoming selectable, and the
+cookie never selects them.
 
 The [web routes](../../frontend/src/routes/) own pages and the same-origin API proxy. The
 [backend route registry](../../backend/api/src/spellbook_api/http/application.py) owns API handlers;
@@ -75,6 +76,7 @@ The [web routes](../../frontend/src/routes/) own pages and the same-origin API p
 | `/auth/approve`                            | Accepted authenticated explicit Approve/Deny page, selected by `code` query                                                                                           |
 | `/auth/register`                           | Local account registration page and form action                                                                                                                       |
 | `/auth/logout`                             | POST revokes the browser session and clears its cookie                                                                                                                |
+| `/pokemon`, `/yugioh`, `/digimon`          | Public `noindex` placeholder pages for planned games; showcase cards only, no catalog, inventory or decks                                                             |
 | `/privacy`, `/terms`                       | Public information pages                                                                                                                                              |
 | `/api/v1/auth/register`                    | POST creates a local account and returns a bearer session                                                                                                             |
 | `/api/v1/auth/login`                       | POST verifies local credentials and returns a bearer session                                                                                                          |
@@ -205,7 +207,8 @@ Replaced flat paths `/search`, `/inventory`, `/decks`, `/scan` and `/collections
 paths, have no handlers or compatibility redirects. Use the current `/mtg/...` pages; old links
 return the ordinary not-found response. `/mtg` and `/mtg/` redirect to `/mtg/search`.
 
-The game index redirect runs before the destination authentication guard. Other game prefixes have
-no routes until their catalog and workflows are implemented.
+The game index redirect runs before the destination authentication guard. Planned game prefixes have
+only their placeholder page until their catalog and workflows are implemented; child paths return
+the ordinary not-found response, whose primary action links back to the placeholder.
 [ADR-0013](adr/0013-game-prefixed-workspaces.md) owns game-prefixed pages;
 [ADR-0029](adr/0029-remove-replaced-interfaces.md) removes their old aliases.
