@@ -47,7 +47,7 @@
 	const gamePrefix = $derived(`/${currentGame}`);
 	const NAV_LINKS = $derived([
 		{
-			href: user ? `${gamePrefix}/dashboard` : '/',
+			href: user ? '/dashboard' : '/',
 			label: user ? language.t('ui.Dashboard') : language.t('ui.Home'),
 			icon: user ? LayoutGrid : House
 		},

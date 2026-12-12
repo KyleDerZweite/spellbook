@@ -3,7 +3,7 @@
 	const language = useLanguage();
 	import type { Game } from '#lib/search/types.ts';
 
-	type GameSection = 'dashboard' | 'search' | 'inventory' | 'decks';
+	type GameSection = 'search' | 'inventory' | 'decks';
 
 	const NAME_KEYS = {
 		pokemon: 'games.pokemon',
@@ -12,13 +12,12 @@
 	} as const satisfies Partial<Record<Game, string>>;
 
 	const SECTION_KEYS = {
-		dashboard: 'ui.Dashboard',
 		search: 'ui.Search',
 		inventory: 'ui.Inventory',
 		decks: 'ui.Decks'
 	} as const satisfies Record<GameSection, string>;
 
-	const SECTIONS: GameSection[] = ['dashboard', 'search', 'inventory', 'decks'];
+	const SECTIONS: GameSection[] = ['search', 'inventory', 'decks'];
 
 	let { game, section }: { game: keyof typeof NAME_KEYS; section: GameSection } = $props();
 

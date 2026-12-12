@@ -24,7 +24,7 @@
 	<p class="body">{language.t('games.hub.body')}</p>
 	<div class="game-grid">
 		{#each GAMES as game (game.slug)}
-			<a class="game-card" href={`/${game.slug}/dashboard`}>
+			<a class="game-card" href={game.available ? `/${game.slug}/dashboard` : `/${game.slug}`}>
 				<img src={showcaseAsset(game.pack)} alt="" width="300" height="400" loading="lazy" />
 				<span class="game-name">{language.t(NAME_KEYS[game.slug])}</span>
 				<span class="badge" class:badge-available={game.available}>
