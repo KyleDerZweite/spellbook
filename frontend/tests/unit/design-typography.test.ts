@@ -9,17 +9,22 @@ describe('design-system typography scale (#428)', () => {
 	it('defines the 6 semantic typography tokens and preserves font families in app.css', () => {
 		const css = read('app.css');
 		expect(css).toContain("--font-display: 'Marcellus', Georgia, serif;");
-		expect(css).toContain("--font-body: 'IBM Plex Mono', monospace;");
-		expect(css).toContain('--font-interface: ui-sans-serif, system-ui, sans-serif;');
+		expect(css).toContain("--font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;");
+		expect(css).toContain("--font-mono: 'IBM Plex Mono', ui-monospace, monospace;");
+		expect(css).toContain(
+			"--font-interface: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;"
+		);
 
-		expect(css).toContain('--text-page-title: 1.5rem;');
-		expect(css).toContain('--text-page-title--line-height: 2rem;');
+		expect(css).toContain('--text-display: 2.5rem;');
+		expect(css).toContain('--text-display--line-height: 2.75rem;');
+		expect(css).toContain('--text-page-title: 1.75rem;');
+		expect(css).toContain('--text-page-title--line-height: 2.125rem;');
 		expect(css).toContain('--text-section-title: 1.25rem;');
 		expect(css).toContain('--text-section-title--line-height: 1.75rem;');
 		expect(css).toContain('--text-body: 1rem;');
 		expect(css).toContain('--text-body--line-height: 1.5rem;');
 		expect(css).toContain('--text-body-compact: 0.875rem;');
-		expect(css).toContain('--text-body-compact--line-height: 1.25rem;');
+		expect(css).toContain('--text-body-compact--line-height: 1.375rem;');
 		expect(css).toContain('--text-control: 0.875rem;');
 		expect(css).toContain('--text-control--line-height: 1.25rem;');
 		expect(css).toContain('--text-control--font-weight: 500;');

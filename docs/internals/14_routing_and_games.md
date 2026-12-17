@@ -1,7 +1,7 @@
 # Routes and supported game, paused Scan entrypoints
 
 - Status: Canonical
-- Last Reviewed: 2026-12-12
+- Last Reviewed: 2026-12-17
 - Source of Truth: route handlers and server hooks
 - Update Triggers:
   - Deck import/download/print/playtest and Inventory CSV export routes
@@ -14,6 +14,7 @@
   - independent API/web ownership and relocated code references
   - PWA launch/connect and QR approval/API routes
   - route additions or removals
+  - design system documentation route and indexing exclusions
   - development preview routes and native task queries
   - HTTP methods
   - authentication protection
@@ -89,6 +90,7 @@ The [web routes](../../frontend/src/routes/) own pages and the same-origin API p
 | `/digimon/search`                          | Public `noindex` empty Search stub for a planned game; disabled filter field, no catalog query                                                                        |
 | `/digimon/inventory`, `/digimon/decks`     | Public `noindex` empty stubs for a planned game; no account data                                                                                                      |
 | `/privacy`, `/terms`                       | Public information pages                                                                                                                                              |
+| `/design-system`                           | Public noindex design-system documentation for developers and agents; disallowed in robots.txt and absent from the sitemap                                            |
 | `/api/v1/auth/register`                    | POST creates a local account and returns a bearer session                                                                                                             |
 | `/api/v1/auth/login`                       | POST verifies local credentials and returns a bearer session                                                                                                          |
 | `/api/v1/auth/qr/requests`                 | POST creates a five-minute browser/device authorization request                                                                                                       |
