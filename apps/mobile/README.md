@@ -16,7 +16,7 @@
 
 ## Run locally
 
-Use the repository's Node version in [frontend/.node-version](../../frontend/.node-version). The app
+Use the repository's Node version in [.node-version](../../.node-version). The app
 has an independent npm lockfile. From the repository root:
 
 ```sh

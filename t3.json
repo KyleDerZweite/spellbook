@@ -1,8 +1,9 @@
 {
 	"scripts": [
-		{ "name": "setup", "command": "pnpm run setup", "icon": "build" },
-		{ "name": "dev", "command": "pnpm dev", "icon": "play" },
-		{ "name": "check", "command": "pnpm check:changed", "icon": "test" },
-		{ "name": "checkAll", "command": "pnpm check:all", "icon": "test" }
+		{ "name": "setup", "command": "just setup", "icon": "build" },
+		{ "name": "dev", "command": "just dev", "icon": "play" },
+		{ "name": "devWeb", "command": "just dev-web", "icon": "play" },
+		{ "name": "check", "command": "just check", "icon": "test" },
+		{ "name": "test", "command": "just test", "icon": "test" }
 	]
 }

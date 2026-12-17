@@ -426,7 +426,7 @@ checker and fixtures with the pinned interpreter only when Python API/Core is un
 Worker-only edits therefore enforce dependency rules without depending on the API/Core job. Scope
 tests run only in CI Scope, and Node boundary fixtures run only through Application Checks tooling.
 The scope job has a five-minute timeout; Application Checks, Python API/Core, Python Workers and
-Mobile App each have fifteen minutes. Mobile App uses Node from `frontend/.node-version` and its own
+Mobile App each have fifteen minutes. Mobile App uses Node from `.node-version` and its own
 npm lockfile.
 
 [Application Integration](../../.github/workflows/application-integration.yml) runs only via
@@ -457,7 +457,7 @@ select both Application Checks and Python API/Core, including Discovery compatib
 the state package step and Catalog worker tests. `backend/workers/catalog/` selects Catalog tests;
 `backend/workers/scan/` selects Application Checks and Scan worker tests. `apps/mobile/` selects
 only Mobile App; `contracts/openapi.json` also selects it alongside Application Checks and Python
-API/Core, and `frontend/.node-version` selects both Application Checks and Mobile App. Known
+API/Core, and `.node-version` selects both Application Checks and Mobile App. Known
 documentation alone selects no substantive automatic job. JS workspace/lockfile changes select
 Application Checks without forcing Python. CI/workflow files, unknown paths, manual lightweight CI
 runs or unavailable comparisons select every automatic suite. The automatic workflow has no path

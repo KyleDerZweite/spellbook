@@ -996,7 +996,7 @@ and deployment remain unverified.
 ## Runtime compatibility
 
 The application targets Node 26 and pnpm 12, with the Node version in
-[`frontend/.node-version`](../../frontend/.node-version) and package-manager pin in
+[`.node-version`](../../.node-version) and package-manager pin in
 [root package.json](../../package.json). Root pnpm workspace manifests and lockfile own installs
 across frontend, backend and contracts. Node 26 is a stable Current release on 2026-10-03, not yet
 LTS. The [Node schedule](https://github.com/nodejs/Release/blob/main/schedule.json) starts its LTS

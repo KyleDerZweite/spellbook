@@ -44,7 +44,7 @@ export function classifyPaths(paths) {
 			checks.application = true;
 			continue;
 		}
-		if (path === 'frontend/.node-version') {
+		if (path === '.node-version') {
 			checks.application = true;
 			checks.mobile = true;
 			continue;

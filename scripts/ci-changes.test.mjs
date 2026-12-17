@@ -185,7 +185,7 @@ test('automatic CI runs only the five scoped jobs', () => {
 	assert.throws(() => entries.workers(), /CI_SCOPE/);
 	const mobile = job(source, 'mobile');
 	assert.match(mobile, /if: needs.changes.outputs.mobile == 'true'/);
-	assert.match(mobile, /node-version-file: frontend\/.node-version/);
+	assert.match(mobile, /node-version-file: \.node-version/);
 	assert.match(mobile, /run: node scripts\/ci-checks.mjs mobile\n/);
 	assert.deepEqual(commands('mobile'), [
 		'apps/mobile: npm ci',
@@ -504,9 +504,9 @@ test('JavaScript manifests do not run unrelated Python suites', () => {
 	for (const path of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'])
 		assert.deepEqual(classifyPaths([path]), app, path);
 	assert.deepEqual(
-		classifyPaths(['frontend/.node-version']),
+		classifyPaths(['.node-version']),
 		{ ...app, mobile: true },
-		'frontend/.node-version'
+		'.node-version'
 	);
 });
 
