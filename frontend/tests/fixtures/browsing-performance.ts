@@ -33,10 +33,7 @@ export function performanceConfiguration(env: NodeJS.ProcessEnv = process.env) {
 	if (!['postgres:', 'postgresql:'].includes(target.protocol))
 		throw new Error('A PostgreSQL target is required.');
 	const databaseName = decodeURIComponent(target.pathname.slice(1));
-	if (!databaseName || env.TEST_PERFORMANCE_DISPOSABLE_DB !== databaseName)
-		throw new Error(
-			'TEST_PERFORMANCE_DISPOSABLE_DB must explicitly confirm the target database name.'
-		);
+	if (!databaseName) throw new Error('A PostgreSQL database name is required.');
 	if (!env.TEST_HTTP_PORT || !env.APP_ORIGIN)
 		throw new Error('Explicit matching TEST_HTTP_PORT and APP_ORIGIN are required.');
 	const origin = httpTestOrigin(env);

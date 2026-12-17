@@ -9,8 +9,6 @@
 	"name": "spellbook",
 	"scripts": {
 		"setup": "pnpm install && pnpm setup:python",
-		"dev": "node scripts/dev.mjs",
-		"dev:stop": "node scripts/dev.mjs down",
 		"search:evaluate": "uv run --package spellbook-core --no-sync python scripts/search-evaluation/runner.py",
 		"test:search-evaluation": "uv run --package spellbook-core --no-sync python -m unittest discover -s scripts/search-evaluation -p test_*.py",
 		"check:all": "pnpm lint && pnpm check:boundaries && pnpm check && pnpm --dir frontend test:unit && pnpm test:contracts && pnpm test:tooling && pnpm test:compose",
@@ -25,7 +23,7 @@
 		"build": "uv build --package spellbook-core && uv build --package spellbook-api && uv build --package spellbook-state-worker && pnpm --dir frontend build",
 		"check:client": "node scripts/check-client.mjs",
 		"check": "pnpm check:python && pnpm --dir frontend check",
-		"test:tooling": "node --test scripts/check-boundaries.test.mjs scripts/packaging.test.mjs scripts/dev.test.mjs scripts/hosted.test.mjs scripts/check-changed.test.mjs",
+		"test:tooling": "node --test scripts/check-boundaries.test.mjs scripts/packaging.test.mjs scripts/hosted.test.mjs scripts/check-changed.test.mjs",
 		"test:packaging": "node --test scripts/packaging.test.mjs",
 		"check:python": "uv run --directory backend/api --no-sync mypy && uv run --directory backend/core --no-sync mypy && uv run --directory backend/workers/state --no-sync mypy",
 		"setup:python": "uv sync --locked --all-packages --extra dev --python 3.14.8",

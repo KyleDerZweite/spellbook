@@ -7,9 +7,11 @@ Installed Python and built web artifacts are explicit inputs, never substituted.
 import asyncio
 import json
 import os
+import shutil
 import signal
 import socket
 import subprocess
+import sys
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import AsyncExitStack, asynccontextmanager
@@ -22,7 +24,6 @@ import httpx2
 import pytest
 from native_inventory import _core_native_helpers
 from psycopg import AsyncConnection
-from psycopg.conninfo import conninfo_to_dict
 from psycopg_pool import AsyncConnectionPool
 from spellbook_core.db import Transaction
 
@@ -32,9 +33,10 @@ from spellbook_api.main import CandidateServer
 
 ROOT = Path(__file__).resolve().parents[3]
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("P02B_SHARED_NATIVE_DATABASE"), reason="Manual exclusive sse lease required"
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Manual assembled-host acceptance requires TEST_DATABASE_URL",
 )
-ORIGIN = os.environ.get("P02B_PUBLIC_ORIGIN", "http://127.0.0.1:5191")
+ORIGIN = "http://127.0.0.1:5191"
 OUT = ROOT / ".local/p02b-shared-integration"
 
 
@@ -64,11 +66,8 @@ class World:
 
 @asynccontextmanager
 async def world() -> AsyncIterator[World]:
-    target = os.environ["P02B_SHARED_NATIVE_DATABASE"]
-    assert target == "sb_py_0e56d611_sse"
     dsn = os.environ["TEST_DATABASE_URL"]
     assert dsn == os.environ["DATABASE_URL"]
-    assert conninfo_to_dict(dsn).get("dbname") == target
     helpers = _core_native_helpers()
     pool: AsyncConnectionPool[Transaction] = AsyncConnectionPool(
         dsn,
@@ -110,12 +109,12 @@ async def process_host(
         VALUE_HISTORY_ENABLED="false",
     )
     if kind == "python":
-        interpreter = Path(os.environ["P02B_INSTALLED_PYTHON"]).absolute()
+        interpreter = Path(sys.executable).absolute()
         assert ROOT not in interpreter.parents
         command = [str(interpreter), "-m", "spellbook_api.main"]
     else:
-        node = os.environ["P02B_NODE_EXECUTABLE"]
-        assert subprocess.check_output([node, "--version"], text=True).strip() == "v26.10.0"
+        node = shutil.which("node")
+        assert node is not None
         command = [node, str(ROOT / "frontend/build/index.js")]
     if kind == "web":
         env = {

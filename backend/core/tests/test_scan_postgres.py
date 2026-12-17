@@ -1,7 +1,6 @@
 """Opt-in Scan SQL acceptance on the existing exclusively leased disposable PG.
 
-Root must assign P02B_SCAN_NATIVE_DATABASE and P02B_INVENTORY_NATIVE_DATABASE to
-the same existing guarded target and inject TEST_DATABASE_URL privately. No service,
+Set TEST_DATABASE_URL to a schema-applied disposable PostgreSQL 18 database. No service,
 DDL or migration ownership is acquired here. Worker/storage integration is separate.
 """
 
@@ -27,14 +26,13 @@ from spellbook_core.mtg.scan import Scan, ScanError, ScanWorker, create_scan
 from spellbook_core.mtg.scan.commit import normalize_commit
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("P02B_SCAN_NATIVE_DATABASE"),
-    reason="Requires explicit exclusive Scan native PG assignment",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 
 @asynccontextmanager
 async def fixture() -> AsyncIterator[tuple[ConnectionPool, Scan, Inventory, Actor, Catalog]]:
-    assert os.environ["P02B_SCAN_NATIVE_DATABASE"] == os.environ["P02B_INVENTORY_NATIVE_DATABASE"]
     async with (
         native_pool() as pool,
         native_catalog(pool),

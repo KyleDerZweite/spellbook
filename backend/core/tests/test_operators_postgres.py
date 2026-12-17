@@ -1,8 +1,7 @@
 """Opt-in operators on an exclusively assigned, empty, already migrated Demo database.
 
-Set SPELLBOOK_OPERATORS_NATIVE_DATABASE to the assigned _demo/_design database
-name and TEST_DATABASE_URL through its protected environment. No schema setup,
-container, lease acquisition, automatic migration or production invocation occurs.
+Set TEST_DATABASE_URL to a disposable database named with a _demo or _design suffix.
+No schema setup, container, lease acquisition or production invocation occurs.
 """
 
 import json
@@ -14,7 +13,6 @@ from uuid import uuid4
 
 import psycopg
 import pytest
-from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from test_operator_fixtures import FIXTURES, small_bundle
@@ -33,17 +31,15 @@ from spellbook_core.operators.local_password import set_local_password
 from spellbook_core.passwords import _derive, hash_password
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("SPELLBOOK_OPERATORS_NATIVE_DATABASE"),
-    reason="Requires an exclusive empty migrated disposable Demo database assignment",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 
 @pytest.fixture
 def database() -> Iterator[tuple[str, Client]]:
     url = os.environ["TEST_DATABASE_URL"]
-    target = os.environ["SPELLBOOK_OPERATORS_NATIVE_DATABASE"]
     require_demo_database(url)
-    assert conninfo_to_dict(url).get("dbname") == target, "Assigned database mismatch"
     with psycopg.connect(url, autocommit=True, row_factory=dict_row) as client:
         assert client.execute("SELECT 1 FROM user_profiles LIMIT 1").fetchone() is None
         assert client.execute("SELECT 1 FROM catalog_generations LIMIT 1").fetchone() is None
@@ -120,7 +116,7 @@ def test_recovery_revokes_all_owned_sessions_and_retains_foreign_data(
         session(client, identifier)
     # Recovery deliberately has no Demo suffix policy, including percent-encoded
     # database paths that connect to the same assigned target.
-    target = os.environ["SPELLBOOK_OPERATORS_NATIVE_DATABASE"]
+    target = url.rsplit("/", 1)[1].split("?", 1)[0]
     recovery_url = url.replace(target, target[:-1] + f"%{ord(target[-1]):02x}")
     for password in ("p" * 12, "😀" * 64):
         assert set_local_password(recovery_url, owner, " Renamed_Owner ", password).endswith(

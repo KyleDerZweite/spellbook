@@ -27,7 +27,6 @@ const environment = {
 	TEST_BROWSING_PERFORMANCE: '1',
 	DATABASE_URL: 'postgres://fixture:example@127.0.0.1/performance_test',
 	TEST_DATABASE_URL: 'postgres://fixture:example@127.0.0.1/performance_test',
-	TEST_PERFORMANCE_DISPOSABLE_DB: 'performance_test',
 	TEST_HTTP_PORT: '5999',
 	APP_ORIGIN: 'http://127.0.0.1:5999',
 	TEST_PERFORMANCE_BUILD_STAMP: '/build/head.txt'
@@ -42,8 +41,6 @@ describe('portable performance target guards', () => {
 	it.each([
 		{ DATABASE_URL: undefined },
 		{ TEST_DATABASE_URL: 'postgres://other/db' },
-		{ TEST_PERFORMANCE_DISPOSABLE_DB: undefined },
-		{ TEST_PERFORMANCE_DISPOSABLE_DB: 'another_database' },
 		{ TEST_HTTP_PORT: undefined },
 		{ TEST_HTTP_PORT: '0' },
 		{ APP_ORIGIN: undefined },

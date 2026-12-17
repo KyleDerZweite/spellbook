@@ -285,7 +285,7 @@ def test_native_tcp_python_component_add_readback_replay_auth_caps_and_failures(
             assert (await client.get(path + "/%FF", headers=bearer)).status_code == 400
             assert (await client.get(path + "/" + str(uuid4()), headers=bearer)).status_code == 404
             assert (
-                await client.post(path + "/bulk", json=payload, headers=bearer)
+                await client.post(path + "/unknown/route", json=payload, headers=bearer)
             ).status_code == 404
             base = json.dumps(
                 {

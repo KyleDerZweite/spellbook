@@ -86,7 +86,7 @@ export const entries = {
 						run: [`${uv} run --no-sync pytest`],
 						// Without the database the publication tests skip, which would read as a pass.
 						requires: {
-							env: 'WORKER_TEST_DATABASE_URL',
+							env: 'TEST_DATABASE_URL',
 							reason: 'Catalog worker tests need a disposable PostgreSQL 18 database'
 						}
 					}

@@ -1,7 +1,6 @@
 """Guarded real Catalog/Inventory import transactions for Root's assigned database.
 
-Uses the existing P02B_INVENTORY_NATIVE_DATABASE guard and fixture cleanup. These
-cases require Root's exclusive api_python lease; ordinary local runs skip them.
+Requires TEST_DATABASE_URL and uses shared fixture cleanup; ordinary runs without it skip.
 """
 
 import asyncio

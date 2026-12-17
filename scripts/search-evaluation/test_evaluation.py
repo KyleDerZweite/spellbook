@@ -15,7 +15,7 @@ class EvaluationTests(unittest.TestCase):
         ]:
             with (
                 self.subTest(url=url),
-                patch.dict("os.environ", {"SEARCH_EVALUATION_DATABASE_URL": url}),
+                patch.dict("os.environ", {"TEST_DATABASE_URL": url}),
                 self.assertRaises(ValueError),
             ):
                 configure()

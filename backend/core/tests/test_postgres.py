@@ -1,8 +1,7 @@
 """Native PostgreSQL transfer for common Core, using an explicitly leased target.
 
-Run with the existing API dev environment, which owns psycopg-pool. Core keeps no
-pool dependency. Set P02B_CORE_NATIVE_DATABASE to the assigned database name and
-TEST_DATABASE_URL through that lease's protected environment before selecting this file.
+Run with the API dev environment, which owns psycopg-pool. Core keeps no pool
+dependency. Set TEST_DATABASE_URL before selecting this file.
 """
 
 import asyncio
@@ -18,7 +17,6 @@ from uuid import uuid4
 
 import pytest
 from psycopg import AsyncConnection
-from psycopg.conninfo import conninfo_to_dict
 from psycopg.errors import LockNotAvailable, ReadOnlySqlTransaction
 from psycopg.types.json import Jsonb
 
@@ -30,7 +28,8 @@ from spellbook_core.mtg.catalog import create_catalog, read_transaction_catalog_
 from spellbook_core.mtg.errors import CatalogPrintingNotFoundError
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("P02B_CORE_NATIVE_DATABASE"), reason="Requires exclusive native PG lease"
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -51,10 +50,7 @@ async def _schema_signature(tx: Transaction) -> list[tuple[object, ...]]:
 
 @asynccontextmanager
 async def native_pool() -> AsyncIterator[_Pool]:
-    target = os.environ["P02B_CORE_NATIVE_DATABASE"]
-    assert target == "sb_py_0e56d611_api_python", "Requires the allocated api_python database"
     dsn = os.environ["TEST_DATABASE_URL"]
-    assert conninfo_to_dict(dsn).get("dbname") == target, "Lease target mismatch"
     # Actual Psycopg pool, injected through the same structural port as API lifetime.
     module = pytest.importorskip("psycopg_pool")
     factory = cast(Callable[..., _Pool], module.AsyncConnectionPool)

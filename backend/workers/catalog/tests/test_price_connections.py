@@ -71,9 +71,9 @@ def test_failure_recording_has_a_separate_finite_connection_budget():
 def test_actual_postgres_io_deadline_closes_transport():
     import os
 
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
+    url = os.environ.get("TEST_DATABASE_URL")
     if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL for actual PostgreSQL I/O")
+        pytest.skip("Set TEST_DATABASE_URL for actual PostgreSQL I/O")
     start = time.monotonic()
     connection = connect(url, start + 0.2, 10)
     with pytest.raises(psycopg.OperationalError), connection:
@@ -92,9 +92,9 @@ def test_actual_postgres_failure_status_query_is_bounded_and_rolls_back():
     from worker.optional_publication import OptionalPricePublisher
     from worker.price_artifacts import PriceLimits
 
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
+    url = os.environ.get("TEST_DATABASE_URL")
     if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL for actual failure-status I/O")
+        pytest.skip("Set TEST_DATABASE_URL for actual failure-status I/O")
     schema = "failure_deadline_" + uuid4().hex
     with psycopg.connect(url, autocommit=True) as admin:
         admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
@@ -165,9 +165,9 @@ def test_actual_postgres_hostname_connection_preserves_host_and_uses_resolved_ad
 
     from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
+    url = os.environ.get("TEST_DATABASE_URL")
     if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL for hostname PostgreSQL setup")
+        pytest.skip("Set TEST_DATABASE_URL for hostname PostgreSQL setup")
     options = conninfo_to_dict(url)
     if options.get("host") not in ("localhost", "127.0.0.1", "::1"):
         pytest.skip("Own PostgreSQL hostname fixture needs loopback")
@@ -265,9 +265,9 @@ def test_actual_postgres_failed_hostname_preserves_numeric_fallback(monkeypatch)
 
     from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
+    url = os.environ.get("TEST_DATABASE_URL")
     if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL for actual multihost PostgreSQL setup")
+        pytest.skip("Set TEST_DATABASE_URL for actual multihost PostgreSQL setup")
     options = conninfo_to_dict(url)
     if options.get("host") not in ("localhost", "127.0.0.1", "::1"):
         pytest.skip("Own multihost PostgreSQL fixture needs loopback")
@@ -311,9 +311,9 @@ def test_actual_postgres_orders_resolution_and_native_auth_fallback(monkeypatch,
 
     from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
+    url = os.environ.get("TEST_DATABASE_URL")
     if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL for ordered native PostgreSQL setup")
+        pytest.skip("Set TEST_DATABASE_URL for ordered native PostgreSQL setup")
     options = conninfo_to_dict(url)
     if options.get("host") not in ("localhost", "127.0.0.1", "::1"):
         pytest.skip("Own ordered PostgreSQL fixture needs loopback")

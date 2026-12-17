@@ -24,8 +24,8 @@ from spellbook_core.mtg.models import CardDocument
 
 ROOT = Path(__file__).resolve().parents[3]
 NATIVE = pytest.mark.skipif(
-    not os.environ.get("P02B_INVENTORY_NATIVE_DATABASE"),
-    reason="Requires exclusive api_python lease",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 

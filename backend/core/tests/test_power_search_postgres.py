@@ -15,7 +15,8 @@ from spellbook_core.models import Actor
 from spellbook_core.mtg.power_search import create_power_search
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("SPELLBOOK_DOMAIN_TEST_DATABASE"), reason="Requires disposable PG"
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 

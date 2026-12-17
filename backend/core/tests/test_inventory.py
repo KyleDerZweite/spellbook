@@ -18,7 +18,6 @@ from unittest.mock import AsyncMock, create_autospec, patch
 from uuid import uuid4
 
 import pytest
-from psycopg.conninfo import conninfo_to_dict
 from psycopg.types.json import Jsonb
 
 from spellbook_core.auth import SessionAuth, create_session_auth, hash_session_token
@@ -46,8 +45,8 @@ PRINTINGS: list[CardDocument] = json.loads((ROOT / "backend/scripts/demo/cards.j
 CARD = PRINTINGS[0]
 ACTOR = Actor("unit-account", "unit", "", "", "")
 NATIVE = pytest.mark.skipif(
-    not os.environ.get("P02B_INVENTORY_NATIVE_DATABASE"),
-    reason="Requires exclusive api_python lease",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 
@@ -284,10 +283,7 @@ class _Pool(ConnectionPool, Protocol):
 
 @asynccontextmanager
 async def native_pool() -> AsyncIterator[_Pool]:
-    target = os.environ["P02B_INVENTORY_NATIVE_DATABASE"]
-    assert target == "sb_py_0e56d611_api_python"
     dsn = os.environ["TEST_DATABASE_URL"]
-    assert conninfo_to_dict(dsn).get("dbname") == target
     module = pytest.importorskip("psycopg_pool")
     pool = cast(Callable[..., _Pool], module.AsyncConnectionPool)(
         dsn,

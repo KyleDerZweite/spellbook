@@ -8,7 +8,6 @@ from uuid import uuid4
 
 import psycopg
 import pytest
-from psycopg.conninfo import conninfo_to_dict
 from spellbook_core.operators import OperatorError
 from spellbook_core.operators.demo import require_demo_database
 from spellbook_core.passwords import _derive
@@ -99,8 +98,8 @@ def test_source_fixture_location_is_canonical() -> None:
 
 
 @pytest.mark.skipif(
-    not os.environ.get("SPELLBOOK_OPERATORS_NATIVE_DATABASE"),
-    reason="Requires an exclusive empty migrated disposable Demo database assignment",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 def test_real_password_cli_stdin_update_and_revocation(
     monkeypatch: pytest.MonkeyPatch,
@@ -108,7 +107,6 @@ def test_real_password_cli_stdin_update_and_revocation(
 ) -> None:
     url = os.environ["TEST_DATABASE_URL"]
     require_demo_database(url)
-    assert conninfo_to_dict(url).get("dbname") == os.environ["SPELLBOOK_OPERATORS_NATIVE_DATABASE"]
     owner = str(uuid4())
     with psycopg.connect(url, autocommit=True) as client:
         assert client.execute("SELECT 1 FROM user_profiles LIMIT 1").fetchone() is None

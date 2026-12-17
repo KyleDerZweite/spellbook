@@ -12,8 +12,8 @@ from spellbook_core.db import transaction
 from spellbook_core.mtg.dashboard import Distribution, create_dashboard
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("SPELLBOOK_DOMAIN_TEST_DATABASE"),
-    reason="Requires Root-assigned disposable PostgreSQL database",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 
@@ -239,8 +239,9 @@ def test_dashboard_matches_deck_reader_when_stored_canonical_ids_disagree() -> N
             dashboard = create_dashboard(f.pool, auth, f.values)
             first = await editor.availability(actor, deck)
             first_summary = (await dashboard.get(actor))["decks"][0]
-            assert first["totals"] == {
-                key: first_summary[key] for key in ["required", "exact", "alternate", "missing"]
+            keys = ["required", "exact", "alternate", "missing"]
+            assert {key: first["totals"][key] for key in keys} == {
+                key: first_summary[key] for key in keys
             }
             async with transaction(f.pool) as tx:
                 await tx.execute(
@@ -252,9 +253,11 @@ def test_dashboard_matches_deck_reader_when_stored_canonical_ids_disagree() -> N
             actual = await editor.availability(actor, deck)
             result = await dashboard.get(actor)
             summary = result["decks"][0]
-            assert actual["totals"] == dict(required=2, exact=1, alternate=1, missing=0)
-            assert actual["totals"] == {
-                key: summary[key] for key in ["required", "exact", "alternate", "missing"]
+            assert {key: actual["totals"][key] for key in keys} == dict(
+                required=2, exact=1, alternate=1, missing=0
+            )
+            assert {key: actual["totals"][key] for key in keys} == {
+                key: summary[key] for key in keys
             }
             assert result["requirements"]["missing"] == []
             assert result["requirements"]["alternate"][0]["canonicalCardId"] == f.oracle

@@ -1,11 +1,7 @@
-"""Real Inventory/Groups journeys against an exclusively leased api_python database.
+"""Real Inventory/Groups journeys against a disposable schema-applied database.
 
-After loading the protected api_python environment and claiming its lease, run:
-P02B_INVENTORY_NATIVE_DATABASE=sb_py_0e56d611_api_python \
-    uvx --from uv==0.12.23 uv run --directory backend/core --no-sync pytest -q \
-    tests/test_inventory_groups_postgres.py
-Without the native guard these cases skip. The shared helpers own fixture cleanup.
-Expected behavior follows Node inventory/read.ts and inventory/mutations.ts.
+Set TEST_DATABASE_URL to run these cases; otherwise they skip. The shared helpers
+own fixture cleanup.
 """
 
 import asyncio
@@ -37,10 +33,8 @@ from spellbook_core.mtg.errors import (
 
 @pytest.fixture(autouse=True)
 def native_database_guard() -> None:
-    target = os.environ.get("P02B_INVENTORY_NATIVE_DATABASE")
-    if not target:
-        pytest.skip("Requires exclusive api_python lease and protected test environment")
-    assert target == "sb_py_0e56d611_api_python"
+    if not os.environ.get("TEST_DATABASE_URL"):
+        pytest.skip("Requires TEST_DATABASE_URL for PostgreSQL tests")
 
 
 def test_csv_exports_all_owned_entries_with_exact_printing_details_and_box_names() -> None:

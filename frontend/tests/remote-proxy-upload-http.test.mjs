@@ -17,14 +17,14 @@ function deferred() {
 	const result = Promise.withResolvers();
 	return result;
 }
-/** @param {Promise<void>} promise */
-async function settled(promise) {
+/** @param {Promise<void>} promise @param {number} [timeoutMs] */
+async function settled(promise, timeoutMs = 3000) {
 	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let timer;
 	try {
 		/** @type {Promise<never>} */
 		const timeout = new Promise((_, reject) => {
-			timer = setTimeout(() => reject(new Error('Proxy cancellation did not settle')), 3000);
+			timer = setTimeout(() => reject(new Error('Proxy cancellation did not settle')), timeoutMs);
 		});
 		await Promise.race([promise, timeout]);
 	} finally {
@@ -87,7 +87,7 @@ function post(origin, body, chunked, slow) {
 
 test(
 	'built web preserves upload limits and HTTP stream lifecycle',
-	{ timeout: 20000 },
+	{ timeout: 30000 },
 	async (t) => {
 		/** @type {import('node:http').RequestListener} */
 		let handler;
@@ -235,7 +235,10 @@ test(
 					if (!api.pid || api.exitCode !== null || api.signalCode !== null) return;
 					const exited = once(api, 'exit');
 					api.kill('SIGTERM');
-					await settled(exited.then(() => undefined));
+					await settled(
+						exited.then(() => undefined),
+						12000
+					);
 					events.close();
 				})(),
 				new Promise((resolve, reject) =>

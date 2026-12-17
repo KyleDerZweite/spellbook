@@ -1,7 +1,7 @@
 """Disposable PostgreSQL functional scenarios. Root owns database assignment/execution.
 
-Select explicitly with SPELLBOOK_DOMAIN_TEST_DATABASE and TEST_DATABASE_URL pointing
-at that same already-migrated disposable sb_* database. This suite starts no services.
+Set TEST_DATABASE_URL to a disposable, schema-applied PostgreSQL 18 database.
+This suite starts no services.
 """
 
 import asyncio
@@ -15,7 +15,6 @@ from uuid import uuid4
 
 import pytest
 from psycopg import AsyncConnection
-from psycopg.conninfo import conninfo_to_dict
 from psycopg.types.json import Jsonb
 
 from spellbook_core.auth import create_session_auth, hash_session_token
@@ -27,8 +26,8 @@ from spellbook_core.mtg.valuation_query import Document, valuation_query
 from spellbook_core.mtg.value_history import LEASE_KEY, capture_value_history
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("SPELLBOOK_DOMAIN_TEST_DATABASE"),
-    reason="Requires Root-assigned disposable PostgreSQL database",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 
@@ -58,12 +57,7 @@ class Fixture:
 
 @asynccontextmanager
 async def native_fixture() -> AsyncIterator[Fixture]:
-    target = os.environ["SPELLBOOK_DOMAIN_TEST_DATABASE"]
-    assert target.startswith("sb_") and len(target) > 3, (
-        "Requires an assigned disposable sb_* target"
-    )
     dsn = os.environ["TEST_DATABASE_URL"]
-    assert conninfo_to_dict(dsn).get("dbname") == target, "Disposable target mismatch"
     module = pytest.importorskip("psycopg_pool")
     factory = cast(Callable[..., NativePool], module.AsyncConnectionPool)
     pool = factory(dsn, open=False, min_size=0, max_size=4, timeout=2.0)

@@ -11,7 +11,6 @@ import pytest
 from fastapi.testclient import TestClient
 from http_helpers import operations
 from psycopg import sql
-from psycopg.conninfo import conninfo_to_dict
 from spellbook_core.auth import hash_session_token
 from spellbook_core.errors import AuthError
 from spellbook_core.passwords import hash_password
@@ -55,10 +54,8 @@ def snapshot(connection: psycopg.Connection[Any]) -> dict[str, list[Any]]:
 @pytest.fixture
 def demo_database() -> Iterator[tuple[str, psycopg.Connection[Any]]]:
     database = os.getenv("TEST_DATABASE_URL")
-    expected_database = os.getenv("DEMO_READ_ONLY_TEST_DATABASE")
-    if not database or not expected_database:
-        pytest.skip("Requires an explicitly assigned, migrated disposable PostgreSQL database")
-    assert conninfo_to_dict(database).get("dbname") == expected_database
+    if not database:
+        pytest.skip("Requires TEST_DATABASE_URL for PostgreSQL tests")
 
     with psycopg.connect(database, autocommit=True) as connection:
         assert not connection.execute(

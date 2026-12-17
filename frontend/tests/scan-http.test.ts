@@ -8,14 +8,7 @@ import { fixtureAuthRequest } from './fixtures/http-auth.ts';
 import { ensureDeckCatalogFixture } from './deck-catalog-fixture.ts';
 
 const url = process.env.DATABASE_URL;
-if (
-	!url ||
-	url !== process.env.TEST_DATABASE_URL ||
-	new URL(url).pathname !==
-		'/' +
-			(process.env.TEST_SCAN_DATABASE_NAME ??
-				(process.env.CI ? 'spellbook_test' : 'spellbook_scan_contracts_07_20261007'))
-)
+if (!url || url !== process.env.TEST_DATABASE_URL)
 	throw new Error('Scan HTTP assigned disposable database guard failed');
 const origin = httpTestOrigin();
 const pool = new pg.Pool({ connectionString: url });

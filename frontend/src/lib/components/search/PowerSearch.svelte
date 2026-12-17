@@ -3,7 +3,6 @@
 	const language = useLanguage();
 	import { Command, Dialog } from 'bits-ui';
 	import { onMount, tick, untrack } from 'svelte';
-	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import { authState } from '#lib/auth/state.svelte.ts';
 	import { workspaceSavedState } from '#lib/saved-state/workspace.svelte.ts';
@@ -90,8 +89,7 @@
 				event.altKey ||
 				event.shiftKey ||
 				event.isComposing ||
-				event.key.toLowerCase() !== 'k' ||
-				page.url.pathname.startsWith('/__search-evaluation')
+				event.key.toLowerCase() !== 'k'
 			)
 				return;
 			// Leave existing dialogs and in-flight card writes with their owning controls.

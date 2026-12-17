@@ -22,14 +22,12 @@ def configure():
         if "=" in line and not line.startswith("#"):
             key, value = line.split("=", 1)
             os.environ.setdefault(key, value)
-    url = os.environ.get("SEARCH_EVALUATION_DATABASE_URL", "")
+    url = os.environ.get("TEST_DATABASE_URL", "")
     parsed = urlparse(url)
     if parsed.hostname not in {"127.0.0.1", "localhost"} or not parsed.path.startswith(
         "/spellbook_search_eval_"
     ):
-        raise ValueError(
-            "Set SEARCH_EVALUATION_DATABASE_URL to the assigned loopback evaluation DB"
-        )
+        raise ValueError("Set TEST_DATABASE_URL to the assigned loopback evaluation DB")
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     return url
 

@@ -11,7 +11,6 @@ from uuid import uuid4
 
 import pytest
 from psycopg import AsyncConnection
-from psycopg.conninfo import conninfo_to_dict
 
 from spellbook_core import saved_state as module
 from spellbook_core.auth import SessionAuth, create_session_auth, hash_session_token
@@ -421,10 +420,7 @@ class NativePool(ConnectionPool, Protocol):
 @asynccontextmanager
 async def native() -> AsyncIterator[tuple[SavedState, NativePool, Transaction, Actor, str]]:
     """Test-only listener/consumer. This is not production lifetime evidence."""
-    target = os.environ["P02B_SAVED_STATE_NATIVE_DATABASE"]
-    assert target == "sb_py_0e56d611_api_python"
     dsn = os.environ["TEST_DATABASE_URL"]
-    assert conninfo_to_dict(dsn).get("dbname") == target
     pool_factory = cast(
         Callable[..., NativePool], pytest.importorskip("psycopg_pool").AsyncConnectionPool
     )
@@ -481,8 +477,8 @@ async def native() -> AsyncIterator[tuple[SavedState, NativePool, Transaction, A
 
 
 @pytest.mark.skipif(
-    not os.environ.get("P02B_SAVED_STATE_NATIVE_DATABASE"),
-    reason="Requires root-allocated serial api_python lease",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 def test_native_commit_rollback_triggers_and_final_revocation() -> None:
     async def scenario() -> None:
@@ -579,8 +575,8 @@ async def native_blocked(fixture: Transaction) -> None:
 
 
 @pytest.mark.skipif(
-    not os.environ.get("P02B_SAVED_STATE_NATIVE_DATABASE"),
-    reason="Requires root-allocated serial api_python lease",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 def test_native_barrier_loss_stale_generation_and_cancellation_settlement() -> None:
     async def scenario() -> None:
@@ -642,8 +638,8 @@ def test_native_barrier_loss_stale_generation_and_cancellation_settlement() -> N
 
 
 @pytest.mark.skipif(
-    not os.environ.get("P02B_SAVED_STATE_NATIVE_DATABASE"),
-    reason="Requires root-allocated serial api_python lease",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 def test_native_closed_pool_authority_failure_fences_before_recovery_signal() -> None:
     async def scenario() -> None:

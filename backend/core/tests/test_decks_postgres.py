@@ -1,7 +1,7 @@
 """Opt-in real Deck journeys; Root supplies an exact disposable assignment.
 
-Set DECK_NATIVE_DATABASE to Root's assigned database name and TEST_DATABASE_URL to
-that exact already-migrated database. No services, migrations or worker leases run.
+Set TEST_DATABASE_URL to a schema-applied disposable PostgreSQL 18 database.
+No services, migrations or worker leases run.
 The fixture changes only its own accounts and Catalog generation, restores the
 original Catalog pointer, and fails closed if another publisher changes it.
 """
@@ -32,8 +32,8 @@ from spellbook_core.mtg.errors import DeckNotFoundError, DescriptionConflictErro
 from spellbook_core.mtg.models import CardDocument
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("DECK_NATIVE_DATABASE"),
-    reason="Requires Root's explicit disposable Deck PostgreSQL assignment",
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 
@@ -58,14 +58,11 @@ class Fixture:
 
 @asynccontextmanager
 async def fixture() -> AsyncIterator[Fixture]:
-    target = os.environ["DECK_NATIVE_DATABASE"]
-    assert target.startswith(("sb_", "spellbook_test")), "Assigned disposable target required"
     dsn = os.environ["TEST_DATABASE_URL"]
     try:
-        parameters = conninfo_to_dict(dsn)
+        conninfo_to_dict(dsn)
     except Exception:
-        raise AssertionError("Invalid protected test database configuration") from None
-    assert parameters.get("dbname") == target, "Exact Root assignment mismatch"
+        raise AssertionError("Invalid TEST_DATABASE_URL configuration") from None
     if os.environ.get("DATABASE_URL"):
         assert os.environ["DATABASE_URL"] == dsn, "DATABASE_URL must match the assigned target"
     module = pytest.importorskip("psycopg_pool")

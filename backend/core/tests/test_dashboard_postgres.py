@@ -14,7 +14,8 @@ from spellbook_core.mtg.inventory_value import create_inventory_values
 from spellbook_core.mtg.valuation import create_valuation
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("P02B_CORE_NATIVE_DATABASE"), reason="Requires exclusive native PG lease"
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 
 
@@ -107,6 +108,8 @@ def test_dashboard_real_aggregates_deck_allocation_and_account_isolation() -> No
                     "catalogCardId": commander,
                     "name": "Stored Commander",
                     "imageUri": "https://example.test/commander.jpg",
+                    "artCrop": None,
+                    "colorIdentity": None,
                 }
             ]
             assert (
@@ -145,7 +148,7 @@ def test_commander_previews_are_bounded_stored_and_account_scoped() -> None:
             foreign_actor = await auth.validate_session(foreign_token)
             assert actor and foreign_actor
             own_deck, foreign_deck = str(uuid4()), str(uuid4())
-            expected: list[dict[str, str]] = []
+            expected: list[dict[str, str | None]] = []
             async with transaction(pool) as tx:
                 for owner, deck_id in [(account, own_deck), (foreign_account, foreign_deck)]:
                     await tx.execute(
@@ -175,7 +178,13 @@ def test_commander_previews_are_bounded_stored_and_account_scoped() -> None:
                         )
                         if owner == account and index in (1, 2):
                             expected.append(
-                                {"catalogCardId": printing_id, "name": name, "imageUri": image}
+                                {
+                                    "catalogCardId": printing_id,
+                                    "name": name,
+                                    "imageUri": image,
+                                    "artCrop": None,
+                                    "colorIdentity": None,
+                                }
                             )
             dashboard = create_dashboard(
                 pool, auth, create_inventory_values(pool, create_valuation(pool, auth))

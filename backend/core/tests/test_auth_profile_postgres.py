@@ -30,7 +30,8 @@ from spellbook_core.profile import create_profile
 from spellbook_core.qr import QrAuthError, Redemption, Requester
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("P02B_CORE_NATIVE_DATABASE"), reason="Requires exclusive native PG lease"
+    not os.environ.get("TEST_DATABASE_URL"),
+    reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 PASSWORD = "functional-original-password"
 
