@@ -1,17 +1,13 @@
 from __future__ import annotations
 
 import json
-import os
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-from uuid import uuid4
 
 import httpx
 import psycopg
 import pytest
-from psycopg import sql
-from psycopg.conninfo import make_conninfo
 
 from worker.catalog import CatalogPublisher
 from worker.config import WorkerConfig, load_config
@@ -334,109 +330,87 @@ def test_sync_reference_decks_disabled_and_failure_isolation(tmp_path):
     publisher.publish_source.assert_called_once_with("local_dec", [])
 
 
-def test_reference_deck_publisher_postgres_roundtrip_and_pruning(tmp_path):
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL to run PostgreSQL reference deck tests")
-
-    schema = "worker_refdeck_test_" + uuid4().hex
-    drizzle = Path(__file__).parents[3] / "drizzle"
+def test_reference_deck_publisher_postgres_roundtrip_and_pruning(tmp_path, schema_database):
+    scoped, _ = schema_database
     fixtures = Path(__file__).parent / "fixtures"
 
-    with psycopg.connect(url, autocommit=True) as admin:
-        admin.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public")
-        admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
-        scoped = make_conninfo(url, options=f"-csearch_path={schema},public")
-        try:
-            with psycopg.connect(scoped) as conn:
-                for migration_name in (
-                    "0006_postgres_catalog.sql",
-                    "0015_scryfall_prices.sql",
-                    "0031_reference_decks.sql",
-                ):
-                    conn.execute(
-                        (drizzle / migration_name).read_text().replace('"public".', f'"{schema}".')
-                    )
+    card = json.loads((fixtures / "normal_card.json").read_text())
+    bulk_path = tmp_path / "cards.jsonl"
+    bulk_path.write_text(json.dumps(card), encoding="utf-8")
+    CatalogPublisher(scoped).publish(
+        bulk_path,
+        BulkDataInfo(
+            "all_cards",
+            "fixture://catalog",
+            "2026-11-26T00:00:00Z",
+            bulk_path.stat().st_size,
+        ),
+    )
 
-            card = json.loads((fixtures / "normal_card.json").read_text())
-            bulk_path = tmp_path / "cards.jsonl"
-            bulk_path.write_text(json.dumps(card), encoding="utf-8")
-            CatalogPublisher(scoped).publish(
-                bulk_path,
-                BulkDataInfo(
-                    "all_cards",
-                    "fixture://catalog",
-                    "2026-11-26T00:00:00Z",
-                    bulk_path.stat().st_size,
-                ),
-            )
+    dec_root = tmp_path / "decks"
+    (dec_root / "modern").mkdir(parents=True)
+    (dec_root / "modern" / "sample.dec").write_text(
+        f"// Name: Sample Deck\n4 {card['name']}\nSB: 2 {card['name']}\n",
+        encoding="utf-8",
+    )
+    source = LocalDecDeckSource(dec_root)
+    publisher = ReferenceDeckPublisher(scoped)
+    published = publisher.publish_source("local_dec", source.fetch_decks(MTG_FORMATS))
+    assert published == 1
 
-            dec_root = tmp_path / "decks"
-            (dec_root / "modern").mkdir(parents=True)
-            (dec_root / "modern" / "sample.dec").write_text(
-                f"// Name: Sample Deck\n4 {card['name']}\nSB: 2 {card['name']}\n",
-                encoding="utf-8",
-            )
-            source = LocalDecDeckSource(dec_root)
-            publisher = ReferenceDeckPublisher(scoped)
-            published = publisher.publish_source("local_dec", source.fetch_decks(MTG_FORMATS))
-            assert published == 1
+    with psycopg.connect(scoped) as conn:
+        deck_row = conn.execute(
+            "SELECT id, name, format FROM reference_decks WHERE source = 'local_dec'"
+        ).fetchone()
+        assert deck_row is not None
+        assert deck_row[1:] == ("Sample Deck", "modern")
+        card_rows = conn.execute(
+            "SELECT oracle_id::text, role, quantity FROM reference_deck_cards "
+            "WHERE reference_deck_id = %s ORDER BY role",
+            (deck_row[0],),
+        ).fetchall()
+        assert card_rows == [
+            (card["oracle_id"], "main", 4),
+            (card["oracle_id"], "sideboard", 2),
+        ]
+        status_row = conn.execute(
+            "SELECT last_status, deck_count FROM reference_deck_sources "
+            "WHERE source = 'local_dec'"
+        ).fetchone()
+        assert status_row == ("ok", 1)
 
-            with psycopg.connect(scoped) as conn:
-                deck_row = conn.execute(
-                    "SELECT id, name, format FROM reference_decks WHERE source = 'local_dec'"
-                ).fetchone()
-                assert deck_row is not None
-                assert deck_row[1:] == ("Sample Deck", "modern")
-                card_rows = conn.execute(
-                    "SELECT oracle_id::text, role, quantity FROM reference_deck_cards "
-                    "WHERE reference_deck_id = %s ORDER BY role",
-                    (deck_row[0],),
-                ).fetchall()
-                assert card_rows == [
-                    (card["oracle_id"], "main", 4),
-                    (card["oracle_id"], "sideboard", 2),
-                ]
-                status_row = conn.execute(
-                    "SELECT last_status, deck_count FROM reference_deck_sources "
-                    "WHERE source = 'local_dec'"
-                ).fetchone()
-                assert status_row == ("ok", 1)
+    # Failed resolution preserves previously published decks.
+    unresolved = [
+        RawReferenceDeck(
+            source="local_dec",
+            external_id="modern/broken.dec",
+            name="Broken",
+            format="modern",
+            cards=(RawDeckCard("Card Not In Catalog", 4, "main"),),
+        )
+    ]
+    with pytest.raises(ValueError, match="resolved cleanly"):
+        publisher.publish_source("local_dec", unresolved)
+    with psycopg.connect(scoped) as conn:
+        assert (
+            conn.execute(
+                "SELECT count(*) FROM reference_decks WHERE source = 'local_dec'"
+            ).fetchone()[0]
+            == 1
+        )
 
-            # Failed resolution preserves previously published decks.
-            unresolved = [
-                RawReferenceDeck(
-                    source="local_dec",
-                    external_id="modern/broken.dec",
-                    name="Broken",
-                    format="modern",
-                    cards=(RawDeckCard("Card Not In Catalog", 4, "main"),),
-                )
-            ]
-            with pytest.raises(ValueError, match="resolved cleanly"):
-                publisher.publish_source("local_dec", unresolved)
-            with psycopg.connect(scoped) as conn:
-                assert (
-                    conn.execute(
-                        "SELECT count(*) FROM reference_decks WHERE source = 'local_dec'"
-                    ).fetchone()[0]
-                    == 1
-                )
+    # Re-publishing with an empty list prunes stale decks for that source.
+    assert publisher.publish_source("local_dec", []) == 0
+    with psycopg.connect(scoped) as conn:
+        assert (
+            conn.execute(
+                "SELECT count(*) FROM reference_decks WHERE source = 'local_dec'"
+            ).fetchone()[0]
+            == 0
+        )
 
-            # Re-publishing with an empty list prunes stale decks for that source.
-            assert publisher.publish_source("local_dec", []) == 0
-            with psycopg.connect(scoped) as conn:
-                assert (
-                    conn.execute(
-                        "SELECT count(*) FROM reference_decks WHERE source = 'local_dec'"
-                    ).fetchone()[0]
-                    == 0
-                )
-
-            # Missing active Catalog generation fails before publishing.
-            with psycopg.connect(scoped) as conn:
-                conn.execute("UPDATE catalog_state SET active_generation = NULL WHERE id = 1")
-            with pytest.raises(RuntimeError, match="Active Catalog generation"):
-                publisher.publish_source("local_dec", [])
-        finally:
-            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+    # Missing active Catalog generation fails before publishing.
+    with psycopg.connect(scoped) as conn:
+        conn.execute("UPDATE catalog_state SET active_generation = NULL WHERE id = 1")
+    with pytest.raises(RuntimeError, match="Active Catalog generation"):
+        publisher.publish_source("local_dec", [])

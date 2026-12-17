@@ -21,7 +21,7 @@ pytestmark = pytest.mark.skipif(
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_installed_migrator_operators_and_assets_from_external_cwd(tmp_path: Path) -> None:
+def test_installed_db_operators_and_assets_from_external_cwd(tmp_path: Path) -> None:
     uv = shutil.which("uvx")
     assert uv is not None
     environment = {
@@ -117,9 +117,9 @@ def test_installed_migrator_operators_and_assets_from_external_cwd(tmp_path: Pat
         "spellbook-demo-account",
     ):
         assert run(str(installed / "bin" / command), "--help").returncode == 0
-    cli = str(installed / "bin/spellbook-migrate")
+    cli = str(installed / "bin/spellbook-db")
     assert run(cli, "--help").returncode == 0
-    missing = run(cli, check=False)
+    missing = run(cli, "apply", check=False)
     assert missing.returncode == 2 and "DATABASE_URL is required" in missing.stderr
     assert missing.stdout == ""
     script = tmp_path / "check_installed.py"
@@ -131,8 +131,8 @@ from importlib.resources import files
 from importlib.util import find_spec
 from pathlib import Path
 import spellbook_api, spellbook_core
-from spellbook_api import migrate as cli
-from spellbook_core.migrations import read_migrations
+from spellbook_api import db as cli
+from spellbook_core.schema import read_schema
 from spellbook_core.operators.fixtures import verify_bundle, load_precon, legacy_inventory
 from spellbook_api.operators import local_password, seed, replace_inventory
 from spellbook_api.operators.common import fixture_directory
@@ -174,9 +174,9 @@ finally:
     asyncio.run(lifetime.close())
 directory = cli._default_directory()
 assert '/site-packages/' in str(directory)
-migrations = read_migrations(directory)
-print(json.dumps({str(p.relative_to(directory)): hashlib.sha256(p.read_bytes()).hexdigest()
-                 for p in directory.rglob('*') if p.is_file()}, sort_keys=True))
+schema_files = read_schema(directory)
+print(json.dumps({p.relative_to(directory).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                 for p in directory.glob('*.sql')}, sort_keys=True))
 for module in (local_password, seed, replace_inventory):
     assert '/site-packages/' in module.__file__
 fixtures = fixture_directory()
@@ -190,29 +190,26 @@ print(json.dumps({p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in fixtures.iterdir() if p.is_file()}, sort_keys=True))
 @contextmanager
 def connection(*args, **kwargs):
-    assert kwargs == dict(autocommit=True, connect_timeout=10)
+    assert kwargs == dict(connect_timeout=10)
     yield object()
 seen = []
-def no_op(connection, assets):
-    assert read_migrations(assets) == migrations
+def no_op(connection, assets, *, reset=False):
+    assert read_schema(assets) == schema_files and not reset
     seen.append(assets)
-    return ()
+    return 'current'
 cli.psycopg.connect = connection
-cli.migrate = no_op
+cli.apply = no_op
 os.environ['DATABASE_URL'] = 'postgresql://fixture/unused'
-assert cli.main([]) == 0
+assert cli.main(['apply']) == 0
 assert seen == [directory]
-assert cli.main(['--migrations-dir', str(directory)]) == 0
-assert seen == [directory, directory]
 """)
     output = run(python, str(script)).stdout.splitlines()
     expected = {
-        str(path.relative_to(ROOT / "backend/drizzle")): hashlib.sha256(
+        path.relative_to(ROOT / "backend/schema").as_posix(): hashlib.sha256(
             path.read_bytes()
         ).hexdigest()
-        for path in (ROOT / "backend/drizzle").rglob("*")
-        if path.is_file()
+        for path in (ROOT / "backend/schema").glob("*.sql")
     }
     assert json.loads(output[0]) == expected
     assert json.loads(output[1]) == operator_assets
-    assert output[2:] == ["Migrations are up to date."] * 2
+    assert output[2:] == ["Schema is up to date."]

@@ -1,4 +1,4 @@
-"""Bundle canonical schema, migration and operator assets without a checked-in copy."""
+"""Bundle canonical schema and operator assets without a checked-in copy."""
 
 from pathlib import Path
 from typing import Any
@@ -17,7 +17,7 @@ class CustomBuildHook(BuildHookInterface):
                 root.parent.parent / "contracts/openapi.json",
                 "openapi.json",
             ),
-            (root / "src/spellbook_api/drizzle", root.parent / "drizzle", "drizzle"),
+            (root / "src/spellbook_api/schema", root.parent / "schema", "schema"),
         ]
         for filename in (
             "cards.json",

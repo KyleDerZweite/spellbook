@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 const forbidden = [
 	'@spellbook/backend',
 	'/backend/src/',
-	'drizzle-orm',
 	'node:crypto',
 	'DATABASE_URL',
 	'local_credentials',

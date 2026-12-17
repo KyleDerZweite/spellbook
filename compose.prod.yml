@@ -28,7 +28,7 @@ services:
     command:
       - /bin/sh
       - -ec
-      - /app/backend/api/.venv/bin/spellbook-migrate; if [ "$$DEMO_MODE" = true ]; then /app/backend/api/.venv/bin/spellbook-demo-seed; fi
+      - /app/backend/api/.venv/bin/spellbook-db apply; if [ "$$DEMO_MODE" = true ]; then /app/backend/api/.venv/bin/spellbook-demo-seed; fi
     image: ${HOSTED_DB_MIGRATE_IMAGE:-localhost/spellbook-unselected-db-migrate:unselected}
     pull_policy: never
     profiles: [application]

@@ -20,7 +20,7 @@ services:
     build:
       context: .
       dockerfile: backend/api/Dockerfile
-    command: ['/app/backend/api/.venv/bin/spellbook-migrate']
+    command: ['/app/backend/api/.venv/bin/spellbook-db', 'apply']
     environment:
       DATABASE_URL: postgres://${DEV_POSTGRES_USER:-spellbook}:${DEV_POSTGRES_PASSWORD:?Set DEV_POSTGRES_PASSWORD for Development}@postgres:5432/${DEV_POSTGRES_DB:-spellbook_dev}
     depends_on:

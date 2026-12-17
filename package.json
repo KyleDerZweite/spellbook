@@ -29,7 +29,7 @@
 		"test:packaging": "node --test scripts/packaging.test.mjs",
 		"check:python": "uv run --directory backend/api --no-sync mypy && uv run --directory backend/core --no-sync mypy && uv run --directory backend/workers/state --no-sync mypy",
 		"setup:python": "uv sync --locked --all-packages --extra dev --python 3.14.8",
-		"db:migrate": "uv run --package spellbook-api --no-sync spellbook-migrate",
+		"db:apply": "uv run --package spellbook-api --no-sync spellbook-db apply",
 		"operator:password": "uv run --package spellbook-api --no-sync spellbook-operator-password",
 		"demo:seed": "uv run --package spellbook-api --no-sync spellbook-demo-seed",
 		"demo:replace-inventory": "uv run --package spellbook-api --no-sync spellbook-demo-replace-inventory",

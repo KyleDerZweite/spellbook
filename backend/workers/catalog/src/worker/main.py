@@ -47,7 +47,7 @@ def wait_for_database(publisher: CatalogPublisher, max_retries: int = 20) -> Non
         if attempt < max_retries:
             time.sleep(delay)
             delay = min(delay * 2, 30.0)
-    raise RuntimeError("Catalog database migrations are not ready")
+    raise RuntimeError("Catalog database schema is not ready")
 
 
 def sync_catalog(

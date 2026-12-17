@@ -1,5 +1,4 @@
 import json
-import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
@@ -8,8 +7,6 @@ from uuid import UUID, uuid4
 
 import psycopg
 import pytest
-from psycopg import sql
-from psycopg.conninfo import make_conninfo
 
 from worker.catalog import PUBLISH_LOCK, CatalogPublisher
 from worker.scryfall import BulkDataInfo
@@ -18,27 +15,9 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture
-def publisher():
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL to run PostgreSQL publication integration tests")
-    schema = "worker_test_" + uuid4().hex
-    migration = next((Path(__file__).parents[3] / "drizzle").glob("0006*.sql"))
-    with psycopg.connect(url, autocommit=True) as admin:
-        admin.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public")
-        admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
-        scoped = make_conninfo(url, options=f"-csearch_path={schema},public")
-        try:
-            with psycopg.connect(scoped) as conn:
-                conn.execute(
-                    (Path(__file__).parents[3] / "drizzle/0015_scryfall_prices.sql")
-                    .read_text()
-                    .replace('"public".', f'"{schema}".')
-                )
-                conn.execute(migration.read_text().replace('"public".', f'"{schema}".'))
-            yield CatalogPublisher(scoped)
-        finally:
-            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+def publisher(schema_database):
+    scoped, _ = schema_database
+    yield CatalogPublisher(scoped)
 
 
 def snapshot(tmp_path, *, version=1, cards=None):

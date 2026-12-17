@@ -80,7 +80,8 @@ test('direct standalone resolves without .env, tunnel, Demo, providers or publis
 		if (name !== 'postgres') assert.equal(service.environment?.DEMO_MODE ?? 'false', 'false');
 	}
 	assert.deepEqual(model.services['db-migrate'].command, [
-		'/app/backend/api/.venv/bin/spellbook-migrate'
+		'/app/backend/api/.venv/bin/spellbook-db',
+		'apply'
 	]);
 	assert.equal(model.services.api.environment.SCAN_STORAGE_DRIVER, undefined);
 	assert.equal(model.services.api.network_mode, 'service:frontend');
@@ -149,7 +150,7 @@ test('hosted Demo config preserves services, immutable tags, private volumes and
 	}
 	assert.match(
 		model.services['db-migrate'].command[2],
-		/spellbook-migrate; if.*DEMO_MODE.*spellbook-demo-seed/
+		/spellbook-db apply; if.*DEMO_MODE.*spellbook-demo-seed/
 	);
 	assert.deepEqual(model.services.frontend.networks.ingress.aliases, ['spellbook-demo-web']);
 	assert.equal(model.networks.ingress.name, 'spellbook-prod-ingress');

@@ -79,10 +79,10 @@ async def native_fixture() -> AsyncIterator[Fixture]:
     seeded = False
     try:
         async with transaction(pool) as tx:
-            # Validate the existing schema; this test never runs a migrator or DDL.
+            # Validate the existing schema; this test never applies DDL.
             assert (
-                await valuation_query(tx, "SELECT count(*) FROM drizzle.__drizzle_migrations", [])
-            )[0][0] == 27
+                await valuation_query(tx, "SELECT to_regclass('public.inventory_value_days')", [])
+            )[0][0] == "inventory_value_days"
             backup["catalog"] = await valuation_query(
                 tx,
                 "SELECT active_generation,previous_generation FROM catalog_state WHERE id=1",

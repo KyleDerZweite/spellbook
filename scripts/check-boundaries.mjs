@@ -6,8 +6,7 @@ import { builtinModules } from 'node:module';
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const platformModules = new Set(builtinModules.map((name) => name.replace(/^node:/, '')));
-const persistence =
-	/^(pg|pg-pool|drizzle-orm|drizzle-kit|@aws-sdk\/client-s3|bcrypt|bcryptjs|argon2|scrypt-js)(\/|$)/;
+const persistence = /^(pg|pg-pool|@aws-sdk\/client-s3|bcrypt|bcryptjs|argon2|scrypt-js)(\/|$)/;
 
 function files(directory) {
 	if (!existsSync(directory)) return [];
@@ -200,9 +199,7 @@ export function checkBoundaries(root = repository) {
 				rule = 'contracts-safe';
 			const directPersistence =
 				persistence.test(specifier) ||
-				/\/node_modules\/(pg|pg-pool|drizzle-orm|drizzle-kit|bcrypt|bcryptjs|argon2|scrypt-js)\//.test(
-					target
-				) ||
+				/\/node_modules\/(pg|pg-pool|bcrypt|bcryptjs|argon2|scrypt-js)\//.test(target) ||
 				target === 'frontend/src/lib/server/db/client.ts' ||
 				target === 'frontend/src/lib/server/db/schema.ts';
 			if (file.startsWith('frontend/') && !browser && (directPersistence || backend))

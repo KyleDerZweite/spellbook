@@ -1,12 +1,8 @@
 import json
-import os
 from pathlib import Path
-from uuid import uuid4
 
 import psycopg
 import pytest
-from psycopg import sql
-from psycopg.conninfo import make_conninfo
 
 from worker.catalog import CatalogPublisher
 from worker.optional_prices import CardmarketAdapter, MTGJSONAdapter
@@ -18,35 +14,8 @@ pytestmark = pytest.mark.usefixtures("price_evaluation_clock")
 
 
 @pytest.fixture
-def public_database():
-    url = os.environ.get("WORKER_TEST_DATABASE_URL")
-    if not url:
-        pytest.skip("Set WORKER_TEST_DATABASE_URL for real publication evidence")
-    schema = "optional_test_" + uuid4().hex
-    with psycopg.connect(url, autocommit=True) as admin:
-        admin.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
-        scoped = make_conninfo(url, options=f"-csearch_path={schema},public")
-        try:
-            with psycopg.connect(scoped) as conn:
-                for name in (
-                    "0006_postgres_catalog.sql",
-                    "0015_scryfall_prices.sql",
-                    "0017_optional_prices.sql",
-                ):
-                    conn.execute(
-                        (Path(__file__).parents[3] / "drizzle" / name)
-                        .read_text()
-                        .replace('"public".', f'"{schema}".')
-                    )
-                conn.execute(
-                    "CREATE TABLE catalog_oracle_facts(generation_id uuid REFERENCES "
-                    "catalog_generations(id) ON DELETE CASCADE,printing_id uuid,raw_oracle_id "
-                    "uuid,types text[],keywords text[],transform_version integer,PRIMARY "
-                    "KEY(generation_id,printing_id))"
-                )
-            yield scoped
-        finally:
-            admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+def public_database(schema_database):
+    yield schema_database[0]
 
 
 def test_optional_complete_null_replaces_current_without_touching_baseline(

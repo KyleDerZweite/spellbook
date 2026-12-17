@@ -47,14 +47,13 @@ def database() -> Iterator[tuple[str, Client]]:
     with psycopg.connect(url, autocommit=True, row_factory=dict_row) as client:
         assert client.execute("SELECT 1 FROM user_profiles LIMIT 1").fetchone() is None
         assert client.execute("SELECT 1 FROM catalog_generations LIMIT 1").fetchone() is None
-        ledger = client.execute(
-            "SELECT hash,created_at FROM drizzle.__drizzle_migrations ORDER BY created_at"
-        ).fetchall()
-        journal = json.loads(
-            (Path(__file__).resolve().parents[2] / "drizzle/meta/_journal.json").read_bytes()
-        )
-        assert len(ledger) == len(journal["entries"]), (
-            "Requires the complete existing migrated schema"
+        schema_counts = client.execute(
+            "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public') AS tables,"
+            "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace"
+            " WHERE n.nspname='public') AS functions"
+        ).fetchone()
+        assert schema_counts == {"tables": 41, "functions": 33}, (
+            "Requires the complete declarative schema"
         )
         try:
             yield url, client
@@ -69,9 +68,11 @@ def database() -> Iterator[tuple[str, Client]]:
             client.execute("DELETE FROM catalog_generations")
             assert (
                 client.execute(
-                    "SELECT hash,created_at FROM drizzle.__drizzle_migrations ORDER BY created_at"
-                ).fetchall()
-                == ledger
+                    "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public') AS tables,"
+                    "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n"
+                    " ON n.oid=p.pronamespace WHERE n.nspname='public') AS functions"
+                ).fetchone()
+                == schema_counts
             )
 
 

@@ -3,7 +3,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.12.23 /uv /uvx /bin/
 WORKDIR /app
 COPY backend/core/ backend/core/
 COPY backend/api/ backend/api/
-COPY backend/drizzle/ backend/drizzle/
+COPY backend/schema/ backend/schema/
 COPY backend/scripts/demo/cards.json \
      backend/scripts/demo/upgrades-unleashed.json \
      backend/scripts/demo/catalog-default-en-20261102.manifest.json \

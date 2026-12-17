@@ -1,1 +1,0 @@
-ALTER TABLE "user_profiles" ADD COLUMN "artwork_id" text DEFAULT 'grove' NOT NULL;

@@ -302,31 +302,21 @@ async def native_pool() -> AsyncIterator[_Pool]:
         async with transaction(pool, read_only=True) as tx:
             before = await (
                 await tx.execute(
-                    "SELECT hash,created_at::text FROM "
-                    "drizzle.__drizzle_migrations ORDER BY created_at"
+                    "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public'),"
+                    "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n"
+                    " ON n.oid=p.pronamespace WHERE n.nspname='public')"
                 )
             ).fetchall()
-            journal = json.loads((ROOT / "backend/drizzle/meta/_journal.json").read_text())
-            assert before == [
-                (
-                    hashlib.sha256(
-                        (ROOT / "backend/drizzle" / (e["tag"] + ".sql")).read_bytes()
-                    ).hexdigest(),
-                    str(e["when"]),
-                )
-                for e in journal["entries"]
-            ]
         yield pool
         async with transaction(pool, read_only=True) as tx:
-            assert (
-                await (
-                    await tx.execute(
-                        "SELECT hash,created_at::text FROM "
-                        "drizzle.__drizzle_migrations ORDER BY created_at"
-                    )
-                ).fetchall()
-                == before
-            )
+            after = await (
+                await tx.execute(
+                    "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public'),"
+                    "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n"
+                    " ON n.oid=p.pronamespace WHERE n.nspname='public')"
+                )
+            ).fetchall()
+            assert after == before
     finally:
         await pool.close()
 

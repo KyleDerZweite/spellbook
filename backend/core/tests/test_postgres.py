@@ -7,7 +7,6 @@ TEST_DATABASE_URL through that lease's protected environment before selecting th
 
 import asyncio
 import copy
-import hashlib
 import json
 import os
 from collections.abc import AsyncIterator, Callable
@@ -41,9 +40,11 @@ class _Pool(ConnectionPool, Protocol):
     async def close(self, timeout: float = 5.0) -> None: ...
 
 
-async def _ledger(tx: Transaction) -> list[tuple[object, ...]]:
+async def _schema_signature(tx: Transaction) -> list[tuple[object, ...]]:
     cursor = await tx.execute(
-        "SELECT hash,created_at::text FROM drizzle.__drizzle_migrations ORDER BY created_at"
+        "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public'),"
+        "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace"
+        " WHERE n.nspname='public')"
     )
     return await cursor.fetchall()
 
@@ -61,23 +62,12 @@ async def native_pool() -> AsyncIterator[_Pool]:
     await pool.open()
     try:
         async with transaction(pool, read_only=True) as tx:
-            before = await _ledger(tx)
+            before = await _schema_signature(tx)
             version = await (await tx.execute("SHOW server_version_num")).fetchone()
             assert version and int(str(version[0])) // 10000 == 18
-            journal = json.loads((ROOT / "backend/drizzle/meta/_journal.json").read_text())
-            expected = [
-                (
-                    hashlib.sha256(
-                        (ROOT / "backend/drizzle" / (entry["tag"] + ".sql")).read_bytes()
-                    ).hexdigest(),
-                    str(entry["when"]),
-                )
-                for entry in journal["entries"]
-            ]
-            assert before == expected
         yield pool
         async with transaction(pool, read_only=True) as tx:
-            assert await _ledger(tx) == before
+            assert await _schema_signature(tx) == before
     finally:
         await pool.close()
 

@@ -71,7 +71,7 @@ def test_missing_source_fails(tmp_path, clients):
 def test_readiness_retries_and_fails_without_continuing(sleep):
     publisher = MagicMock()
     publisher.health_check.return_value = False
-    with pytest.raises(RuntimeError, match="migrations"):
+    with pytest.raises(RuntimeError, match="schema"):
         wait_for_database(publisher, max_retries=3)
     assert [call.args[0] for call in sleep.call_args_list] == [1, 2]
 

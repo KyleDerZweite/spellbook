@@ -12,7 +12,6 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from typing import Protocol, cast
 from uuid import uuid4
 
@@ -23,7 +22,6 @@ from psycopg.types.json import Jsonb
 from spellbook_core.auth import SessionAuth, create_session_auth, hash_session_token
 from spellbook_core.db import ConnectionPool, transaction
 from spellbook_core.errors import ActorError, RequestConflictError
-from spellbook_core.migrations import read_migrations, validate_ledger
 from spellbook_core.models import Actor
 from spellbook_core.mtg.catalog import Catalog, create_catalog
 from spellbook_core.mtg.decks import Decks, create_decks
@@ -82,13 +80,6 @@ async def fixture() -> AsyncIterator[Fixture]:
     now = datetime.now(UTC)
     try:
         async with transaction(pool) as tx:
-            migrations = read_migrations(Path(__file__).resolve().parents[2] / "drizzle")
-            ledger = await (
-                await tx.execute(
-                    "SELECT id,hash,created_at FROM drizzle.__drizzle_migrations ORDER BY id"
-                )
-            ).fetchall()
-            assert validate_ledger(migrations, ledger) == len(migrations)
             backup = await (
                 await tx.execute(
                     "SELECT active_generation,previous_generation "
