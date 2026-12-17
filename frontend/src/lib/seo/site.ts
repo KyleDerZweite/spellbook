@@ -28,7 +28,7 @@ export const PUBLIC_METADATA_PAGES = [
 ] as const;
 
 export const PUBLIC_INDEXABLE_PATHS = PUBLIC_METADATA_PAGES.map((page) => page.path);
-export const ROBOTS_DISALLOWED_PATHS = ['/auth/', '/mtg/', '/api/'];
+export const ROBOTS_DISALLOWED_PATHS = ['/auth/', '/design-system', '/mtg/', '/api/'];
 
 export interface PageMetadataInput {
 	origin: string;

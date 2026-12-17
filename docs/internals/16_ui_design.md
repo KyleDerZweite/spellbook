@@ -1,7 +1,7 @@
 # UI design direction
 
 - Status: Canonical
-- Last Reviewed: 2026-12-12
+- Last Reviewed: 2026-12-17
 - Source of Truth: accepted product requirements, application components, selected logo and
   component choices
 - Update Triggers:
@@ -9,6 +9,7 @@
   - Deck Builder, type sections, related Tokens, portable exchange and price presentation
   - Search color formulas, Colorless, NOT and AND combinations, and power-user search
   - Workspace, landing, navigation, account controls, typography, artwork and brand identity
+  - Slate & Signal experimental palette, font roles and the /design-system documentation route
   - Shared components, icons, spacing grid, target sizes, toolbar alignment, contrast, responsive
     behavior and accessibility
   - Continuous Lazy browsing, Card dialogs, mobile bottom sheets and Inventory toolbar behavior
@@ -45,6 +46,22 @@ Kyle accepted the current Home and Settings design on 2026-10-06. Use these area
 the remaining workspaces. A subsequent targeted follow-up replaces the profile-card frame with the
 regular transparent assets loaded by [CardCraft](https://mtg-card-maker.herokuapp.com/) and supplies
 a clearer Demo card. Home and the remaining Settings layout retain their accepted design.
+
+## Slate & Signal design system (experimental)
+
+On 2026-12-17 Kyle requested a more modern, professional and developer/agent-friendly website
+direction without the proposed gold accent. The experimental Slate & Signal branch keeps the
+graphite neutral structure and Marcellus display face, moves the working interface from monospace to
+IBM Plex Sans, reserves IBM Plex Mono for data, codes and technical metadata, and replaces gold with
+one signal-blue accent for primary actions, active states and focus rings. Mana, rarity, charts and
+status keep their semantic colors; Cardstation is intentionally unchanged in this branch.
+
+The public `/design-system` route documents the live tokens, typography, layout, components, usage
+rules and agent rules using the shared stylesheet. It is excluded from indexing through
+`X-Robots-Tag`, page metadata and a `Disallow` entry in `robots.txt`, and it is not listed in the
+sitemap. Legacy `--color-gold*` variable and class aliases resolve to the signal-blue palette so
+that existing components keep working while new work uses primary/ring tokens. Update the route
+whenever shared tokens, components or layout rules change.
 
 ## Current refinement direction
 

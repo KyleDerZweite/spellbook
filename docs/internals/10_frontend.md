@@ -1,12 +1,13 @@
 # Frontend
 
 - Status: Canonical
-- Last Reviewed: 2026-12-12
+- Last Reviewed: 2026-12-17
 - Source of Truth: code, accepted design requirements and upstream runtime documentation
 - Update Triggers:
   - Website shell and presentation:
     - Website language selection, bundled translations and locale formatting.
     - Routes, authentication, public landing, responsive layout and typography.
+    - Design system documentation route, Slate & Signal tokens and font roles.
     - Shared controls, component choices and development review controls.
     - PWA installation, updates, cache policy, QR presentation and camera cleanup.
     - Client-side IndexedDB Scryfall card image LRU cache and Settings clear control.
@@ -211,11 +212,14 @@ retains query, filters, catalog cache and result position across those transitio
 controls and results to both hosts. Opening Search on the full route focuses its existing workspace.
 The deck editor retains its separate contextual search.
 
-Shared application tokens use the selected Marcellus display face with a serif fallback and IBM Plex
-Mono interface face with monospace fallbacks. Marcellus remains provisional, but only an explicit
-user instruction may change the selected heading font; agents must not replace it autonomously. Font
-selectors, optional comparison font loading and the `font` and `uiFont` query overrides are removed.
-[Design direction](16_ui_design.md) owns the accepted content and visual requirements.
+Shared application tokens use the selected Marcellus display face with a serif fallback, IBM Plex
+Sans for the working interface and body copy, and IBM Plex Mono for data, codes and technical
+metadata. Marcellus remains provisional, but only an explicit user instruction may change the
+selected heading font; agents must not replace it autonomously. The `/design-system` route documents
+the shared tokens, components, layout and agent rules; it is public but excluded from indexing and
+disallowed in `robots.txt`. Font selectors, optional comparison font loading and the `font` and
+`uiFont` query overrides are removed. [Design direction](16_ui_design.md) owns the accepted content
+and visual requirements.
 
 The synchronous `static/theme.js` bootstrap owns theme preference, local storage, system appearance
 changes, and browser theme color. It runs before page content to avoid a mismatched initial palette.

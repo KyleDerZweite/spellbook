@@ -18,7 +18,7 @@
 		document.documentElement.classList.toggle('light', !dark);
 		document
 			.querySelector('meta[name="theme-color"]')
-			?.setAttribute('content', dark ? '#101010' : '#fafafa');
+			?.setAttribute('content', dark ? '#0d1014' : '#f5f7fa');
 		window.dispatchEvent(new Event('spellbook:theme-changed'));
 	}
 	window.addEventListener('spellbook:set-theme', (event) => {
