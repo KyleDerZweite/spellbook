@@ -50,9 +50,9 @@ export default defineConfig(({ mode, command }) => {
 							configureServer(server: ViteDevServer) {
 								if (server.httpServer)
 									attachCardstationWsProxy(
-									server.httpServer as Parameters<typeof attachCardstationWsProxy>[0],
-									dev.API_INTERNAL_URL
-								);
+										server.httpServer as Parameters<typeof attachCardstationWsProxy>[0],
+										dev.API_INTERNAL_URL
+									);
 							}
 						}
 					]

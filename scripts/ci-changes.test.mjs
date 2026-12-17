@@ -503,11 +503,7 @@ test('application consumers retain automatic checks', () => {
 test('JavaScript manifests do not run unrelated Python suites', () => {
 	for (const path of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'])
 		assert.deepEqual(classifyPaths([path]), app, path);
-	assert.deepEqual(
-		classifyPaths(['.node-version']),
-		{ ...app, mobile: true },
-		'.node-version'
-	);
+	assert.deepEqual(classifyPaths(['.node-version']), { ...app, mobile: true }, '.node-version');
 });
 
 test('Python-only API/core changes and shared contracts select Python checks', () => {

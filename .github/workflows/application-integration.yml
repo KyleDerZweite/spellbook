@@ -66,7 +66,7 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_operators_demo
           SPELLBOOK_OPERATORS_NATIVE_DATABASE: spellbook_operators_demo
-        run: .venv/bin/python -m pytest ../core/tests/test_operators_postgres.py
+        run: ../../.venv/bin/python -m pytest ../core/tests/test_operators_postgres.py
       - name: Start the actual Scan worker scaffold
         run: |
           uv run --project ../backend/workers/scan --no-sync uvicorn scan_worker.main:app --host 127.0.0.1 --port 5227 > ../.scan-worker-test.log 2>&1 &
@@ -84,12 +84,12 @@ jobs:
         working-directory: backend/api
         env:
           DECK_NATIVE_DATABASE: spellbook_test
-        run: .venv/bin/python -m pytest ../core/tests/test_decks_postgres.py
+        run: ../../.venv/bin/python -m pytest ../core/tests/test_decks_postgres.py
       - name: Shared Demo API read-only PostgreSQL coverage
         working-directory: backend/api
         env:
           DEMO_READ_ONLY_TEST_DATABASE: spellbook_test
-        run: .venv/bin/python -m pytest tests/test_demo_read_only.py
+        run: ../../.venv/bin/python -m pytest tests/test_demo_read_only.py
       - run: pnpm test:http
       - run: pnpm test:scan
       - run: pnpm test:sync

@@ -14,11 +14,8 @@ spellbook-state-worker = "spellbook_state.main:main"
 [project.optional-dependencies]
 dev = ["mypy==2.4.1", "pytest==9.2.0", "ruff==0.17.6"]
 
-[tool.uv]
-required-version = ">=0.12.23,<0.14"
-
 [tool.uv.sources]
-spellbook-core = { path = "../../core" }
+spellbook-core = { workspace = true }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/spellbook_state"]

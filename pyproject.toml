@@ -1,0 +1,11 @@
+[tool.uv]
+required-version = ">=0.12.23,<0.14"
+
+[tool.uv.workspace]
+members = [
+    "backend/core",
+    "backend/api",
+    "backend/workers/state",
+    "backend/workers/catalog",
+    "backend/workers/scan",
+]

@@ -345,7 +345,7 @@ export async function startHttpApplication(
 		apiOrigin,
 		cwd,
 		options.apiEntrypoint ??
-			fileURLToPath(new URL('../../backend/api/.venv/bin/spellbook-api', import.meta.url)),
+			fileURLToPath(new URL('../../.venv/bin/spellbook-api', import.meta.url)),
 		{
 			...process.env,
 			APP_ORIGIN: origin,
@@ -385,9 +385,7 @@ export async function startHttpApplication(
 /** This fixture owns a real independent scheduler, with installed Python and no fallback. */
 export async function startStateWorker(): Promise<ChildProcess> {
 	const child = spawn(
-		fileURLToPath(
-			new URL('../../backend/workers/state/.venv/bin/spellbook-state-worker', import.meta.url)
-		),
+		fileURLToPath(new URL('../../.venv/bin/spellbook-state-worker', import.meta.url)),
 		[],
 		{
 			env: process.env,

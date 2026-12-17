@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "spellbook-scan-worker"
 version = "0.1.0"
-requires-python = ">=3.12"
+requires-python = ">=3.14.8,<3.15"
 dependencies = [
     "fastapi>=0.165.2",
     "orjson>=3.13.0",
@@ -27,7 +27,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py314"
 line-length = 99
 
 [tool.ruff.lint]

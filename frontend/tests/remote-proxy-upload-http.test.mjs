@@ -111,7 +111,7 @@ test(
 		);
 		const apiOrigin = `http://127.0.0.1:${address.port}`;
 		const api = spawn(
-			fileURLToPath(new URL('../../backend/api/.venv/bin/python', import.meta.url)),
+			fileURLToPath(new URL('../../.venv/bin/python', import.meta.url)),
 			[fileURLToPath(new URL('./fixtures/proxy-api.py', import.meta.url))],
 			{
 				env: { ...process.env, API_PORT: String(address.port) },
