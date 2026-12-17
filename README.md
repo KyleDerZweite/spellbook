@@ -17,6 +17,10 @@
   <img src=".github/readme/hero.webp" alt="Spellbook web and mobile overview" width="100%" />
 </p>
 
+> **Pre-1.0 breaking changes:** Spellbook is unreleased. APIs, configuration, stored data and
+> development tooling may change at any commit without compatibility shims or migration history.
+> Reset disposable development data with `just db-reset`.
+
 Spellbook keeps track of the cards you actually own. Search the Scryfall catalog, record the exact
 Printings in your Inventory, sort them into physical Boxes, build decks, and see what you are
 missing. Terms like Printing, Inventory and Box have exact meanings, see the
@@ -38,7 +42,25 @@ rely on it.
 
 ## Quick Start
 
-You need Podman and podman-compose. No `.env` file or tunnel is needed.
+### Local development
+
+Requirements: Node 26.10.0, pnpm 12.8.1, Python 3.14.8, uv 0.12.23, `just`, and PostgreSQL 18
+binaries (`initdb`, `pg_ctl`, `psql`, `createdb`) on `PATH`.
+
+```sh
+just setup      # install Node and Python workspace dependencies
+just dev        # worktree-local PostgreSQL, API, state worker and Vite dev server
+just dev-web    # Vite HMR only, no Python or PostgreSQL required
+just test-db    # disposable PostgreSQL 18 database suites
+```
+
+`just dev` stores its state in gitignored `.local/dev/` and selects free loopback ports. Optional
+flags: `--catalog`, `--scan` and `--demo`. Stop it with `just dev-stop`; reset the schema explicitly
+with `just db-reset`. See `just --list` for all recipes.
+
+### Container self-hosting
+
+You need Podman and podman-compose. No `.env` file is needed.
 
 1. Start the stack:
 
@@ -51,61 +73,14 @@ You need Podman and podman-compose. No `.env` file or tunnel is needed.
    empty.
 
    ```sh
-   podman-compose -f compose.yml --profile catalog run --rm worker
+   podman-compose -f compose.yml --profile catalog run --rm catalog
    ```
 
-4. Stop the stack. Your data stays.
-
-   ```sh
-   podman-compose -f compose.yml down
-   ```
+4. Optional: enable the Scan worker profile with `--profile scan`. Stop the stack with
+   `podman-compose -f compose.yml down`. Your data stays.
 
 Ports, storage and recovery:
 [Deployment](docs/operations/00_development_and_deployment.md#standalone-self-hosting).
-
-## Develop
-
-| Task                                       | Command              |
-| ------------------------------------------ | -------------------- |
-| Install dependencies (Node, Python)        | `pnpm run setup`     |
-| Start the development app                  | `pnpm dev`           |
-| Stop it and keep its data                  | `pnpm dev:stop`      |
-| Check what you changed                     | `pnpm check:changed` |
-| Run core lint, type, unit and Python tests | `pnpm check:all`     |
-
-- **Without** a root `.env`: runs a separate local project at `http://localhost:3000`.
-- **With** a root `.env`: runs configured Development through its Newt tunnel.
-- Development uses normal accounts. It has no Demo seed or reset.
-
-Details:
-[Development startup](docs/operations/00_development_and_deployment.md#stable-server-site-and-optional-development).
-Before a pull request, read [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Hosted Demo and Production
-
-<details>
-<summary>For operators of a hosted instance</summary>
-
-- Use one private root `.env` per checkout, with separate `PROD_*`, `DEMO_*` and `DEV_*` keys from
-  `.env.example`.
-- `compose.prod.yml` owns hosted Demo, Production and the independent stable connector.
-- Start the connector after preparing the external ingress network: `pnpm compose site up`.
-- Demo rollout:
-  1. Set the full `DEMO_IMAGE_REVISION`.
-  2. Build it from a clean checkout: `pnpm compose demo build`.
-  3. Start it: `pnpm compose demo up`.
-- Rollout uses the selected immutable local images and never rebuilds them.
-- The Demo has its own database. Scan images are processed in memory and never stored.
-- The Demo seed loads the bundled Catalog only when no active Catalog exists. Later full imports and
-  private edits survive restarts.
-- Hosted Demo and Production publish no application host port.
-- A new Production installation stays stopped until you explicitly activate it.
-- The hosted Demo follows published images automatically, see
-  [Automatic Demo updates](docs/operations/00_development_and_deployment.md#automatic-demo-updates).
-
-Full guide: [Deployment](docs/operations/00_development_and_deployment.md).
-
-</details>
 
 ## Architecture
 
@@ -138,4 +113,4 @@ Full guide: [Deployment](docs/operations/00_development_and_deployment.md).
 Card data comes from [Scryfall](https://scryfall.com/). UI icons use [Lucide](https://lucide.dev/)
 (`@lucide/svelte`, ISC) and MTG symbols use Mana Font. Optional external deck playtesting links to
 [phase.rs](https://github.com/phase-rs/phase) via standard `.dck` and `.dec` deck exports. Spellbook
-is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+is licensed under the [LICENSE](LICENSE).

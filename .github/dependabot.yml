@@ -29,14 +29,17 @@ updates:
           - minor
           - patch
 
-  # Supported updater tools: docs/operations/02_verification_and_ci.md#dependabot
+  - package-ecosystem: npm
+    directory: '/apps/mobile'
+    schedule:
+      interval: weekly
+      day: monday
+      time: '05:30'
+      timezone: 'UTC'
+    open-pull-requests-limit: 5
+
   - package-ecosystem: uv
-    directories:
-      - '/backend/core'
-      - '/backend/api'
-      - '/backend/workers/state'
-      - '/backend/workers/catalog'
-      - '/backend/workers/scan'
+    directory: '/'
     schedule:
       interval: weekly
       day: monday
@@ -52,3 +55,17 @@ updates:
         dependency-type: production
         update-types:
           - patch
+
+  - package-ecosystem: docker
+    directories:
+      - '/backend/api'
+      - '/backend/workers/state'
+      - '/backend/workers/catalog'
+      - '/backend/workers/scan'
+      - '/frontend'
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 5

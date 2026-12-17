@@ -374,8 +374,7 @@ def test_reference_deck_publisher_postgres_roundtrip_and_pruning(tmp_path, schem
             (card["oracle_id"], "sideboard", 2),
         ]
         status_row = conn.execute(
-            "SELECT last_status, deck_count FROM reference_deck_sources "
-            "WHERE source = 'local_dec'"
+            "SELECT last_status, deck_count FROM reference_deck_sources WHERE source = 'local_dec'"
         ).fetchone()
         assert status_row == ("ok", 1)
 

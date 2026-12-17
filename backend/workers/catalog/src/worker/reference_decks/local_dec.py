@@ -72,7 +72,7 @@ class LocalDecDeckSource:
                     log.warning("Skipping oversized .dec file: %s", path.name)
                     continue
                 text = path.read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError):
+            except OSError, UnicodeDecodeError:
                 log.warning("Could not read .dec file: %s", path.name)
                 continue
 

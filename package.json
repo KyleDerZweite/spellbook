@@ -11,8 +11,6 @@
 		"setup": "pnpm install && pnpm setup:python",
 		"search:evaluate": "uv run --package spellbook-core --no-sync python scripts/search-evaluation/runner.py",
 		"test:search-evaluation": "uv run --package spellbook-core --no-sync python -m unittest discover -s scripts/search-evaluation -p test_*.py",
-		"check:all": "pnpm lint && pnpm check:boundaries && pnpm check && pnpm --dir frontend test:unit && pnpm test:contracts && pnpm test:tooling && pnpm test:compose",
-		"check:changed": "node scripts/check-changed.mjs",
 		"check:boundaries": "node scripts/check-boundaries.mjs",
 		"test:boundaries": "node --test scripts/check-boundaries.test.mjs",
 		"test:browser": "python scripts/browser-smoke.py",
@@ -23,8 +21,7 @@
 		"build": "uv build --package spellbook-core && uv build --package spellbook-api && uv build --package spellbook-state-worker && pnpm --dir frontend build",
 		"check:client": "node scripts/check-client.mjs",
 		"check": "pnpm check:python && pnpm --dir frontend check",
-		"test:tooling": "node --test scripts/check-boundaries.test.mjs scripts/packaging.test.mjs scripts/hosted.test.mjs scripts/check-changed.test.mjs",
-		"test:packaging": "node --test scripts/packaging.test.mjs",
+		"test:tooling": "node --test scripts/check-boundaries.test.mjs",
 		"check:python": "uv run --directory backend/api --no-sync mypy && uv run --directory backend/core --no-sync mypy && uv run --directory backend/workers/state --no-sync mypy",
 		"setup:python": "uv sync --locked --all-packages --extra dev --python 3.14.8",
 		"db:apply": "uv run --package spellbook-api --no-sync spellbook-db apply",
@@ -32,7 +29,6 @@
 		"demo:seed": "uv run --package spellbook-api --no-sync spellbook-demo-seed",
 		"demo:replace-inventory": "uv run --package spellbook-api --no-sync spellbook-demo-replace-inventory",
 		"demo:account": "uv run --package spellbook-api --no-sync spellbook-demo-account",
-		"compose": "node scripts/compose.mjs",
 		"test:compose": "node --test scripts/compose.test.mjs",
 		"test:contracts": "node --test contracts/tests/*.test.ts"
 	}

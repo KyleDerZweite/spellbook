@@ -132,7 +132,7 @@ def variant_key(identity: dict) -> str | None:
     elif identity["layout"] != "normal" and isinstance(faces, list) and len(faces) >= 2:
         try:
             evidence["faces"] = [uuid(face.get("illustration_id")) for face in faces]
-        except (ValueError, AttributeError):
+        except ValueError, AttributeError:
             return None
     else:
         return None

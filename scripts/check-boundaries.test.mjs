@@ -124,7 +124,7 @@ test('built client check detects backend code and rejects absent output', async 
 test('frontend server rejects persistence through aliases, type imports, dynamic imports and require', () => {
 	for (const statement of [
 		"import type { Pool } from 'pg';",
-		"const db = require('drizzle-orm');",
+		"const db = require('pg-pool');",
 		"const db = import('@spellbook/backend/db/client.ts');",
 		"export * from '#db/schema.ts';"
 	])

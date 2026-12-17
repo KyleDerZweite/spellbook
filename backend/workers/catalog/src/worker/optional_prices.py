@@ -219,7 +219,7 @@ class MTGJSONAdapter:
                     printing = uuid(record.get("identifiers", {}).get("scryfallId"))
                     if record.get("uuid") != key:
                         printing = None
-                except (ValueError, AttributeError):
+                except ValueError, AttributeError:
                     printing = None
                 self.db.execute("INSERT INTO identifiers VALUES (?,?)", (key, printing))
                 self._bounded()

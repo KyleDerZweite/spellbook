@@ -27,11 +27,21 @@ check:
 	cd backend/api && uv run --package spellbook-api --no-sync mypy
 	cd backend/core && uv run --package spellbook-core --no-sync mypy
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync mypy
+	cd backend/api && uv run --package spellbook-api --no-sync ruff check && uv run --package spellbook-api --no-sync ruff format --check
+	cd backend/core && uv run --package spellbook-core --no-sync ruff check && uv run --package spellbook-core --no-sync ruff format --check
+	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync ruff check && uv run --package spellbook-state-worker --no-sync ruff format --check
+	uv sync --locked --package spellbook-worker --extra dev --python 3.14.8
+	cd backend/workers/catalog && uv run --package spellbook-worker --no-sync ruff check && uv run --package spellbook-worker --no-sync ruff format --check
+	uv sync --locked --package spellbook-scan-worker --extra dev --python 3.14.8
+	cd backend/workers/scan && uv run --package spellbook-scan-worker --no-sync ruff check && uv run --package spellbook-scan-worker --no-sync ruff format --check
 	pnpm lint
 	pnpm check:boundaries
 	pnpm --dir frontend check
 
 test:
+	pnpm test:tooling
+	pnpm test:docs
+	pnpm test:contracts
 	pnpm --dir frontend test:unit
 	uv sync --locked --package spellbook-core --extra dev --python 3.14.8
 	cd backend/core && uv run --package spellbook-core --no-sync pytest -q

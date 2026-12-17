@@ -8,45 +8,15 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  changes:
-    name: CI Scope
-    timeout-minutes: 5
-    runs-on: ubuntu-latest
-    outputs:
-      application: ${{ steps.scope.outputs.application }}
-      worker: ${{ steps.scope.outputs.worker }}
-      scan_worker: ${{ steps.scope.outputs.scan_worker }}
-      python_backend: ${{ steps.scope.outputs.python_backend }}
-      state_worker: ${{ steps.scope.outputs.state_worker }}
-      mobile: ${{ steps.scope.outputs.mobile }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - run: node scripts/ci-checks.mjs scope
-      - name: Select affected suites
-        id: scope
-        run: node scripts/ci-changes.mjs
-        env:
-          CI_EVENT_NAME: ${{ github.event_name }}
-          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          CI_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-
-  frontend-lint-unit:
-    name: Application Checks
-    timeout-minutes: 15
-    needs: changes
-    if: needs.changes.outputs.application == 'true'
+  checks:
+    name: Checks and Tests
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -59,38 +29,25 @@ jobs:
           package_json_file: package.json
           cache: true
           cache_dependency_path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pipx install podman-compose==1.6.0
-      - run: node scripts/ci-checks.mjs application
-
-  python-backend:
-    name: Python API/Core
-    timeout-minutes: 15
-    needs: changes
-    if: needs.changes.outputs.python_backend == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
         with:
           version: '0.12.23'
           enable-cache: true
+      - uses: extractions/setup-just@v3
       - run: uv python install 3.14.8
       - name: ICU for Core Combo witness ordering
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev
-      - run: node scripts/ci-checks.mjs python-backend
-        env:
-          CI_SCOPE: ${{ toJSON(needs.changes.outputs) }}
+      - run: just setup
+      - run: just check
+      - run: just test
 
-  worker-tests:
-    name: Python Workers
-    timeout-minutes: 15
-    needs: changes
-    if: needs.changes.outputs.worker == 'true' || needs.changes.outputs.scan_worker == 'true'
+  database:
+    name: Database Tests
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: ${{ needs.changes.outputs.worker == 'true' && 'postgres:18.6-bookworm' || '' }}
+        image: postgres:18.6
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_USER: postgres
@@ -106,26 +63,54 @@ jobs:
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_test
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: package.json
+          cache: true
+          cache_dependency_path: pnpm-lock.yaml
       - uses: astral-sh/setup-uv@v7
         with:
           version: '0.12.23'
           enable-cache: true
+      - uses: extractions/setup-just@v3
       - run: uv python install 3.14.8
-      - run: node scripts/ci-checks.mjs workers
-        env:
-          CI_SCOPE: ${{ toJSON(needs.changes.outputs) }}
+      - name: ICU for Core Combo witness ordering
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev
+      - run: just setup
+      - run: just test-db
 
-  mobile:
-    name: Mobile App
-    timeout-minutes: 15
-    needs: changes
-    if: needs.changes.outputs.mobile == 'true'
+  docker:
+    name: Docker Build Smoke
+    timeout-minutes: 30
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
         with:
-          node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
-      - run: node scripts/ci-checks.mjs mobile
+          fetch-depth: 0
+      - name: Select Docker inputs
+        id: changes
+        run: |
+          if git diff --name-only "${{ github.event.pull_request.base.sha }}...${{ github.sha }}" \
+            | grep -Eq '(^|/)(Dockerfile|\.dockerignore)$|^(pyproject\.toml|uv\.lock|pnpm-lock\.yaml|frontend/package\.json|contracts/package\.json)$'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build images
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          for image in api state catalog scan frontend; do
+            case "$image" in
+              api) file=backend/api/Dockerfile ;;
+              state) file=backend/workers/state/Dockerfile ;;
+              catalog) file=backend/workers/catalog/Dockerfile ;;
+              scan) file=backend/workers/scan/Dockerfile ;;
+              frontend) file=frontend/Dockerfile ;;
+            esac
+            docker build --file "$file" --tag "spellbook-$image:ci" .
+          done

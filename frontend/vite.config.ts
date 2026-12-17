@@ -39,8 +39,9 @@ export default defineConfig(({ mode, command }) => {
 				paths: {
 					origin:
 						dev?.APP_ORIGIN ??
-						(process.env.APP_ORIGIN?.trim() || loadEnv(mode, '.', '').APP_ORIGIN?.trim()) ??
-						undefined
+						(process.env.APP_ORIGIN?.trim() ||
+							loadEnv(mode, '.', '').APP_ORIGIN?.trim() ||
+							undefined)
 				}
 			}),
 			...(dev

@@ -2,7 +2,7 @@
 .git/
 .gitignore
 
-# Development
+# Development and local state
 .vscode/
 .idea/
 *.swp
@@ -11,21 +11,23 @@
 docs/
 research/
 archive/
+.local/
+apps/
+data/
 
 # Environment and secrets
 *.env
 .env*
 
 # Node.js
+node_modules/
 frontend/node_modules/
 frontend/.svelte-kit/
 frontend/build/
 frontend/tests/*
 !frontend/tests/pwa-worker.test.ts
-spacetimedb/node_modules/
-spacetimedb/dist/
-spacetimedb/.cursor/
-spacetimedb/.github/
+contracts/node_modules/
+backend/node_modules/
 
 # Python
 __pycache__/
@@ -38,30 +40,11 @@ venv/
 backend/api/dist/
 backend/core/dist/
 backend/workers/*/dist/
+backend/dist/
 .pytest_cache/
-
-# SpacetimeDB local
-.spacetime/
-spacetime.json
-spacetime.local.json
-spacetimedb/spacetime.local.json
-target/
-
-# Data
-data.ms/
-scryfall/
 *.db
 *.sqlite*
 
 # OS
 .DS_Store
 Thumbs.db
-
-# Workspace packages and isolated local worktrees
-node_modules/
-backend/node_modules/
-backend/dist/
-contracts/node_modules/
-.local/
-.git
-data/
