@@ -549,16 +549,47 @@ async function stopStack() {
 	console.log('Stopped worktree development processes.');
 }
 
-async function resetDatabase() {
+function localDatabaseExists(port, name) {
+	const result = spawnSync(
+		'psql',
+		[
+			'-h',
+			'127.0.0.1',
+			'-p',
+			String(port),
+			'-U',
+			'spellbook',
+			'-d',
+			'postgres',
+			'-Atc',
+			`SELECT 1 FROM pg_database WHERE datname='${name}'`
+		],
+		{ encoding: 'utf8' }
+	);
+	return result.status === 0 && result.stdout.trim() === '1';
+}
+
+async function resetDatabase(args) {
+	for (const arg of args) {
+		if (arg !== '--demo') throw new Error(`Unknown database reset option: ${arg}`);
+	}
 	for (const binary of ['uv', 'pg_ctl', 'initdb']) requireBinary(binary);
 	const pg = await ensurePostgres();
 	syncServerPackages();
 	ensureLocalDatabase(pg.port, 'spellbook_dev');
-	const url = dbUrl(pg.port, 'spellbook_dev');
-	resetSchema(url);
+	resetSchema(dbUrl(pg.port, 'spellbook_dev'));
+	const resetDemo = args.includes('--demo') || localDatabaseExists(pg.port, 'spellbook_dev_demo');
+	if (resetDemo) {
+		ensureLocalDatabase(pg.port, 'spellbook_dev_demo');
+		resetSchema(dbUrl(pg.port, 'spellbook_dev_demo'));
+	}
 	mkdirSync(localDir, { recursive: true });
 	writeFileSync(schemaHashFile, schemaHash() + '\n');
-	console.log('Reset spellbook_dev schema.');
+	console.log(
+		resetDemo
+			? 'Reset spellbook_dev and spellbook_dev_demo schemas.'
+			: 'Reset spellbook_dev schema.'
+	);
 }
 
 function testEnvironment(baseUrl, extra = {}) {
@@ -742,7 +773,7 @@ async function main() {
 	if (command === 'dev') await startStack({ backendOnly: false, args });
 	else if (command === 'dev-backend') await startStack({ backendOnly: true, args });
 	else if (command === 'dev-stop') await stopStack();
-	else if (command === 'db-reset') await resetDatabase();
+	else if (command === 'db-reset') await resetDatabase(args);
 	else if (command === 'test-db') await testDatabase();
 	else throw new Error('Usage: scripts/dev/main.mjs dev|dev-backend|dev-stop|db-reset|test-db');
 }

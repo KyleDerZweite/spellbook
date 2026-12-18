@@ -9,8 +9,6 @@
 	"name": "spellbook",
 	"scripts": {
 		"setup": "pnpm install && pnpm setup:python",
-		"search:evaluate": "uv run --package spellbook-core --no-sync python scripts/search-evaluation/runner.py",
-		"test:search-evaluation": "uv run --package spellbook-core --no-sync python -m unittest discover -s scripts/search-evaluation -p test_*.py",
 		"check:boundaries": "node scripts/check-boundaries.mjs",
 		"test:boundaries": "node --test scripts/check-boundaries.test.mjs",
 		"test:browser": "python scripts/browser-smoke.py",
