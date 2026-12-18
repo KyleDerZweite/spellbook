@@ -127,19 +127,6 @@ export function importableCardCount(preview: ImportPreview | undefined): number 
 	);
 }
 
-export function deckLibraryItemTileHref(url: URL, id: string): string {
-	const next = new URL(url.href);
-	next.searchParams.set('deck', id);
-	next.searchParams.delete('flow');
-	return next.pathname + next.search;
-}
-
-export function deckLibraryPageHref(url: URL, offset: number): string {
-	const next = new URL(url.href);
-	next.searchParams.set('dirPage', String(Math.floor(offset / 200) + 1));
-	return next.pathname + next.search;
-}
-
 export function deckDisplayedView(mounted: boolean, view: 'list' | 'stacks'): 'list' | 'stacks' {
 	return mounted ? view : 'list';
 }
