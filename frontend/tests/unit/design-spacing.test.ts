@@ -23,16 +23,19 @@ describe('design-system spacing grid and target sizes (#427)', () => {
 	});
 
 	it('keeps deck header actions and library toolbar controls separated and aligned', () => {
-		const decksPage = read('routes/mtg/decks/+page.svelte');
-		expect(decksPage).toMatch(/\.deck-picker\s*\{[^}]*align-items:\s*center;[^}]*gap:\s*0\.5rem;/s);
-		expect(decksPage).toMatch(/\.view-controls\s*\{[^}]*gap:\s*0\.5rem;/s);
+		const deckHeader = read('lib/features/decks/DeckWorkspaceHeader.svelte');
+		expect(deckHeader).toMatch(
+			/\.deck-picker\s*\{[^}]*align-items:\s*center;[^}]*gap:\s*0\.5rem;/s
+		);
+		const deckList = read('lib/features/decks/DeckCardListPanel.svelte');
+		expect(deckList).toMatch(/\.view-controls\s*\{[^}]*gap:\s*0\.5rem;/s);
 
-		const deckLibrary = read('lib/components/decks/DeckLibrary.svelte');
-		expect(deckLibrary).toMatch(/\.view-toggle\s*\{[^}]*gap:\s*0\.5rem;/s);
-		expect(deckLibrary).toMatch(
+		const deckLibraryToolbar = read('lib/features/decks/DeckLibraryToolbar.svelte');
+		expect(deckLibraryToolbar).toMatch(/\.view-toggle\s*\{[^}]*gap:\s*0\.5rem;/s);
+		expect(deckLibraryToolbar).toMatch(
 			/\.ownership-filter\s*\{[^}]*align-items:\s*center;[^}]*gap:\s*0\.5rem;/s
 		);
-		expect(deckLibrary).toMatch(/\.directory-controls\s*\{[^}]*gap:\s*0\.75rem;/s);
+		expect(deckLibraryToolbar).toMatch(/\.directory-controls\s*\{[^}]*gap:\s*0\.75rem;/s);
 	});
 
 	it('keeps nav account controls, search overlay actions, and quantity controls on grid', () => {
