@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-FROM python:3.14.8-slim-bookworm AS builder
+FROM python:3.14.11-slim-bookworm AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.12.23 /uv /uvx /bin/
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -12,7 +12,7 @@ COPY backend/workers/state/pyproject.toml backend/workers/state/pyproject.toml
 COPY backend/workers/catalog/pyproject.toml backend/workers/catalog/pyproject.toml
 COPY backend/workers/scan/pyproject.toml backend/workers/scan/pyproject.toml
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --package spellbook-api --no-dev --no-install-workspace --python 3.14.8
+    uv sync --locked --package spellbook-api --no-dev --no-install-workspace --python 3.14.11
 COPY backend/core/src backend/core/src
 COPY backend/api/src backend/api/src
 COPY backend/api/hatch_build.py backend/api/hatch_build.py
@@ -24,9 +24,9 @@ COPY backend/scripts/demo/cards.json \
      backend/scripts/demo/
 COPY contracts/openapi.json contracts/openapi.json
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --package spellbook-api --no-dev --no-editable --python 3.14.8
+    uv sync --locked --package spellbook-api --no-dev --no-editable --python 3.14.11
 
-FROM python:3.14.8-slim-bookworm AS runtime
+FROM python:3.14.11-slim-bookworm AS runtime
 RUN groupadd --gid 10001 spellbook \
     && useradd --uid 10001 --gid spellbook --no-create-home --home-dir /app --shell /usr/sbin/nologin spellbook
 WORKDIR /app
