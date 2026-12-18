@@ -42,7 +42,6 @@ def database() -> Iterator[tuple[str, Client]]:
     require_demo_database(url)
     with psycopg.connect(url, autocommit=True, row_factory=dict_row) as client:
         assert client.execute("SELECT 1 FROM user_profiles LIMIT 1").fetchone() is None
-        assert client.execute("SELECT 1 FROM catalog_generations LIMIT 1").fetchone() is None
         schema_counts = client.execute(
             "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public') AS tables,"
             "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace"
@@ -61,7 +60,9 @@ def database() -> Iterator[tuple[str, Client]]:
             client.execute(
                 "UPDATE catalog_state SET active_generation=NULL,previous_generation=NULL"
             )
-            client.execute("DELETE FROM catalog_generations")
+            # Reuse the verified Demo Catalog generation across tests instead of reinserting 109k
+            # printings each time; legacy setup generations remain per-test fixtures.
+            client.execute("DELETE FROM catalog_generations WHERE source_type <> 'demo-bundle'")
             assert (
                 client.execute(
                     "SELECT (SELECT count(*) FROM pg_tables WHERE schemaname='public') AS tables,"
@@ -161,6 +162,8 @@ def test_seed_rolls_back_catalog_on_late_digest_failure(
     tmp_path: Path,
 ) -> None:
     url, client = database
+    client.execute("DELETE FROM catalog_generations")
+    client.execute("UPDATE catalog_state SET active_generation=NULL,previous_generation=NULL")
     bundle = small_bundle(tmp_path)
     broken = replace(bundle, manifest=replace(bundle.manifest, jsonl_sha256="0" * 64))
     before = snapshot(client)
@@ -225,6 +228,7 @@ def test_full_seed_preserves_edits_validates_reruns_and_explicitly_resets(
     assert client.execute("SELECT username FROM user_profiles").fetchall() == [
         {"username": "demo"}
     ]
+    client.execute("UPDATE catalog_generations SET source_type='demo-bundle'")
 
 
 def test_demo_account_seed_leaves_other_accounts_and_catalog_untouched(

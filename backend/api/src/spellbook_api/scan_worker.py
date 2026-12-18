@@ -12,6 +12,8 @@ import json
 import httpx2
 from spellbook_core.mtg.scan.types import WorkerInput
 
+PROCESS_TIMEOUT_SECONDS = 30.0
+
 
 def _invalid_constant(value: str) -> object:
     raise ValueError("Invalid worker JSON")
@@ -21,14 +23,14 @@ class HttpScanWorker:
     def __init__(self, base_url: str = "http://scan-worker:8080") -> None:
         self._url = base_url.rstrip("/") + "/v1/scan/process"
         self._client = httpx2.AsyncClient(
-            timeout=30.0,
+            timeout=PROCESS_TIMEOUT_SECONDS,
             follow_redirects=True,
             trust_env=False,
             limits=httpx2.Limits(max_connections=16, max_keepalive_connections=4),
         )
 
     async def process(self, input: WorkerInput, image: bytes) -> object:
-        async with asyncio.timeout(30):
+        async with asyncio.timeout(PROCESS_TIMEOUT_SECONDS):
             # Image bytes travel only in this request. No disk, object storage,
             # queue or database is involved in the worker handoff.
             payload = {**input, "imageBase64": base64.b64encode(image).decode("ascii")}
