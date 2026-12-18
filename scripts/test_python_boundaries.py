@@ -87,6 +87,69 @@ class BoundaryTests(unittest.TestCase):
         self.check("backend/api/src/spellbook_api/main.py", "import worker", "api-worker")
         self.check("backend/api/src/spellbook_api/main.py", "import spellbook_state", "api-worker")
 
+    def test_mtg_subdomains_enforce_explicit_dependency_directions(self) -> None:
+        for file, code in (
+            (
+                "backend/core/src/spellbook_core/mtg/catalog.py",
+                "from spellbook_core.mtg.inventory import Inventory",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/inventory/read.py",
+                "from spellbook_core.mtg.decks.read import DeckReads",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/valuation/pricing.py",
+                "from spellbook_core.mtg.inventory import Inventory",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/scan/application.py",
+                "from spellbook_core.mtg.valuation import Valuation",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/models.py",
+                "from spellbook_core.mtg.catalog import Catalog",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/inventory/read.py",
+                "import importlib\nimportlib.import_module('spellbook_core.mtg.scan.application')",
+            ),
+        ):
+            with self.subTest(file=file, code=code):
+                self.check(file, code, "mtg-subdomain")
+        for file, code in (
+            (
+                "backend/core/src/spellbook_core/mtg/inventory/read.py",
+                "from spellbook_core.mtg.catalog import Catalog",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/valuation/pricing.py",
+                "from spellbook_core.mtg.catalog import Catalog",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/decks/read.py",
+                "from spellbook_core.mtg.catalog import Catalog\n"
+                "from spellbook_core.mtg.inventory_query import InventoryQuery\n"
+                "from spellbook_core.mtg.valuation import Valuation",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/scan/application.py",
+                "from spellbook_core.mtg.catalog import Catalog\n"
+                "from spellbook_core.mtg.inventory import Inventory",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/decks/rules/legality.py",
+                "from .commander import _card_key",
+            ),
+            (
+                "backend/core/src/spellbook_core/mtg/dashboard.py",
+                "from spellbook_core.mtg.decks import Decks\n"
+                "from spellbook_core.mtg.inventory_value import InventoryValues\n"
+                "from spellbook_core.mtg.scan import Scan",
+            ),
+        ):
+            with self.subTest(file=file, code=code):
+                self.check(file, code, None)
+
     def test_syntax_errors_fail_closed(self) -> None:
         with self.assertRaises(SyntaxError):
             self.check("backend/core/src/spellbook_core/query.py", "import (", None)

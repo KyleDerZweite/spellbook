@@ -1,37 +1,34 @@
 """Deck mutations and original receipts share one transaction."""
 
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import uuid4
 
 from spellbook_core.auth import SessionAuth
-from spellbook_core.db import ConnectionPool, Transaction, transaction
-from spellbook_core.errors import RequestConflictError, ValidationError
+from spellbook_core.db import ConnectionPool, transaction
+from spellbook_core.errors import RequestConflictError
 from spellbook_core.fingerprint import mutation_fingerprint, serialize_json
 from spellbook_core.models import Actor
 from spellbook_core.mtg.catalog import read_transaction_catalog_printing
+from spellbook_core.mtg.decks.card_operations import Applied, apply_operation, change
 from spellbook_core.mtg.decks.common import (
     authorize_write,
-    boolean,
     card_identity,
-    deck_dto,
     first,
     game,
     normalize_operations,
     read_acknowledgement,
     read_cards,
     require_deck,
-    text,
 )
+from spellbook_core.mtg.decks.deck_records import DeckRecordMutations
 from spellbook_core.mtg.decks.library import advance_deck_library_revision
-from spellbook_core.mtg.decks.models import Change, Deck, DeckAcknowledgement, Document
+from spellbook_core.mtg.decks.models import Change, DeckAcknowledgement, Document
 from spellbook_core.mtg.decks.tokens import (
-    adjust_token,
     calculate_tokens,
     merge_suggestions,
     save_tokens,
 )
-from spellbook_core.mtg.errors import DeckNotFoundError, DescriptionConflictError
+from spellbook_core.mtg.errors import DeckNotFoundError
 from spellbook_core.mtg.models import CardDocument
 from spellbook_core.validation import (
     DECK_SOURCES,
@@ -43,294 +40,17 @@ from spellbook_core.validation import (
     normalize_source,
 )
 
-
-@dataclass
-class Applied:
-    change: Change
-    changed: bool
-    removed: str | None = None
-
-
-def change(row: Document, quantity: int, delta: int) -> Change:
-    return Change(
-        entryId=str(row["id"]),
-        catalogCardId=row["catalog_card_id"],
-        role=row["role"],
-        quantity=quantity,
-        delta=delta,
-    )
+__all__ = [
+    "Applied",
+    "DeckMutations",
+    "apply_operation",
+    "change",
+]
 
 
-async def apply_operation(
-    tx: Transaction,
-    account: str,
-    deck_id: str,
-    operation: Document,
-    now: datetime,
-    resolved: dict[str, CardDocument],
-    floor: int,
-) -> Applied:
-    op = operation["op"]
-    if op == "add":
-        printing = resolved.get(operation["card"]["catalogCardId"])
-        if printing is None:
-            raise ValidationError("Printing not found")
-        identity: Document = dict(card_identity(printing))
-        role = operation.get("role") or "main"
-        before = await first(
-            tx,
-            (
-                "SELECT * FROM deck_cards WHERE deck_id=%s::uuid AND "
-                "catalog_card_id=%s AND role=%s LIMIT 1"
-            ),
-            (deck_id, identity["catalogCardId"], role),
-        )
-        normalize_quantity(before.get("quantity", 0) + operation["quantity"])
-        saved = await first(
-            tx,
-            """INSERT INTO deck_cards(id,account_id,deck_id,game,catalog_card_id,
-            canonical_card_id,name,set_code,image_uri,quantity,role,created_at,updated_at)
-            VALUES(%s::uuid,%s,%s::uuid,'mtg',%s,%s,%s,%s,%s,%s,%s,%s,%s)
-            ON CONFLICT(deck_id,catalog_card_id,role) DO UPDATE SET
-            canonical_card_id=EXCLUDED.canonical_card_id,name=EXCLUDED.name,
-            set_code=EXCLUDED.set_code,image_uri=EXCLUDED.image_uri,
-            quantity=deck_cards.quantity+EXCLUDED.quantity,updated_at=EXCLUDED.updated_at
-            RETURNING *""",
-            (
-                str(uuid4()),
-                account,
-                deck_id,
-                identity["catalogCardId"],
-                identity["canonicalCardId"],
-                identity["name"],
-                identity["setCode"],
-                identity["imageUri"],
-                operation["quantity"],
-                role,
-                now,
-                now,
-            ),
-        )
-        return Applied(
-            change(saved, saved["quantity"], saved["quantity"] - before.get("quantity", 0)),
-            True,
-        )
-    entry = await first(
-        tx,
-        (
-            "SELECT * FROM deck_cards WHERE id=%s::uuid AND "
-            "deck_id=%s::uuid AND account_id=%s LIMIT 1"
-        ),
-        (operation["target"]["entryId"], deck_id, account),
-    )
-    if not entry:
-        raise DeckNotFoundError()
-    if op in ("move", "replace"):
-        identity = dict(
-            catalogCardId=entry["catalog_card_id"],
-            canonicalCardId=entry["canonical_card_id"],
-            name=entry["name"],
-            setCode=entry["set_code"],
-            imageUri=entry["image_uri"],
-        )
-        if op == "replace":
-            printing = resolved.get(operation["catalogCardId"])
-            if printing is None:
-                raise ValidationError("Printing not found")
-            if printing["oracle_id"] != entry["canonical_card_id"]:
-                raise ValidationError("Choose a printing of the same card")
-            identity = dict(card_identity(printing))
-        quantity = operation["quantity"] if op == "replace" else entry["quantity"]
-        role = operation["role"]
-        destination = await first(
-            tx,
-            (
-                "SELECT * FROM deck_cards WHERE deck_id=%s::uuid AND "
-                "catalog_card_id=%s AND role=%s LIMIT 1"
-            ),
-            (deck_id, identity["catalogCardId"], role),
-        )
-        if destination and destination["id"] != entry["id"]:
-            normalize_quantity(destination["quantity"] + quantity)
-            saved = await first(
-                tx,
-                "UPDATE deck_cards SET quantity=%s,updated_at=%s WHERE id=%s::uuid RETURNING *",
-                (destination["quantity"] + quantity, now, destination["id"]),
-            )
-            await tx.execute("DELETE FROM deck_cards WHERE id=%s::uuid", (entry["id"],))
-            return Applied(
-                change(saved, saved["quantity"], quantity), True, removed=str(entry["id"])
-            )
-        changed = (
-            quantity != entry["quantity"]
-            or identity["catalogCardId"] != entry["catalog_card_id"]
-            or role != entry["role"]
-        )
-        if not changed:
-            return Applied(change(entry, quantity, 0), False)
-        saved = await first(
-            tx,
-            (
-                "UPDATE deck_cards SET "
-                "catalog_card_id=%s,canonical_card_id=%s,name=%s,set_code=%s,image_uri=%s,quantity=%s,role=%s,updated_at=%s"
-                " WHERE id=%s::uuid RETURNING *"
-            ),
-            (
-                identity["catalogCardId"],
-                identity["canonicalCardId"],
-                identity["name"],
-                identity["setCode"],
-                identity["imageUri"],
-                quantity,
-                role,
-                now,
-                entry["id"],
-            ),
-        )
-        return Applied(
-            change(saved, quantity, quantity - entry["quantity"]),
-            changed,
-        )
-    if op == "remove":
-        quantity = 0
-    elif op == "increment":
-        quantity = entry["quantity"] + operation["quantity"]
-    elif op == "decrement":
-        quantity = max(floor, entry["quantity"] - operation["quantity"])
-    else:
-        quantity = operation["quantity"]
-    normalize_quantity(quantity)
-    if quantity <= 0:
-        await tx.execute("DELETE FROM deck_cards WHERE id=%s::uuid", (entry["id"],))
-    elif quantity != entry["quantity"]:
-        await tx.execute(
-            "UPDATE deck_cards SET quantity=%s,updated_at=%s WHERE id=%s::uuid",
-            (quantity, now, entry["id"]),
-        )
-    return Applied(
-        change(entry, max(0, quantity), max(0, quantity) - entry["quantity"]),
-        max(0, quantity) != entry["quantity"],
-        removed=str(entry["id"]) if quantity <= 0 else None,
-    )
-
-
-class DeckMutations:
+class DeckMutations(DeckRecordMutations):
     pool: ConnectionPool
     auth: SessionAuth
-
-    async def create_deck_record(self, actor: Actor, input: Document) -> Deck:
-        game(input["game"])
-        assembled = boolean(input.get("assembled", MISSING), "assembled", False)
-        async with transaction(self.pool) as tx:
-            account = await authorize_write(tx, self.auth, actor)
-            deck = await first(
-                tx,
-                (
-                    "INSERT INTO decks(id,account_id,game,name,description,format,assembled) "
-                    "VALUES(%s::uuid,%s,'mtg',%s,%s,%s,%s) RETURNING *"
-                ),
-                (
-                    str(uuid4()),
-                    account,
-                    text(input.get("name"), "name", 200),
-                    text(input.get("description"), "description", 4000, ""),
-                    text(input.get("format"), "format", 100, "Commander"),
-                    assembled,
-                ),
-            )
-            await advance_deck_library_revision(tx, account)
-            return deck_dto(deck)
-
-    async def update_deck(self, actor: Actor, input: Document) -> Deck:
-        account = (await self.auth.require_actor(actor)).account_id
-        async with transaction(self.pool) as tx:
-            await authorize_write(tx, self.auth, actor)
-            deck = await require_deck(tx, account, input["deckId"], lock=True)
-            if "description" in input and input.get("descriptionRevision") != str(
-                deck["description_revision"]
-            ):
-                raise DescriptionConflictError(
-                    dict(
-                        description=deck["description"],
-                        descriptionRevision=str(deck["description_revision"]),
-                    )
-                )
-            name = text(input["name"], "name", 200) if "name" in input else deck["name"]
-            format = (
-                text(input["format"], "format", 100, "Commander")
-                if "format" in input
-                else deck["format"]
-            )
-            description = (
-                text(input["description"], "description", 4000, "")
-                if "description" in input
-                else deck["description"]
-            )
-            current_assembled = bool(deck.get("assembled", False))
-            assembled = (
-                boolean(input["assembled"], "assembled")
-                if "assembled" in input
-                else current_assembled
-            )
-            auto_refresh = boolean(
-                input.get("autoRefreshTokens", MISSING),
-                "autoRefreshTokens",
-                deck["auto_refresh_tokens"],
-            )
-            action = input.get("tokenAction")
-            if "tokenAction" in input and not isinstance(action, dict):
-                raise ValidationError("Invalid Deck Token action")
-            setting_changed = auto_refresh != deck["auto_refresh_tokens"]
-            refresh = auto_refresh and setting_changed
-            if setting_changed or action is not None:
-                tokens = deck["deck_tokens"]
-                if refresh or tokens is None or (action and action.get("op") == "refresh"):
-                    current = await calculate_tokens(
-                        tx, await read_cards(tx, account, str(deck["id"]))
-                    )
-                    tokens = merge_suggestions(tokens, current) if tokens is not None else current
-                if action is not None and action.get("op") != "refresh":
-                    tokens = adjust_token(tokens, action)
-                await save_tokens(tx, str(deck["id"]), tokens)
-            if action is None and (name, format, description, assembled, auto_refresh) == (
-                deck["name"],
-                deck["format"],
-                deck["description"],
-                current_assembled,
-                deck["auto_refresh_tokens"],
-            ):
-                return deck_dto(deck)
-            updated = await first(
-                tx,
-                (
-                    "UPDATE decks SET "
-                    "name=%s,format=%s,description=%s,assembled=%s,auto_refresh_tokens=%s,"
-                    "description_revision=description_revision+%s,updated_at=%s"
-                    " WHERE id=%s::uuid RETURNING *"
-                ),
-                (
-                    name,
-                    format,
-                    description,
-                    assembled,
-                    auto_refresh,
-                    int(description != deck["description"]),
-                    datetime.now(UTC),
-                    deck["id"],
-                ),
-            )
-            await advance_deck_library_revision(tx, account)
-            return deck_dto(updated)
-
-    async def delete_deck(self, actor: Actor, deck_id: str) -> None:
-        account = (await self.auth.require_actor(actor)).account_id
-        async with transaction(self.pool) as tx:
-            await authorize_write(tx, self.auth, actor)
-            await require_deck(tx, account, deck_id, lock=True)
-            await tx.execute(
-                "DELETE FROM decks WHERE id=%s::uuid AND account_id=%s", (deck_id, account)
-            )
-            await advance_deck_library_revision(tx, account)
 
     async def _mutation(
         self,

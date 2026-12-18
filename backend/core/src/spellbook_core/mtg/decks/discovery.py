@@ -1,326 +1,50 @@
-"""Inventory-based Reference deck discovery ("SuperBrew") with missing-card budget and copy."""
+"""Inventory-based Reference deck discovery ("SuperBrew") with missing-card budget."""
 
 import math
-from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
-from typing import Literal, TypedDict, cast
-from uuid import uuid4
+from datetime import datetime
+from typing import cast
 
 from spellbook_core.auth import SessionAuth
-from spellbook_core.db import ConnectionPool, Transaction, iso_timestamp, transaction
+from spellbook_core.db import ConnectionPool, iso_timestamp, transaction
 from spellbook_core.errors import ValidationError
 from spellbook_core.models import Actor
-from spellbook_core.mtg.decks.common import (
-    aggregate_quantity,
-    authorize_write,
-    deck_dto,
-    first,
-    read_cards,
-    rows,
+from spellbook_core.mtg.decks.common import first, rows
+from spellbook_core.mtg.decks.discovery_copy import DeckDiscoveryCopy
+from spellbook_core.mtg.decks.discovery_ranking import rank_discovery_candidates
+from spellbook_core.mtg.decks.discovery_support import (
+    _iso,
+    _load_claimed_by_oracle,
+    _load_owned_by_oracle,
+    _load_representative_printings,
 )
-from spellbook_core.mtg.decks.library import advance_deck_library_revision
-from spellbook_core.mtg.decks.models import Deck, Document
-from spellbook_core.mtg.decks.tokens import calculate_tokens, save_tokens
-from spellbook_core.mtg.errors import DeckNotFoundError
+from spellbook_core.mtg.decks.discovery_types import (
+    ALLOWED_DISCOVERY_SORTS,
+    ALLOWED_INVENTORY_MODES,
+    MAX_BUDGET_EUR,
+    DeckDiscoveryInventoryMode,
+    DeckDiscoveryResponse,
+    DeckDiscoverySort,
+    ReferenceDeckCandidate,
+)
+from spellbook_core.mtg.decks.models import Document
 from spellbook_core.mtg.formats import MTG_FORMATS, MtgFormat
-from spellbook_core.mtg.inventory_value import exact_amount, pair_key, value_estimate
+from spellbook_core.mtg.inventory_value import pair_key
 from spellbook_core.mtg.reference_decks import ReferenceDeckSourceStatus
-from spellbook_core.mtg.valuation import Valuation
-from spellbook_core.validation import assert_uuid, js_trim, utf16_length
+from spellbook_core.mtg.valuation.service import Valuation
+from spellbook_core.validation import js_trim, utf16_length
 
-DeckDiscoverySort = Literal["missing_cost:asc", "ownership:desc", "meta_share:desc", "name:asc"]
-DeckDiscoveryInventoryMode = Literal["all", "free"]
-
-ALLOWED_DISCOVERY_SORTS: frozenset[str] = frozenset(
-    {"missing_cost:asc", "ownership:desc", "meta_share:desc", "name:asc"}
-)
-ALLOWED_INVENTORY_MODES: frozenset[str] = frozenset({"all", "free"})
-MAX_BUDGET_EUR = 1_000_000.0
-_UNKNOWN_REFERENCE: Document = {"kind": "Unknown"}
-
-
-class DeckDiscoveryItem(TypedDict):
-    id: str
-    source: str
-    externalId: str
-    name: str
-    format: MtgFormat
-    archetype: str | None
-    sourceUrl: str | None
-    metaShare: float | None
-    sourceUpdatedAt: str | None
-    syncedAt: str
-    cardCount: int
-    uniqueCardCount: int
-    coverImageUri: str | None
-    ownedCards: int
-    missingCards: int
-    ownershipPercent: float
-    missingValue: Document
-
-
-class DeckDiscoveryResponse(TypedDict):
-    decks: list[DeckDiscoveryItem]
-    total: int
-    limit: int
-    offset: int
-    inventoryMode: DeckDiscoveryInventoryMode
-    sort: DeckDiscoverySort
-    assembledDeckCount: int
-    valuationAvailable: bool
-    evaluatedAt: str
-    availableFormats: list[MtgFormat]
-    sources: list[ReferenceDeckSourceStatus]
-
-
-class DeckDiscoveryCopyResult(TypedDict):
-    deck: Deck
-    copiedCards: int
-    skippedCards: int
-
-
-class ReferenceDeckCandidate(TypedDict):
-    id: str
-    source: str
-    externalId: str
-    name: str
-    format: MtgFormat
-    archetype: str | None
-    sourceUrl: str | None
-    metaShare: float | None
-    sourceUpdatedAt: str | None
-    syncedAt: str
-    coverImageUri: str | None
-    cards: list[tuple[str, int]]
-
-
-def _iso(value: object) -> str | None:
-    if value is None:
-        return None
-    if isinstance(value, datetime):
-        return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
-    return str(value)
+__all__ = [
+    "DeckDiscovery",
+    "ReferenceDeckCandidate",
+    "rank_discovery_candidates",
+]
 
 
 def _escape_like(value: str) -> str:
     return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-def _format_label(raw_format: str) -> str:
-    trimmed = js_trim(raw_format)
-    return trimmed.capitalize() if trimmed else "Commander"
-
-
-def _build_copy_description(source: str, archetype: str | None, source_url: str | None) -> str:
-    parts = [f"Copied from {source}"]
-    if archetype:
-        parts.append(archetype)
-    header = " - ".join(parts)
-    description = f"{header}\n{source_url}" if source_url else header
-    return description[:4000]
-
-
-def rank_discovery_candidates(
-    candidates: Sequence[ReferenceDeckCandidate],
-    owned_by_oracle: Mapping[str, int],
-    *,
-    claimed_by_oracle: Mapping[str, int] = {},
-    inventory_mode: DeckDiscoveryInventoryMode = "all",
-    oracle_to_printing: Mapping[str, str] = {},
-    price_references: Mapping[tuple[str, str], Document] = {},
-    max_missing_cost: float | None = None,
-    min_ownership: float | None = None,
-    sort: DeckDiscoverySort = "missing_cost:asc",
-) -> list[DeckDiscoveryItem]:
-    """Compute ownership, missing-card value estimates, filter, and sort Reference decks."""
-    max_cost_scaled = (
-        exact_amount(f"{max_missing_cost:.6f}") if max_missing_cost is not None else None
-    )
-    items: list[DeckDiscoveryItem] = []
-
-    for candidate in candidates:
-        required_by_oracle: dict[str, int] = {}
-        for oracle_id, quantity in candidate["cards"]:
-            required_by_oracle[oracle_id] = required_by_oracle.get(oracle_id, 0) + quantity
-
-        total_cards = sum(required_by_oracle.values())
-        owned_cards = 0
-        missing_holdings: list[Document] = []
-
-        for oracle_id, req_qty in required_by_oracle.items():
-            owned_qty = owned_by_oracle.get(oracle_id, 0)
-            if inventory_mode == "free":
-                owned_qty = max(0, owned_qty - claimed_by_oracle.get(oracle_id, 0))
-            matched = min(req_qty, owned_qty)
-            owned_cards += matched
-            missing_qty = req_qty - matched
-            if missing_qty > 0:
-                printing_id = oracle_to_printing.get(oracle_id)
-                reference = (
-                    price_references.get((printing_id, "nonfoil"), _UNKNOWN_REFERENCE)
-                    if printing_id
-                    else _UNKNOWN_REFERENCE
-                )
-                missing_holdings.append({"quantity": missing_qty, "reference": reference})
-
-        missing_cards = total_cards - owned_cards
-        ownership_percent = (
-            round((owned_cards / total_cards) * 100.0, 1) if total_cards > 0 else 0.0
-        )
-        missing_value = value_estimate(missing_holdings)
-
-        if min_ownership is not None and ownership_percent < min_ownership:
-            continue
-
-        if max_cost_scaled is not None:
-            if not missing_value["complete"]:
-                continue
-            if exact_amount(missing_value["coveredValue"]) > max_cost_scaled:
-                continue
-
-        items.append(
-            {
-                "id": candidate["id"],
-                "source": candidate["source"],
-                "externalId": candidate["externalId"],
-                "name": candidate["name"],
-                "format": candidate["format"],
-                "archetype": candidate["archetype"],
-                "sourceUrl": candidate["sourceUrl"],
-                "metaShare": candidate["metaShare"],
-                "sourceUpdatedAt": candidate["sourceUpdatedAt"],
-                "syncedAt": candidate["syncedAt"],
-                "cardCount": total_cards,
-                "uniqueCardCount": len(required_by_oracle),
-                "coverImageUri": candidate["coverImageUri"],
-                "ownedCards": owned_cards,
-                "missingCards": missing_cards,
-                "ownershipPercent": ownership_percent,
-                "missingValue": missing_value,
-            }
-        )
-
-    def _cost_sort_key(item: DeckDiscoveryItem) -> tuple[int, int, float, float, str, str]:
-        mv = item["missingValue"]
-        unpriced = 1 if item["missingCards"] > 0 and mv["coveredQuantity"] == 0 else 0
-        cost_scaled = 0 if item["missingCards"] == 0 else exact_amount(mv["coveredValue"])
-        meta = -(item["metaShare"] if item["metaShare"] is not None else -1.0)
-        return (
-            unpriced,
-            cost_scaled,
-            -item["ownershipPercent"],
-            meta,
-            item["name"].lower(),
-            item["id"],
-        )
-
-    if sort == "missing_cost:asc":
-        items.sort(key=_cost_sort_key)
-    elif sort == "ownership:desc":
-        items.sort(
-            key=lambda item: (
-                -item["ownershipPercent"],
-                1
-                if item["missingCards"] > 0 and item["missingValue"]["coveredQuantity"] == 0
-                else 0,
-                0
-                if item["missingCards"] == 0
-                else exact_amount(item["missingValue"]["coveredValue"]),
-                -(item["metaShare"] if item["metaShare"] is not None else -1.0),
-                item["name"].lower(),
-                item["id"],
-            )
-        )
-    elif sort == "meta_share:desc":
-        items.sort(
-            key=lambda item: (
-                0 if item["metaShare"] is not None else 1,
-                -(item["metaShare"] if item["metaShare"] is not None else 0.0),
-                -item["ownershipPercent"],
-                item["name"].lower(),
-                item["id"],
-            )
-        )
-    else:
-        items.sort(key=lambda item: (item["name"].lower(), item["id"]))
-
-    return items
-
-
-async def _load_owned_by_oracle(
-    tx: Transaction, account_id: str, oracle_ids: list[str]
-) -> dict[str, int]:
-    if not oracle_ids:
-        return {}
-    result_rows = await rows(
-        tx,
-        """
-        SELECT canonical_card_id, sum(quantity)::text AS quantity
-        FROM inventory_cards
-        WHERE account_id = %s AND game = 'mtg' AND canonical_card_id = ANY(%s::text[])
-        GROUP BY canonical_card_id
-        """,
-        (account_id, oracle_ids),
-    )
-    return {
-        cast(str, row["canonical_card_id"]): aggregate_quantity(row["quantity"])
-        for row in result_rows
-    }
-
-
-async def _load_claimed_by_oracle(
-    tx: Transaction, account_id: str, oracle_ids: list[str]
-) -> dict[str, int]:
-    if not oracle_ids:
-        return {}
-    result_rows = await rows(
-        tx,
-        """
-        SELECT dc.canonical_card_id, sum(dc.quantity)::text AS quantity
-        FROM deck_cards dc
-        JOIN decks d
-          ON d.id = dc.deck_id AND d.account_id = dc.account_id AND d.game = dc.game
-        WHERE d.account_id = %s AND d.game = 'mtg' AND d.assembled = true
-          AND dc.canonical_card_id = ANY(%s::text[])
-        GROUP BY dc.canonical_card_id
-        """,
-        (account_id, oracle_ids),
-    )
-    return {
-        cast(str, row["canonical_card_id"]): aggregate_quantity(row["quantity"])
-        for row in result_rows
-    }
-
-
-async def _load_representative_printings(
-    tx: Transaction, oracle_ids: list[str]
-) -> dict[str, Document]:
-    if not oracle_ids:
-        return {}
-    result_rows = await rows(
-        tx,
-        """
-        WITH active AS MATERIALIZED (
-            SELECT active_generation AS id FROM catalog_state WHERE id = 1
-        )
-        SELECT DISTINCT ON (p.oracle_id)
-            p.oracle_id::text AS oracle_id,
-            p.id::text AS printing_id,
-            p.document->>'name' AS name,
-            COALESCE(p.document->>'set', '') AS set_code,
-            p.document->>'image_uri' AS image_uri,
-            p.document->>'image_uri_art_crop' AS art_crop
-        FROM catalog_printings p
-        JOIN active a ON a.id = p.generation_id
-        WHERE p.oracle_id = ANY(%s::uuid[])
-        ORDER BY p.oracle_id, (p.lang = 'en') DESC, p.document->>'released_at' DESC, p.id ASC
-        """,
-        (oracle_ids,),
-    )
-    return {cast(str, row["oracle_id"]): row for row in result_rows}
-
-
-class DeckDiscovery:
+class DeckDiscovery(DeckDiscoveryCopy):
     pool: ConnectionPool
     auth: SessionAuth
     valuation: Valuation
@@ -612,106 +336,3 @@ class DeckDiscovery:
             "availableFormats": list(MTG_FORMATS),
             "sources": sources,
         }
-
-    async def copy_reference_deck(
-        self, actor: Actor, reference_deck_id: str
-    ) -> DeckDiscoveryCopyResult:
-        identifier = assert_uuid(reference_deck_id, "referenceDeckId")
-        async with transaction(self.pool) as tx:
-            account = await authorize_write(tx, self.auth, actor)
-            joined_rows = await rows(
-                tx,
-                """
-                SELECT
-                    d.id::text AS id,
-                    d.source,
-                    d.name,
-                    d.format,
-                    d.archetype,
-                    d.source_url,
-                    c.oracle_id::text AS oracle_id,
-                    c.role,
-                    c.quantity,
-                    c.card_name
-                FROM reference_decks d
-                LEFT JOIN reference_deck_cards c ON c.reference_deck_id = d.id
-                WHERE d.id = %s::uuid
-                ORDER BY c.role, c.card_name, c.oracle_id
-                """,
-                (identifier,),
-            )
-            if not joined_rows:
-                raise DeckNotFoundError()
-
-            ref_deck = joined_rows[0]
-            ref_cards = [row for row in joined_rows if row["oracle_id"] is not None]
-            oracle_ids = list(dict.fromkeys(cast(str, row["oracle_id"]) for row in ref_cards))
-            reps = await _load_representative_printings(tx, oracle_ids)
-            if any(oid not in reps for oid in oracle_ids):
-                raise ValidationError("Reference deck cards are unavailable in the active catalog")
-
-            now = datetime.now(UTC)
-            deck_id = str(uuid4())
-            created = await first(
-                tx,
-                """
-                INSERT INTO decks(id, account_id, game, name, description, format, assembled)
-                VALUES(%s::uuid, %s, 'mtg', %s, %s, %s, false)
-                RETURNING *
-                """,
-                (
-                    deck_id,
-                    account,
-                    cast(str, ref_deck["name"])[:200],
-                    _build_copy_description(
-                        cast(str, ref_deck["source"]),
-                        cast(str | None, ref_deck["archetype"]),
-                        cast(str | None, ref_deck["source_url"]),
-                    ),
-                    _format_label(cast(str, ref_deck["format"])),
-                ),
-            )
-
-            copied_cards = 0
-            for card in ref_cards:
-                oid = cast(str, card["oracle_id"])
-                qty = cast(int, card["quantity"])
-                role = cast(str, card["role"])
-                rep = reps[oid]
-                await tx.execute(
-                    """
-                    INSERT INTO deck_cards(
-                        id, account_id, deck_id, game, catalog_card_id, canonical_card_id,
-                        name, set_code, image_uri, quantity, role, created_at, updated_at
-                    )
-                    VALUES(%s::uuid, %s, %s::uuid, 'mtg', %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                    ON CONFLICT(deck_id, catalog_card_id, role) DO UPDATE SET
-                        quantity = deck_cards.quantity + EXCLUDED.quantity,
-                        updated_at = EXCLUDED.updated_at
-                    """,
-                    (
-                        str(uuid4()),
-                        account,
-                        deck_id,
-                        cast(str, rep["printing_id"]),
-                        oid,
-                        cast(str, rep["name"] or card["card_name"]),
-                        cast(str, rep["set_code"] or ""),
-                        cast(str | None, rep["image_uri"]),
-                        qty,
-                        role,
-                        now,
-                        now,
-                    ),
-                )
-                copied_cards += qty
-
-            await save_tokens(
-                tx, deck_id, await calculate_tokens(tx, await read_cards(tx, account, deck_id))
-            )
-            await advance_deck_library_revision(tx, account)
-            return {
-                "deck": deck_dto(created),
-                "copiedCards": copied_cards,
-                "skippedCards": 0,
-            }

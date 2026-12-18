@@ -21,7 +21,7 @@ from spellbook_core.mtg.decks.models import (
     DeckChoicePage,
     Document,
 )
-from spellbook_core.mtg.decks.read import assembled_requirements, owned
+from spellbook_core.mtg.decks.ownership import assembled_requirements, owned
 from spellbook_core.mtg.decks.rules import allocate_deck_availability
 from spellbook_core.validation import assert_uuid, js_trim, utf16_length
 

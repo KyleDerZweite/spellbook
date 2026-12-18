@@ -279,7 +279,7 @@ def test_copy_reference_deck_rejects_unresolved_cards_before_inserting_deck(
     from collections.abc import AsyncIterator
     from contextlib import asynccontextmanager
 
-    from spellbook_core.mtg.decks import discovery as discovery_module
+    from spellbook_core.mtg.decks import discovery_copy as discovery_module
 
     tx = MagicMock()
     tx.execute = AsyncMock()
