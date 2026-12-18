@@ -33,7 +33,7 @@ jobs:
         with:
           version: '0.12.23'
           enable-cache: true
-      - uses: extractions/setup-just@v3
+      - uses: extractions/setup-just@v4
       - run: uv python install 3.14.8
       - name: ICU for Core Combo witness ordering
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev
@@ -76,7 +76,7 @@ jobs:
         with:
           version: '0.12.23'
           enable-cache: true
-      - uses: extractions/setup-just@v3
+      - uses: extractions/setup-just@v4
       - run: uv python install 3.14.8
       - name: ICU for Core Combo witness ordering
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev
