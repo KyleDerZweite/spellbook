@@ -93,7 +93,7 @@ describe('design-system typography scale (#428)', () => {
 			/\.history-readout\s*\{[^}]*font-size:\s*var\(--text-meta\);/s
 		);
 
-		const inventoryPage = read('routes/mtg/inventory/+page.svelte');
+		const inventoryPage = read('lib/features/inventory/InventoryWorkspace.svelte');
 		expect(inventoryPage).toMatch(
 			/\.inventory-views a\s*\{[^}]*font-size:\s*var\(--text-control\);/s
 		);

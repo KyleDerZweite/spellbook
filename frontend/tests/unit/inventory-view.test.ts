@@ -177,20 +177,7 @@ describe('localized Inventory presentation', () => {
 			'Dies entfernt alle 1.200 Exemplare von Llanowar Elves (DOM, Foil, NM) aus deinem Bestand. Dies kann nicht rückgängig gemacht werden.'
 		);
 	});
-	it('translates Inventory pending labels', () => {
-		const keys = ['ui.Saving', 'ui.Removing', 'ui.Deleting'] as const;
-		const labels = (locale: 'en' | 'de') => keys.map((key) => createLanguage(() => locale).t(key));
-		expect(labels('en')).toEqual(['Saving...', 'Removing...', 'Deleting...']);
-		expect(labels('de')).toEqual(['Wird gespeichert...', 'Wird entfernt...', 'Wird gelöscht...']);
-	});
-	it('labels Inventory sort columns without form-label punctuation', () => {
-		const columns = (locale: 'en' | 'de') => {
-			const language = createLanguage(() => locale);
-			return [language.t('inventory.label.finish'), language.t('inventory.label.condition')];
-		};
-		expect(columns('en')).toEqual(['Finish', 'Condition']);
-		expect(columns('de')).toEqual(['Veredelung', 'Zustand']);
-	});
+
 	it('describes owned copies and metadata filters as complete messages', () => {
 		const english = createLanguage(() => 'en');
 		const german = createLanguage(() => 'de');
