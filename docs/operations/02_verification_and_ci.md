@@ -582,8 +582,9 @@ source/build location, Origin, owned process identifiers and readiness result; c
 ownership before restarting anything. Reuse a working browser connection and the supported fallback
 allowed by the current harness instead of repeating failed bootstrap attempts in each agent.
 
-The full smoke covers EN/DE Search filters and color expressions, mobile controls, authenticated
-Card Inspector state/focus, and actual native form submission. It uses fresh browser contexts,
+The full smoke covers EN/DE Search filters and color expressions, mobile controls, header
+GameSwitcher and account menus in the viewport, authenticated Card Inspector state/focus, and actual
+native form submission. It uses fresh browser contexts,
 retains no login state and closes its own browser. The JSON report and screenshots are local
 evidence for these named cases, not a complete application acceptance manifest. This opt-in runner
 does not add a browser dependency to the application or an automatic CI job. Keep physical-device,

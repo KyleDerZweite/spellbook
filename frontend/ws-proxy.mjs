@@ -33,8 +33,9 @@ function sanitizeHeader(value) {
  * Forward WebSocket upgrades for `/api/v1/mtg/cardstation/ws` to the private API loopback.
  * @param {import('node:http').Server} server
  * @param {string} apiUrl
+ * @param {{ passthrough?: boolean }} [options] Leave other upgrade paths to other listeners.
  */
-export function attachCardstationWsProxy(server, apiUrl) {
+export function attachCardstationWsProxy(server, apiUrl, { passthrough = false } = {}) {
 	const target = new URL(apiUrl);
 	const port = Number(target.port) || (target.protocol === 'https:' ? 443 : 80);
 	const hostHeader = target.port ? `${target.hostname}:${target.port}` : target.hostname;
@@ -48,7 +49,7 @@ export function attachCardstationWsProxy(server, apiUrl) {
 			return;
 		}
 		if (pathname !== CARDSTATION_WS_PATH) {
-			reject(socket, 404, 'Not Found');
+			if (!passthrough) reject(socket, 404, 'Not Found');
 			return;
 		}
 		if (String(req.headers.upgrade || '').toLowerCase() !== 'websocket') {

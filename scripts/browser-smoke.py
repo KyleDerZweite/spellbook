@@ -98,14 +98,19 @@ def main():
                 def go(path):
                     response = page.goto(args.origin + path)
                     assert response.status == 200
+                    expect(
+                        page.locator('[data-global-search-ready="true"]')
+                    ).to_be_attached()
 
                 def passed():
                     assert not errors, "Application pageerror: " + "; ".join(errors)
                     report["cases"].append({"case": case, "status": "passed"})
 
                 def locale(lang):
-                    page.locator("details.language-control > summary").click()
-                    page.locator(f"button[name=locale][value={lang}]").click()
+                    menu = page.locator("details.language-control")
+                    menu.locator("> summary").click()
+                    menu.locator(f"button[name=locale][value={lang}]").click()
+                    expect(menu).not_to_have_attribute("open", "")
                     expect(page.locator("html")).to_have_attribute("lang", lang)
 
                 case = "Demo readiness"
@@ -125,6 +130,67 @@ def main():
                 expect(page.locator("[data-inventory-row]").first).to_be_visible()
                 passed()
                 if not args.preflight_only:
+                    def assert_in_viewport(locator, width, height, name):
+                        box = locator.bounding_box()
+                        assert (
+                            box
+                            and box["width"] > 0
+                            and box["height"] > 0
+                            and box["x"] >= -1
+                            and box["y"] >= -1
+                            and box["x"] + box["width"] <= width + 1
+                            and box["y"] + box["height"] <= height + 1
+                        ), f"{name} is outside the viewport: {box}"
+
+                    def assert_menu_open(
+                        trigger, label, item_name, width, height
+                    ):
+                        expect(trigger).to_be_visible()
+                        trigger.click()
+                        menu = page.get_by_role("menu")
+                        expect(menu).to_be_visible()
+                        assert_in_viewport(menu, width, height, label)
+                        expect(
+                            menu.get_by_role(
+                                "menuitem", name=item_name, exact=True
+                            )
+                        ).to_be_visible()
+                        items = menu.get_by_role("menuitem")
+                        for item in items.all():
+                            assert_in_viewport(
+                                item, width, height, f"{label} menu item"
+                            )
+                        page.keyboard.press("Escape")
+                        expect(menu).not_to_be_visible()
+                        expect(trigger).to_be_focused()
+                        page.wait_for_function(
+                            """() => getComputedStyle(document.body).overflow !== 'hidden'
+                                && getComputedStyle(document.documentElement).overflow !== 'hidden'
+                                && document.body.style.pointerEvents !== 'none'"""
+                        )
+
+                    for width, height in ((390, 844), (1280, 800)):
+                        mobile = width == 390
+                        case = f"Header GameSwitcher and account menus ({width}x{height})"
+                        page.set_viewport_size({"width": width, "height": height})
+                        go("/mtg/inventory")
+                        assert_menu_open(
+                            page.locator('nav button[aria-label^="Select game:"]').first,
+                            "GameSwitcher menu",
+                            "Magic: The Gathering",
+                            width,
+                            height,
+                        )
+                        if not mobile:
+                            assert_menu_open(
+                                page.locator('nav button[aria-label="Account menu"]'),
+                                "Account ActionMenu",
+                                "Settings",
+                                width,
+                                height,
+                            )
+                        passed()
+
                     for (
                         lang,
                         filter_title,
@@ -171,6 +237,12 @@ def main():
                             page.evaluate("window.scrollTo(0, 700)")
                             if mobile:
                                 expect(toolbar).to_have_css("position", "sticky")
+                                page.wait_for_function(
+                                    """() => Math.abs(
+                                        document.querySelector('.inventory-toolbar').getBoundingClientRect().y
+                                        - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-header-height'))
+                                    ) <= 1"""
+                                )
                                 assert abs(toolbar.bounding_box()["y"] - 64) <= 1
                             assert page.evaluate(
                                 "document.documentElement.scrollWidth <= innerWidth"

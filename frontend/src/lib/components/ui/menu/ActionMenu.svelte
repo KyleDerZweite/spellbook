@@ -79,23 +79,39 @@
 			{...sheet ? {} : { sideOffset: 8, collisionPadding: 12, align: 'end' as const }}
 			{onCloseAutoFocus}
 		>
-			{#snippet child({ props })}
-				<div {...props} {@attach sheet ? fitVisualViewport : undefined}>
-					{#if sheet}
-						<DropdownMenu.Item
-							class="menu-item action-sheet-close"
-							textValue={language.t('ui.Close.actions')}
-						>
-							<X size={20} aria-hidden="true" />
-							{language.t('ui.Close.actions')}
-						</DropdownMenu.Item>
-					{/if}
-					{@render menuBody()}
-				</div>
+			{#snippet child(snippetProps)}
+				{@const props = snippetProps.props}
+				{@const wrapperProps =
+					'wrapperProps' in snippetProps ? snippetProps.wrapperProps : undefined}
+				{#if wrapperProps}
+					<!-- Bits UI positions floating content through wrapperProps (Floating UI). -->
+					<div {...wrapperProps}>
+						<div {...props}>
+							{@render menuPanel()}
+						</div>
+					</div>
+				{:else}
+					<div {...props} {@attach sheet ? fitVisualViewport : undefined}>
+						{@render menuPanel()}
+					</div>
+				{/if}
 			{/snippet}
 		</Content>
 	</DropdownMenu.Portal>
 </DropdownMenu.Root>
+
+{#snippet menuPanel()}
+	{#if sheet}
+		<DropdownMenu.Item
+			class="menu-item action-sheet-close"
+			textValue={language.t('ui.Close.actions')}
+		>
+			<X size={20} aria-hidden="true" />
+			{language.t('ui.Close.actions')}
+		</DropdownMenu.Item>
+	{/if}
+	{@render menuBody()}
+{/snippet}
 
 {#snippet menuBody()}
 	<ScrollArea

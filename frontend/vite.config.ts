@@ -52,7 +52,8 @@ export default defineConfig(({ mode, command }) => {
 								if (server.httpServer)
 									attachCardstationWsProxy(
 										server.httpServer as Parameters<typeof attachCardstationWsProxy>[0],
-										dev.API_INTERNAL_URL
+										dev.API_INTERNAL_URL,
+										{ passthrough: true }
 									);
 							}
 						}

@@ -1,7 +1,7 @@
 # Bits UI documentation
 
 - Status: Canonical
-- Last Reviewed: 2026-10-05
+- Last Reviewed: 2026-12-18
 - Source of Truth: vendor documentation
 - Update Triggers:
   - Bits UI upgrades
@@ -17,6 +17,12 @@
 Use the local shared Select and TooltipButton for repeated controls. Their implementation and caller
 rules are recorded in [Selected UI components](./ui-libraries.md). Read the linked vendor page
 before changing their Bits composition.
+
+Floating Bits UI content with a custom `child` snippet must render the provided `wrapperProps` on an
+outer element and the `props` on the inner content element. The wrapper owns Floating UI
+positioning, collision variables and z-index; dropping it leaves portaled menus in normal document
+flow below the viewport while scroll lock still hides the page scrollbar. Static content variants
+such as `DropdownMenu.ContentStatic` only provide `props` and are positioned by CSS.
 
 This site provides documentation in a format optimized for Large Language Models, with each page
 available as a clean markdown file.

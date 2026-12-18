@@ -94,4 +94,27 @@ describe('attachCardstationWsProxy', () => {
 
 		expect(response).toContain('HTTP/1.1 404 Not Found');
 	});
+
+	it('leaves other upgrade paths to later listeners when passthrough is enabled', async () => {
+		const frontend = http.createServer((_req, res) => res.end('ok'));
+		attachCardstationWsProxy(frontend, 'http://127.0.0.1:1', { passthrough: true });
+		frontend.on('upgrade', (_req, socket) => {
+			socket.end('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n\r\n');
+		});
+		const frontendPort = await listen(frontend);
+
+		const response = await sendRaw(
+			frontendPort,
+			[
+				'GET /?token=dev-hmr HTTP/1.1',
+				'Host: example.test',
+				'Upgrade: websocket',
+				'Connection: Upgrade',
+				'',
+				''
+			].join('\r\n')
+		);
+
+		expect(response).toContain('HTTP/1.1 101 Switching Protocols');
+	});
 });
