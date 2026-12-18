@@ -14,8 +14,8 @@
 
 ## Run locally
 
-Use the repository's Node version in [.node-version](../../.node-version). The app
-has an independent npm lockfile. From the repository root:
+Use the repository's Node version in [.node-version](../../.node-version). The app has an
+independent npm lockfile. From the repository root:
 
 ```sh
 cd apps/mobile
@@ -34,13 +34,13 @@ for example `EXPO_PUBLIC_DEFAULT_SERVER_URL=https://spellbook.example.com`. An e
 value leaves the app without a default, so users can configure a server manually.
 
 To run against the repository's localhost stack, follow
-[Development startup](../../docs/DEVELOPMENT.md#commands).
-Use `http://10.0.2.2:3000` from the Android emulator, or `http://127.0.0.1:3000` from an iOS
-simulator. Use the actual frontend port if you override it. An Android device connected over USB can
-use `adb reverse tcp:3000 tcp:3000` and `http://127.0.0.1:3000`. When building the development app
-locally with `expo run:android` or `expo run:ios`, set `SPELLBOOK_LOCAL_HTTP=1` to enable native
-HTTP access for that build. Production JavaScript requires HTTPS. For QR approval on a second
-device, use a server whose public approval URL is reachable from that device.
+[Development startup](../../docs/DEVELOPMENT.md#commands). Use `http://10.0.2.2:3000` from the
+Android emulator, or `http://127.0.0.1:3000` from an iOS simulator. Use the actual frontend port if
+you override it. An Android device connected over USB can use `adb reverse tcp:3000 tcp:3000` and
+`http://127.0.0.1:3000`. When building the development app locally with `expo run:android` or
+`expo run:ios`, set `SPELLBOOK_LOCAL_HTTP=1` to enable native HTTP access for that build. Production
+JavaScript requires HTTPS. For QR approval on a second device, use a server whose public approval
+URL is reachable from that device.
 
 ## Check a change
 

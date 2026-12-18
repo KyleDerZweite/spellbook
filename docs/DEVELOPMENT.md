@@ -12,18 +12,18 @@ Containerless local development runs directly on the host with worktree-local st
 
 ## Commands
 
-| Command            | Purpose                                                               |
-| ------------------ | --------------------------------------------------------------------- |
-| `just setup`       | Install Node and Python workspace dependencies (`uv sync --locked`)   |
-| `just dev`         | Start worktree-local PostgreSQL, API, state worker, and Vite dev      |
-| `just dev-backend` | Start only PostgreSQL, API, and state worker                          |
-| `just dev-web`     | Start Vite HMR only (no Python or PostgreSQL required)                |
-| `just dev-stop`    | Stop this worktree's dev processes gracefully                         |
-| `just db-reset`    | Apply/reset the dev database schema from `backend/schema/`            |
-| `just check`       | Run `mypy`, `ruff`, `pnpm lint`, boundary checks, and `svelte-check`  |
-| `just test`        | Run tooling, docs, contracts, frontend unit, and Python unit tests    |
-| `just test-db`     | Run disposable PostgreSQL 18 database suites across backend and HTTP  |
-| `just build`       | Build workspace artifacts                                             |
+| Command            | Purpose                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| `just setup`       | Install Node and Python workspace dependencies (`uv sync --locked`)  |
+| `just dev`         | Start worktree-local PostgreSQL, API, state worker, and Vite dev     |
+| `just dev-backend` | Start only PostgreSQL, API, and state worker                         |
+| `just dev-web`     | Start Vite HMR only (no Python or PostgreSQL required)               |
+| `just dev-stop`    | Stop this worktree's dev processes gracefully                        |
+| `just db-reset`    | Apply/reset the dev database schema from `backend/schema/`           |
+| `just check`       | Run `mypy`, `ruff`, `pnpm lint`, boundary checks, and `svelte-check` |
+| `just test`        | Run tooling, docs, contracts, frontend unit, and Python unit tests   |
+| `just test-db`     | Run disposable PostgreSQL 18 database suites across backend and HTTP |
+| `just build`       | Build workspace artifacts                                            |
 
 `just dev` accepts `--catalog`, `--scan`, and `--demo`. It never auto-resets a changed schema; run
 `just db-reset` explicitly after schema changes.

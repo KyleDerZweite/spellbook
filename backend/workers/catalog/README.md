@@ -35,7 +35,7 @@ inside the API process.
 
 [Architecture](../../../docs/ARCHITECTURE.md) owns ingestion, publication, and recovery.
 [Deployment](../../../docs/DEPLOYMENT.md) owns runtime configuration and storage.
-[Development](../../../docs/DEVELOPMENT.md) owns verification.
-frozen install, lint and native PostgreSQL checks. The accepted
+[Development](../../../docs/DEVELOPMENT.md) owns verification. frozen install, lint and native
+PostgreSQL checks. The accepted
 [P13 experiment contract](https://github.com/KyleDerZweite/spellbook/issues/260) defines external
 measurement gates, without changing runtime limits or positive overrides.

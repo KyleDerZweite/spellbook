@@ -9,8 +9,7 @@
 >   `API_DISCOVERY_ONLY=true` for a resource-free start.
 > - No schedulers or ingestion run here. The [State worker](../workers/state/README.md) and
 >   [Catalog worker](../workers/catalog/README.md) own them.
-> - Checks:
->   [Development](../../docs/DEVELOPMENT.md).
+> - Checks: [Development](../../docs/DEVELOPMENT.md).
 
 ## What it contains
 
@@ -169,8 +168,7 @@ loopback listener; pass only the assigned protected environment reference and ta
 
 The shared writer owns manifests, host, native route assembly, resource construction, listener
 supervisor, admission and their tests. Core/domain and direct HTTP adapters retain their separate
-ownership.
-[Development](../../docs/DEVELOPMENT.md) owns commands and test prerequisites.
+ownership. [Development](../../docs/DEVELOPMENT.md) owns commands and test prerequisites.
 
 ## Schema
 

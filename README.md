@@ -80,8 +80,7 @@ You need Podman and podman-compose. No `.env` file is needed.
 4. Optional: enable the Scan worker profile with `--profile scan`. Stop the stack with
    `podman-compose -f compose.yml down`. Your data stays.
 
-Ports, storage and recovery:
-[Deployment](docs/DEPLOYMENT.md).
+Ports, storage and recovery: [Deployment](docs/DEPLOYMENT.md).
 
 ## Architecture
 
@@ -97,14 +96,14 @@ Ports, storage and recovery:
 
 ## Where to read next
 
-| I want to...                         | Read                                       |
-| ------------------------------------ | ------------------------------------------ |
-| See how the system fits together     | [Architecture](docs/ARCHITECTURE.md)       |
-| Set up local dev and run checks      | [Development](docs/DEVELOPMENT.md)         |
-| Deploy or operate an instance        | [Deployment](docs/DEPLOYMENT.md)           |
-| Follow UI and Bits UI conventions    | [Design System](docs/DESIGN_SYSTEM.md)     |
-| Contribute                           | [CONTRIBUTING.md](CONTRIBUTING.md)         |
-| Report a vulnerability               | [Security policy](.github/SECURITY.md)     |
+| I want to...                      | Read                                   |
+| --------------------------------- | -------------------------------------- |
+| See how the system fits together  | [Architecture](docs/ARCHITECTURE.md)   |
+| Set up local dev and run checks   | [Development](docs/DEVELOPMENT.md)     |
+| Deploy or operate an instance     | [Deployment](docs/DEPLOYMENT.md)       |
+| Follow UI and Bits UI conventions | [Design System](docs/DESIGN_SYSTEM.md) |
+| Contribute                        | [CONTRIBUTING.md](CONTRIBUTING.md)     |
+| Report a vulnerability            | [Security policy](.github/SECURITY.md) |
 
 ## Credits and license
 

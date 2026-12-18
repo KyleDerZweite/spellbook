@@ -13,22 +13,20 @@
 
 [`openapi.json`](./openapi.json) is the checked-in OpenAPI 3.1 structural contract. It advertises
 canonical `/api/v1/auth/...`, `/api/v1/account/...`, `/api/v1/mtg/...` and raw-form
-`/api/v1/web/...` operations (see [Architecture](../docs/ARCHITECTURE.md)).
-Backend owns wire semantics; existing handwritten clients, TypeScript validators and presentation
-helpers remain under `src/`. The Python adapter bundles and reads the artifact and substitutes only
-`servers[0].url` with `APP_ORIGIN`. It does not regenerate schemas, load an external file at
-deployment, or generate a second schema. The relative `/` server in the artifact is deployment
-neutral.
+`/api/v1/web/...` operations (see [Architecture](../docs/ARCHITECTURE.md)). Backend owns wire
+semantics; existing handwritten clients, TypeScript validators and presentation helpers remain under
+`src/`. The Python adapter bundles and reads the artifact and substitutes only `servers[0].url` with
+`APP_ORIGIN`. It does not regenerate schemas, load an external file at deployment, or generate a
+second schema. The relative `/` server in the artifact is deployment neutral.
 
 OpenAPI is the sole current route inventory. The API serves exactly its `/api/` operations plus
 Discovery (`GET /openapi.json`); its `/auth/` browser page methods remain web-owned. Native FastAPI
 routing registers only the documented operations. HEAD and OPTIONS return 405 on known paths;
 unknown paths and trailing slashes return 404 without redirects. Scalar query parameters use the
 last supplied value; declared list filters retain all values. Request validation returns safe 400
-JSON errors rather than FastAPI 422 details.
-Previous API paths are removed without compatibility shims.
-without aliases, redirects or fallback dispatch; older clients must update. Browser Auth pages
-retain their separate API form bridges. The Scan worker's internal methods and generated
+JSON errors rather than FastAPI 422 details. Previous API paths are removed without compatibility
+shims. without aliases, redirects or fallback dispatch; older clients must update. Browser Auth
+pages retain their separate API form bridges. The Scan worker's internal methods and generated
 documentation remain outside the public API contract.
 
 ## Wire fixtures

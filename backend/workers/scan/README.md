@@ -32,7 +32,6 @@ automatically.
 
 [Architecture](../../../docs/ARCHITECTURE.md) owns the request protocol and artifact lifecycle.
 [Deployment](../../../docs/DEPLOYMENT.md) owns runtime configuration.
-[Development](../../../docs/DEVELOPMENT.md) owns verification.
-runtime configuration and storage.
+[Development](../../../docs/DEVELOPMENT.md) owns verification. runtime configuration and storage.
 [Verification](../../../docs/operations/02_verification_and_ci.md) owns package checks and the
 manually invoked `test:scan` suite.

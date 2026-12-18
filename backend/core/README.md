@@ -27,11 +27,11 @@ entry mutations. `Decks` exposes the corresponding snake-case application method
 `update_deck_card` and `remove_deck_card` for the web command adapter. Original acknowledgements
 replay after subsequent edits and Deck deletion. Unsupported or malformed stored receipts raise a
 request conflict. The API's `create_deck_routes(auth, decks, origin)` supplies all nineteen
-adapters; shared host registration remains with the assembler.
-`tests/test_decks_postgres.py` runs under `TEST_DATABASE_URL` via `just test-db` and starts no
-service. `create_profile(pool, auth, demo_mode=False)` owns Profile reads and atomic
-partial updates. `create_dashboard(pool, auth, values)` owns account aggregates and Deck
-availability in one repeatable-read snapshot, passing its transaction and PostgreSQL clock to
+adapters; shared host registration remains with the assembler. `tests/test_decks_postgres.py` runs
+under `TEST_DATABASE_URL` via `just test-db` and starts no service.
+`create_profile(pool, auth, demo_mode=False)` owns Profile reads and atomic partial updates.
+`create_dashboard(pool, auth, values)` owns account aggregates and Deck availability in one
+repeatable-read snapshot, passing its transaction and PostgreSQL clock to
 `InventoryValues.current_in_transaction` and `history_in_transaction`. The same read supplies
 quantity-weighted active-Catalog color, identity, rarity and exclusive primary-type distributions,
 with unmatched Printings in Unknown and real Set names. At most eight missing and eight alternate

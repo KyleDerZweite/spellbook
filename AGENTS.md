@@ -26,10 +26,10 @@ database tests; do not add ad-hoc test database environment variables.
 
 ## Routing table
 
-| Topic                                         | Owning document                              |
-| --------------------------------------------- | -------------------------------------------- |
-| Topology, invariants, DAG, schema, glossary   | [Architecture](docs/ARCHITECTURE.md)         |
-| Local dev, `just` commands, test isolation    | [Development](docs/DEVELOPMENT.md)           |
-| Self-hosting, `compose.yml`, `APP_ORIGIN`     | [Deployment](docs/DEPLOYMENT.md)             |
-| UI tokens, i18n rule, Bits UI `wrapperProps`  | [Design System](docs/DESIGN_SYSTEM.md)       |
-| PR expectations and pre-release policy        | [CONTRIBUTING.md](CONTRIBUTING.md)           |
+| Topic                                        | Owning document                        |
+| -------------------------------------------- | -------------------------------------- |
+| Topology, invariants, DAG, schema, glossary  | [Architecture](docs/ARCHITECTURE.md)   |
+| Local dev, `just` commands, test isolation   | [Development](docs/DEVELOPMENT.md)     |
+| Self-hosting, `compose.yml`, `APP_ORIGIN`    | [Deployment](docs/DEPLOYMENT.md)       |
+| UI tokens, i18n rule, Bits UI `wrapperProps` | [Design System](docs/DESIGN_SYSTEM.md) |
+| PR expectations and pre-release policy       | [CONTRIBUTING.md](CONTRIBUTING.md)     |

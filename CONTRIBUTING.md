@@ -19,15 +19,14 @@ keep it in your fork and maintain that version yourself.
 2. Open an issue for bugs, feature proposals or significant changes.
 3. Plan a small, focused change.
 
-Labels describe the nature of an issue or PR (`bug`, `enhancement`, `docs`, etc.).
-work and its status. It does not promise acceptance or a delivery date.
+Labels describe the nature of an issue or PR (`bug`, `enhancement`, `docs`, etc.). work and its
+status. It does not promise acceptance or a delivery date.
 
 ## Development workflow
 
 1. Fork the repository and create a branch from `main`.
 2. Make your change with clear commit messages.
-3. Run the [local checks](docs/DEVELOPMENT.md#verification-before-pr) for what you
-   changed.
+3. Run the [local checks](docs/DEVELOPMENT.md#verification-before-pr) for what you changed.
 4. Open a pull request against `main`.
 
 Start the app with `pnpm dev`. See the [README](README.md#develop) for details.
@@ -45,8 +44,8 @@ Reflowing text alone does not count as a new factual review and does not change 
 ## Website translations
 
 Changing, adding or removing website text? Update the English and German dictionaries in
-`frontend/src/lib/i18n/` in the same change. The
-[Design System](docs/DESIGN_SYSTEM.md#localization) has the full rules.
+`frontend/src/lib/i18n/` in the same change. The [Design System](docs/DESIGN_SYSTEM.md#localization)
+has the full rules.
 
 **Cover all text**
 

@@ -16,11 +16,11 @@ validation messages, and pending states.
 
 ## Bits UI Gotchas
 
-- **Floating content `wrapperProps`:** Floating Bits UI content using a custom `child` snippet
-  must render `wrapperProps` on an outer element and `props` on the inner content element. The
-  wrapper owns Floating UI positioning, collision variables, and z-index. Dropping `wrapperProps`
-  leaves portaled menus in normal document flow below the viewport while scroll lock hides the
-  page scrollbar.
+- **Floating content `wrapperProps`:** Floating Bits UI content using a custom `child` snippet must
+  render `wrapperProps` on an outer element and `props` on the inner content element. The wrapper
+  owns Floating UI positioning, collision variables, and z-index. Dropping `wrapperProps` leaves
+  portaled menus in normal document flow below the viewport while scroll lock hides the page
+  scrollbar.
 - Static variants such as `DropdownMenu.ContentStatic` only provide `props` and are positioned by
   CSS.
 - Consult [bits-ui.com/docs/llms.txt](https://bits-ui.com/docs/llms.txt) when integrating or

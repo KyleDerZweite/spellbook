@@ -1,7 +1,7 @@
 # Architecture
 
-Spellbook is a self-hosted Magic: The Gathering inventory, deck builder, and mobile companion.
-Git history preserves earlier docs and ADRs; this file holds the live invariants.
+Spellbook is a self-hosted Magic: The Gathering inventory, deck builder, and mobile companion. Git
+history preserves earlier docs and ADRs; this file holds the live invariants.
 
 ## Topology
 
@@ -17,13 +17,13 @@ Git history preserves earlier docs and ADRs; this file holds the live invariants
 | API contract | `contracts/`              | OpenAPI specification and generated client types    |
 | Schema       | `backend/schema/`         | Declarative PostgreSQL 18 SQL schema                |
 
-The Python workspace is managed with `uv` (`uv.lock` at repo root). The JS workspace is managed
-with `pnpm` (`pnpm-workspace.yaml`).
+The Python workspace is managed with `uv` (`uv.lock` at repo root). The JS workspace is managed with
+`pnpm` (`pnpm-workspace.yaml`).
 
 ## Live Invariants
 
-- **Pre-1.0 clean slate:** No backward-compatibility shims, fallback env vars, deprecated flags,
-  or migration ledgers. Reset disposable dev databases with `just db-reset`.
+- **Pre-1.0 clean slate:** No backward-compatibility shims, fallback env vars, deprecated flags, or
+  migration ledgers. Reset disposable dev databases with `just db-reset`.
 - **PostgreSQL 18 only:** The backend requires PostgreSQL 18 (`initdb`, `pg_ctl`, `psql`,
   `createdb`, ICU support). There is no SQLite or older-version compatibility layer.
 - **Declarative schema:** `backend/schema/` is the single source of truth for tables, indexes, and
@@ -34,8 +34,8 @@ with `pnpm` (`pnpm-workspace.yaml`).
   shell concerns stay decoupled from MTG rules and components.
 - **Contract-first API:** `contracts/` owns the OpenAPI contract. Frontend and mobile consume
   versioned `/api/v1/web/...` endpoints without legacy aliases or forwarders.
-- **Transactional catalog publication:** The catalog worker imports Scryfall data into staging
-  and publishes generations atomically; live searches never observe partial imports.
+- **Transactional catalog publication:** The catalog worker imports Scryfall data into staging and
+  publishes generations atomically; live searches never observe partial imports.
 - **Local auth and sessions:** Accounts are self-hosted in PostgreSQL with hashed passwords,
   server-side sessions, and linked-device QR authorization for mobile clients.
 - **Independent applications:** Web, API, workers, and mobile deploy independently and share no
