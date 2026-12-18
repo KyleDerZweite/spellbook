@@ -25,8 +25,7 @@ describe('phase.rs URL configuration', () => {
 	it('defaults to https://phase-rs.dev when unset', () => {
 		const storage = memoryStorage();
 		expect(getSavedPhaseRsUrl(storage)).toBe('');
-		expect(getPhaseRsUrl(storage)).toBe(DEFAULT_PHASE_RS_URL);
-		expect(DEFAULT_PHASE_RS_URL).toBe('https://phase-rs.dev');
+		expect(getPhaseRsUrl(storage)).toBe('https://phase-rs.dev');
 	});
 
 	it('preserves path and query trailing slashes while normalizing bare origins', () => {

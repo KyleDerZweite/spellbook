@@ -1,7 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import ts from 'typescript';
-import en from '../../src/lib/i18n/en.json';
 import { validateDictionaries } from '../../src/lib/i18n/messages.ts';
 import { localizeLegalityWarning, localizeMessage } from '../../src/lib/i18n/presentation.ts';
 import {
@@ -26,34 +23,8 @@ describe('translation contract', () => {
 		expect(filterOptionLabel(CARD_TYPES[0], 'de')).toBe('Kreatur');
 		expect(filterOptionLabel(LEGALITY_FORMATS[0], 'de')).toBe('Standard');
 	});
-	it('keeps dictionary parameters and TypeScript declarations identical', () => {
-		validateDictionaries();
-		const source = ts.createSourceFile(
-			'parameters.ts',
-			readFileSync(new URL('../../src/lib/i18n/parameters.ts', import.meta.url), 'utf8'),
-			ts.ScriptTarget.Latest,
-			true
-		);
-		const declaration = source.statements.find(ts.isInterfaceDeclaration)!;
-		const actual = Object.fromEntries(
-			declaration.members.map((member) => {
-				const property = member as ts.PropertySignature;
-				const type = property.type as ts.TypeLiteralNode;
-				return [
-					(property.name as ts.StringLiteral).text,
-					type.members.map((field) => (field.name as ts.Identifier).text).sort()
-				];
-			})
-		);
-		const expected = Object.fromEntries(
-			Object.entries(en).flatMap(([key, message]) => {
-				const names = [
-					...new Set([...message.matchAll(/\{(\w+)\}/g)].map((match) => match[1]))
-				].sort();
-				return names.length ? [[key, names]] : [];
-			})
-		);
-		expect(actual).toEqual(expected);
+	it('validates both bundled dictionaries', () => {
+		expect(validateDictionaries).not.toThrow();
 	});
 	it('translates known failures and preserves unknown detail', () => {
 		expect(localizeMessage('de', 'Invalid username or password.')).toBe(

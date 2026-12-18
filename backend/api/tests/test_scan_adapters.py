@@ -22,6 +22,7 @@ from urllib.request import urlopen
 import pytest
 from spellbook_core.mtg.scan.types import WorkerInput
 
+from spellbook_api import scan_worker
 from spellbook_api.scan_worker import HttpScanWorker
 
 SESSION = "11111111-1111-4111-8111-111111111111"
@@ -140,7 +141,10 @@ def test_worker_rejects_actual_http_failure_and_oversize(
     asyncio.run(scenario())
 
 
-def test_worker_production_deadline_aborts_stalled_http(endpoint: Endpoint) -> None:
+def test_worker_production_deadline_aborts_stalled_http(
+    endpoint: Endpoint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(scan_worker, "PROCESS_TIMEOUT_SECONDS", 0.1)
     endpoint.stall = True
 
     async def scenario() -> None:
@@ -149,7 +153,7 @@ def test_worker_production_deadline_aborts_stalled_http(endpoint: Endpoint) -> N
         try:
             with pytest.raises(TimeoutError):
                 await worker.process(INPUT, PNG)
-            assert 29 <= time.monotonic() - started < 35
+            assert 0.05 <= time.monotonic() - started < 2
         finally:
             endpoint.release.set()
             await worker.close()

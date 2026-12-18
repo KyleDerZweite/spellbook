@@ -25,9 +25,13 @@ from spellbook_core.operators.fixtures import (
 FIXTURES = Path(__file__).resolve().parents[2] / "scripts/demo"
 
 
-def test_shipped_bundle_has_token_metadata_and_bounded_batches() -> None:
+def test_shipped_bundle_integrity_and_precon_token_links() -> None:
+    precon_ids = {e["card"]["id"] for e in load_precon(FIXTURES).cards}
     bundle = verify_bundle(FIXTURES)
-    count = faces = aang = 0
+    count = faces = aang = links = 0
+    seen: set[str] = set()
+    tokens: dict[str, Any] = {}
+    unresolved: set[str] = set()
     for batch in bundle.batches():
         assert 0 < len(batch) <= 500
         count += len(batch)
@@ -42,10 +46,33 @@ def test_shipped_bundle_has_token_metadata_and_bounded_batches() -> None:
             if d["oracle_id"] == "96e5d4a1-e59f-4140-823f-a17e15ee5d8d":
                 assert d["colors"] == ["W", "U", "G"]
                 aang += 1
+            relation = d["related_tokens"]
+            unresolved.update(r["catalogCardId"] for r in relation["unresolved"])
+            if d["id"] in precon_ids:
+                seen.add(d["id"])
+                assert relation["unresolved"] == []
+                links += len(relation["items"])
+                tokens.update((t["catalogCardId"], t) for t in relation["items"])
     assert count == bundle.manifest.documents == 109393
     assert bundle.manifest.canonical_count == 34948
     assert faces > 0
     assert aang == 4
+    assert seen == precon_ids
+    assert links == 10
+    assert set(tokens) == {
+        "c20e427c-efa5-476c-aa33-e3149648d207",
+        "ca20548f-6324-4858-adbe-87303ff1ca52",
+        "7dfd481c-94ad-4a2e-a396-3d4a10bacc33",
+        "686d9c3d-41dc-476d-93b7-75857b48b1b6",
+        "98966946-de7a-4a96-b8c5-875f6e453f94",
+        "2aa672bb-60f3-4601-8c14-f486a54f615b",
+        "6911181d-573b-41eb-96a4-799c96e008fc",
+        "5eb01bef-8989-4b38-a303-0aafab1b33e5",
+        "4b02577e-62ec-4716-8e4c-51630cf1d49e",
+    }
+    assert unresolved == set()
+    assert tokens["c20e427c-efa5-476c-aa33-e3149648d207"]["faces"][0]["colors"] == ["R"]
+    assert tokens["ca20548f-6324-4858-adbe-87303ff1ca52"]["faces"][0]["colors"] == []
 
 
 def test_shipped_precon_and_legacy_deterministic_selection() -> None:
@@ -225,38 +252,3 @@ def test_replaced_bundle_formats_fail(tmp_path: Path, field: str, value: int) ->
     path.write_text(json.dumps(manifest))
     with pytest.raises(OperatorError, match="Invalid Demo Catalog manifest"):
         verify_bundle(tmp_path)
-
-
-def test_precon_links_resolve_to_nine_exact_token_printings() -> None:
-    precon_ids = {e["card"]["id"] for e in load_precon(FIXTURES).cards}
-    seen: set[str] = set()
-    tokens: dict[str, Any] = {}
-    links = 0
-    unresolved: set[str] = set()
-    for batch in verify_bundle(FIXTURES).batches():
-        for record in batch:
-            doc = record["document"]
-            relation = doc["related_tokens"]
-            unresolved.update(r["catalogCardId"] for r in relation["unresolved"])
-            if doc["id"] in precon_ids:
-                seen.add(doc["id"])
-                assert relation["unresolved"] == []
-                links += len(relation["items"])
-                tokens.update((t["catalogCardId"], t) for t in relation["items"])
-    assert seen == precon_ids
-    assert links == 10
-    assert set(tokens) == {
-        "c20e427c-efa5-476c-aa33-e3149648d207",
-        "ca20548f-6324-4858-adbe-87303ff1ca52",
-        "7dfd481c-94ad-4a2e-a396-3d4a10bacc33",
-        "686d9c3d-41dc-476d-93b7-75857b48b1b6",
-        "98966946-de7a-4a96-b8c5-875f6e453f94",
-        "2aa672bb-60f3-4601-8c14-f486a54f615b",
-        "6911181d-573b-41eb-96a4-799c96e008fc",
-        "5eb01bef-8989-4b38-a303-0aafab1b33e5",
-        "4b02577e-62ec-4716-8e4c-51630cf1d49e",
-    }
-    # The three globally missing targets are referenced only by non-English printings.
-    assert unresolved == set()
-    assert tokens["c20e427c-efa5-476c-aa33-e3149648d207"]["faces"][0]["colors"] == ["R"]
-    assert tokens["ca20548f-6324-4858-adbe-87303ff1ca52"]["faces"][0]["colors"] == []

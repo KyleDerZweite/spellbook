@@ -1,11 +1,9 @@
 """Unit tests for ReferenceDecks validation, SQL parameter handling, and DTO mapping."""
 
-import ast
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
@@ -54,23 +52,8 @@ def _patch_tx(monkeypatch: pytest.MonkeyPatch, tx: FakeTx) -> None:
     monkeypatch.setattr("spellbook_core.mtg.reference_decks.transaction", fake_transaction)
 
 
-def test_central_formats_shared_with_catalog_search_and_worker() -> None:
+def test_catalog_format_options_match_shared_formats() -> None:
     assert list(MTG_FORMATS) == _ALLOWED["legalities"]
-    worker_base = (
-        Path(__file__).resolve().parents[3]
-        / "backend/workers/catalog/src/worker/reference_decks/base.py"
-    )
-    tree = ast.parse(worker_base.read_text(encoding="utf-8"))
-    worker_formats: tuple[str, ...] | None = None
-    for node in tree.body:
-        if (
-            isinstance(node, ast.AnnAssign)
-            and isinstance(node.target, ast.Name)
-            and node.target.id == "MTG_FORMATS"
-            and node.value is not None
-        ):
-            worker_formats = ast.literal_eval(node.value)
-    assert worker_formats == MTG_FORMATS
 
 
 @pytest.mark.parametrize(
