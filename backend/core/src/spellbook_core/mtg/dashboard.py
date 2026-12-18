@@ -17,7 +17,7 @@ from spellbook_core.db import (
 from spellbook_core.errors import DatabaseIntegerRangeError
 from spellbook_core.models import Actor
 from spellbook_core.mtg.decks.models import AvailabilityRequirement, OwnedPrinting
-from spellbook_core.mtg.decks.read import owned
+from spellbook_core.mtg.decks.ownership import owned
 from spellbook_core.mtg.decks.rules import allocate_deck_availability
 from spellbook_core.mtg.inventory_value import InventoryValues
 from spellbook_core.mtg.profile import SummaryRangeError

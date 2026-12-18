@@ -397,7 +397,9 @@ def test_decrement_floor_is_transactional_and_removal_is_explicit(
     async def scenario() -> None:
         tx = cast(Transaction, AsyncMock())
         entry = dict(id=ENTRY, catalog_card_id=PRINTING, role="main", quantity=2)
-        with patch("spellbook_core.mtg.decks.mutation.first", AsyncMock(return_value=entry)):
+        with patch(
+            "spellbook_core.mtg.decks.card_operations.first", AsyncMock(return_value=entry)
+        ):
             applied = await apply_operation(
                 tx,
                 "owner",
@@ -433,7 +435,7 @@ def test_entry_merge_adds_quantity_to_destination_and_removes_source(operation: 
         destination = {**source, "id": "destination", "role": "sideboard", "quantity": 3}
         saved = {**destination, "quantity": 5}
         with patch(
-            "spellbook_core.mtg.decks.mutation.first",
+            "spellbook_core.mtg.decks.card_operations.first",
             AsyncMock(side_effect=[source, destination, saved]),
         ):
             result = await apply_operation(
@@ -477,7 +479,7 @@ def test_unchanged_role_or_printing_preserves_entry_timestamp(operation: str) ->
             quantity=2,
         )
         with patch(
-            "spellbook_core.mtg.decks.mutation.first", AsyncMock(return_value=entry)
+            "spellbook_core.mtg.decks.card_operations.first", AsyncMock(return_value=entry)
         ) as read:
             result = await apply_operation(
                 tx,
@@ -723,6 +725,10 @@ def test_mutation_receipt_and_library_revision_are_atomic(
             patch(
                 "spellbook_core.mtg.decks.mutation.first",
                 AsyncMock(side_effect=[{}, entry]),
+            ),
+            patch(
+                "spellbook_core.mtg.decks.card_operations.first",
+                AsyncMock(return_value=entry),
             ),
             patch(
                 "spellbook_core.mtg.decks.mutation.advance_deck_library_revision", AsyncMock()
