@@ -25,7 +25,7 @@
 Spellbook keeps track of the cards you actually own. Search the Scryfall catalog, record the exact
 Printings in your Inventory, sort them into physical Boxes, build decks, and see what you are
 missing. Terms like Printing, Inventory and Box have exact meanings, see the
-[glossary](docs/ARCHITECTURE.md#domain-glossary).
+[glossary](docs/GLOSSARY.md).
 
 ## Status
 
@@ -98,6 +98,8 @@ Ports, storage and recovery: [Deployment](docs/DEPLOYMENT.md).
 
 | I want to...                      | Read                                   |
 | --------------------------------- | -------------------------------------- |
+| Know what Spellbook does          | [Product](docs/PRODUCT.md)             |
+| Understand domain terms           | [Glossary](docs/GLOSSARY.md)           |
 | See how the system fits together  | [Architecture](docs/ARCHITECTURE.md)   |
 | Set up local dev and run checks   | [Development](docs/DEVELOPMENT.md)     |
 | Deploy or operate an instance     | [Deployment](docs/DEPLOYMENT.md)       |

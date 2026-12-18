@@ -8,11 +8,14 @@ Mana Font for MTG symbols.
 Website text changes must update English and German together, including accessible labels,
 validation messages, and pending states.
 
-## Shared Components
+## Shared Components and Layout
 
 - Prefer the shared local `Select` and `TooltipButton` wrappers for repeated controls instead of
   re-composing raw Bits UI primitives.
 - Keep MTG-specific UI components inside `games/mtg/`.
+- Keep public catalog browsing, deck workbench, and inventory overview responsive across desktop and
+  mobile viewports with consistent header controls (`GameSwitcher`, `ActionMenu`,
+  `LanguageSwitcher`, `ThemeToggle`).
 
 ## Bits UI Gotchas
 
@@ -25,3 +28,12 @@ validation messages, and pending states.
   CSS.
 - Consult [bits-ui.com/docs/llms.txt](https://bits-ui.com/docs/llms.txt) when integrating or
   upgrading Bits UI primitives.
+
+## UI References
+
+Reference layouts live in `docs/assets/ui-references/`:
+
+- ![Dashboard reference](assets/ui-references/dashboard-reference.png)
+- ![Collection overview](assets/ui-references/collection-overview.png)
+- ![Collection workbench](assets/ui-references/collection-workbench.png)
+- ![Deck workbench](assets/ui-references/deck-workbench.png)
