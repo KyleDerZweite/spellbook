@@ -23,9 +23,10 @@ from spellbook_core.mtg.decks.models import Deck, Document
 from spellbook_core.mtg.decks.tokens import calculate_tokens, save_tokens
 from spellbook_core.mtg.errors import DeckNotFoundError
 from spellbook_core.mtg.formats import MTG_FORMATS, MtgFormat
-from spellbook_core.mtg.inventory_value import exact_amount, pair_key, value_estimate
+from spellbook_core.mtg.inventory_value import pair_key, value_estimate
 from spellbook_core.mtg.reference_decks import ReferenceDeckSourceStatus
 from spellbook_core.mtg.valuation import Valuation
+from spellbook_core.mtg.valuation.pricing import exact_amount
 from spellbook_core.validation import assert_uuid, js_trim, utf16_length
 
 DeckDiscoverySort = Literal["missing_cost:asc", "ownership:desc", "meta_share:desc", "name:asc"]

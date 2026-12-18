@@ -5,8 +5,8 @@ from typing import Literal, TypedDict
 
 from spellbook_core.mtg.decks.models import DeckCard, Document, OwnedPrinting
 from spellbook_core.mtg.decks.rules import allocate_deck_availability
-from spellbook_core.mtg.inventory_value import display_amount, exact_amount
 from spellbook_core.mtg.models import CardDocument
+from spellbook_core.mtg.valuation.pricing import display_amount, exact_amount
 from spellbook_core.validation import js_trim
 
 MAX_MISSING_EXPORT_DECKS = 50

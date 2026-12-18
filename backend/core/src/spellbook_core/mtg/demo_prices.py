@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, cast
 from uuid import NAMESPACE_URL, uuid5
 
 from spellbook_core.db import iso_timestamp
-from spellbook_core.mtg.inventory_value import display_amount, exact_amount
+from spellbook_core.mtg.valuation.pricing import display_amount, exact_amount
 from spellbook_core.mtg.valuation_query import Document
 
 if TYPE_CHECKING:

@@ -15,27 +15,17 @@ from spellbook_core.db import (
 )
 from spellbook_core.errors import ValidationError
 from spellbook_core.models import Actor
-from spellbook_core.mtg.valuation import (
-    PriceReadUnavailable,
-    Valuation,
-    decimal_amount,
+from spellbook_core.mtg.valuation.models import PriceReadUnavailable
+from spellbook_core.mtg.valuation.pricing import (
+    display_amount,
+    exact_amount,
     price_uuid,
 )
+from spellbook_core.mtg.valuation.service import Valuation
 from spellbook_core.mtg.valuation_query import Document, ValuationQuery, records, valuation_query
 from spellbook_core.validation import MISSING
 
 _LOG = logging.getLogger(__name__)
-
-
-def exact_amount(value: object) -> int:
-    normalized = decimal_amount(value)
-    whole, _, fraction = normalized.partition(".")
-    return int(whole) * 10**18 + int(fraction.ljust(18, "0"))
-
-
-def display_amount(value: int) -> str:
-    cents = (value + 5 * 10**15) // 10**16
-    return f"{cents // 100}.{cents % 100:02d}"
 
 
 def value_estimate(holdings: Iterable[Document]) -> Document:
