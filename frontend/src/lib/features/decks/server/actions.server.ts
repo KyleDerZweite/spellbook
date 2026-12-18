@@ -31,12 +31,7 @@ function guarded<R>(action: (event: ActionEvent) => Promise<R>) {
 			return await action(event);
 		} catch (cause) {
 			if (isRedirect(cause) || isHttpError(cause)) throw cause;
-			if (
-				cause &&
-				typeof cause === 'object' &&
-				'kind' in cause &&
-				cause.kind === 'Unauthenticated'
-			)
+			if (cause && typeof cause === 'object' && 'kind' in cause && cause.kind === 'Unauthenticated')
 				throw redirect(303, '/auth/login?returnTo=/mtg/decks');
 			if (cause instanceof DescriptionConflictError)
 				return fail(409, {
@@ -93,7 +88,10 @@ function tokenPatch(form: FormData): DeckPatch | null {
 	}
 }
 
-function updateDeckPatch(form: FormData): { patch: DeckPatch; detailsDraft: Record<string, unknown> } {
+function updateDeckPatch(form: FormData): {
+	patch: DeckPatch;
+	detailsDraft: Record<string, unknown>;
+} {
 	const patch: DeckPatch = { deckId: field(form, 'deckId') };
 	if (!form.has('nameBase') || field(form, 'name') !== field(form, 'nameBase'))
 		patch.name = field(form, 'name');

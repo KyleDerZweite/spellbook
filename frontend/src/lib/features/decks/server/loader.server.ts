@@ -3,10 +3,7 @@ import {
 	deckLibraryQueryFromParams,
 	deckLibraryQueryKey
 } from '@spellbook/contracts/deck-library.ts';
-import type {
-	DeckLibraryPage,
-	DeckLibraryQuery
-} from '@spellbook/contracts/deck-library.ts';
+import type { DeckLibraryPage, DeckLibraryQuery } from '@spellbook/contracts/deck-library.ts';
 import type { DeckSnapshot } from '@spellbook/contracts/decks.ts';
 import type { DeckDiscoveryResponse } from '@spellbook/contracts/reference-decks.ts';
 import { parseLazyBrowsePagination } from '#lib/browsing/pagination.ts';
@@ -33,10 +30,7 @@ const FLOWS = ['create', 'edit', 'import', 'delete', 'search'] as const;
 
 function isUnauthenticated(cause: unknown): boolean {
 	return (
-		!!cause &&
-		typeof cause === 'object' &&
-		'kind' in cause &&
-		cause.kind === 'Unauthenticated'
+		!!cause && typeof cause === 'object' && 'kind' in cause && cause.kind === 'Unauthenticated'
 	);
 }
 
@@ -68,10 +62,7 @@ function emptySnapshot(): DeckSnapshot {
 	};
 }
 
-function initialLibraryPage(
-	query: DeckLibraryQuery,
-	offset: number
-): DeckLibraryPage {
+function initialLibraryPage(query: DeckLibraryQuery, offset: number): DeckLibraryPage {
 	return {
 		query,
 		queryKey: deckLibraryQueryKey(query),
@@ -98,8 +89,7 @@ async function loadDiscovery(
 				? await application.decks.discoverReferenceDecks(user, {
 						...discoveryQueryFromState(state),
 						offset:
-							Math.max(0, Math.ceil(page.total / DISCOVERY_PAGE_SIZE) - 1) *
-							DISCOVERY_PAGE_SIZE
+							Math.max(0, Math.ceil(page.total / DISCOVERY_PAGE_SIZE) - 1) * DISCOVERY_PAGE_SIZE
 					})
 				: page;
 		return { discovery, discoveryReadError: '' };
