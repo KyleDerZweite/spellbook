@@ -7,8 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/README.md">Docs</a> ·
-  <a href="#quick-start">Quick Start</a> ·
+  <a href="docs/ARCHITECTURE.md">Architecture</a> ·
+  <a href="docs/DEVELOPMENT.md">Development</a> ·
+  <a href="docs/DEPLOYMENT.md">Deployment</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href=".github/SECURITY.md">Security</a>
 </p>
@@ -24,7 +25,7 @@
 Spellbook keeps track of the cards you actually own. Search the Scryfall catalog, record the exact
 Printings in your Inventory, sort them into physical Boxes, build decks, and see what you are
 missing. Terms like Printing, Inventory and Box have exact meanings, see the
-[glossary](docs/internals/00_glossary.md).
+[glossary](docs/GLOSSARY.md).
 
 ## Status
 
@@ -79,8 +80,7 @@ You need Podman and podman-compose. No `.env` file is needed.
 4. Optional: enable the Scan worker profile with `--profile scan`. Stop the stack with
    `podman-compose -f compose.yml down`. Your data stays.
 
-Ports, storage and recovery:
-[Deployment](docs/operations/00_development_and_deployment.md#standalone-self-hosting).
+Ports, storage and recovery: [Deployment](docs/DEPLOYMENT.md).
 
 ## Architecture
 
@@ -91,22 +91,21 @@ Ports, storage and recovery:
 | Domain logic | Python                        | [`backend/core/`](backend/core/README.md) |
 | Workers      | Python (Catalog, State, Scan) | [`backend/workers/`](backend/workers)     |
 | Mobile app   | Expo, React Native            | [`apps/mobile/`](apps/mobile/README.md)   |
-| Data         | PostgreSQL                    | [Postgres](docs/internals/07_postgres.md) |
+| Data         | PostgreSQL                    | [`backend/schema/`](backend/schema/)      |
 | API contract | OpenAPI                       | [`contracts/`](contracts/README.md)       |
 
 ## Where to read next
 
-| I want to...                         | Read                                                                 |
-| ------------------------------------ | -------------------------------------------------------------------- |
-| Know what Spellbook does exactly     | [Product specification](docs/internals/02_product.md)                |
-| See how the system fits together     | [Architecture](docs/internals/01_architecture.md)                    |
-| Find any document                    | [Documentation index](docs/README.md)                                |
-| Understand a domain term             | [Glossary](docs/internals/00_glossary.md)                            |
-| Deploy or operate an instance        | [Deployment](docs/operations/00_development_and_deployment.md)       |
-| Reset a password or recover accounts | [Local authentication](docs/operations/01_local_auth.md)             |
-| Run the checks CI runs               | [Repository verification](docs/operations/02_verification_and_ci.md) |
-| Contribute                           | [CONTRIBUTING.md](CONTRIBUTING.md)                                   |
-| Report a vulnerability               | [Security policy](.github/SECURITY.md)                               |
+| I want to...                      | Read                                   |
+| --------------------------------- | -------------------------------------- |
+| Know what Spellbook does          | [Product](docs/PRODUCT.md)             |
+| Understand domain terms           | [Glossary](docs/GLOSSARY.md)           |
+| See how the system fits together  | [Architecture](docs/ARCHITECTURE.md)   |
+| Set up local dev and run checks   | [Development](docs/DEVELOPMENT.md)     |
+| Deploy or operate an instance     | [Deployment](docs/DEPLOYMENT.md)       |
+| Follow UI and Bits UI conventions | [Design System](docs/DESIGN_SYSTEM.md) |
+| Contribute                        | [CONTRIBUTING.md](CONTRIBUTING.md)     |
+| Report a vulnerability            | [Security policy](.github/SECURITY.md) |
 
 ## Credits and license
 

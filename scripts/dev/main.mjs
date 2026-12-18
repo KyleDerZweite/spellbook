@@ -605,7 +605,12 @@ function testEnvironment(baseUrl, extra = {}) {
 }
 
 async function runFrontendTests(baseUrl) {
-	const scanPort = await choosePort(5227, new Set());
+	const usedPorts = new Set();
+	const scanPort = await choosePort(5227, usedPorts);
+	usedPorts.add(scanPort);
+	const httpPort = await choosePort(5191, usedPorts);
+	usedPorts.add(httpPort);
+	const apiPort = await choosePort(5193, usedPorts);
 	const scanEnv = syncIsolatedPackages('scan', 'spellbook-scan-worker');
 	mkdirSync(logsDir, { recursive: true });
 	const scanLogPath = join(logsDir, 'test-scan.log');
@@ -629,6 +634,9 @@ async function runFrontendTests(baseUrl) {
 	closeSync(scanFd);
 	try {
 		const env = testEnvironment(baseUrl, {
+			APP_ORIGIN: `http://127.0.0.1:${httpPort}`,
+			TEST_HTTP_PORT: String(httpPort),
+			TEST_API_PORT: String(apiPort),
 			SCAN_WORKER_URL: `http://127.0.0.1:${scanPort}`
 		});
 		const deadline = Date.now() + 20000;

@@ -1,0 +1,44 @@
+# Development
+
+Containerless local development runs directly on the host with worktree-local state under
+`.local/dev/` and dynamically selected free loopback ports.
+
+## Requirements
+
+- Node (`26.15.0`, see `.node-version`) and `pnpm` (`12.8.1`)
+- Python (`3.14.8`, see `.python-version`) and `uv` (`0.12.23`)
+- `just`
+- PostgreSQL 18 binaries on `PATH` (`initdb`, `pg_ctl`, `psql`, `createdb`)
+
+## Commands
+
+| Command            | Purpose                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| `just setup`       | Install Node and Python workspace dependencies (`uv sync --locked`)  |
+| `just dev`         | Start worktree-local PostgreSQL, API, state worker, and Vite dev     |
+| `just dev-backend` | Start only PostgreSQL, API, and state worker                         |
+| `just dev-web`     | Start Vite HMR only (no Python or PostgreSQL required)               |
+| `just dev-stop`    | Stop this worktree's dev processes gracefully                        |
+| `just db-reset`    | Apply/reset the dev database schema from `backend/schema/`           |
+| `just check`       | Run `mypy`, `ruff`, `pnpm lint`, boundary checks, and `svelte-check` |
+| `just test`        | Run tooling, docs, contracts, frontend unit, and Python unit tests   |
+| `just test-db`     | Run disposable PostgreSQL 18 database suites across backend and HTTP |
+| `just build`       | Build workspace artifacts                                            |
+
+`just dev` accepts `--catalog`, `--scan`, and `--demo`. It never auto-resets a changed schema; run
+`just db-reset` explicitly after schema changes.
+
+## Test Isolation
+
+- `just test-db` starts a disposable PostgreSQL 18 instance and exports `TEST_DATABASE_URL`.
+- Do not add ad-hoc test database environment variables.
+- Frontend HTTP/saved-state tests allocate a free loopback port dynamically so parallel
+  `just test-db` runs across git worktrees do not collide.
+- `just check` and `just test` run Python tools with `--no-sync` against the workspace `.venv`
+  created by `just setup`.
+
+## Verification Before PR
+
+1. Run `just check` and `just test`.
+2. Run `just test-db` when changing backend, schema, worker, API, or HTTP integration behavior.
+3. Update relevant docs in the same change when invariants, commands, or contracts change.

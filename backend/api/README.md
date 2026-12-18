@@ -9,8 +9,7 @@
 >   `API_DISCOVERY_ONLY=true` for a resource-free start.
 > - No schedulers or ingestion run here. The [State worker](../workers/state/README.md) and
 >   [Catalog worker](../workers/catalog/README.md) own them.
-> - Checks:
->   [repository verification](../../docs/operations/02_verification_and_ci.md#python-api-and-core).
+> - Checks: [Development](../../docs/DEVELOPMENT.md).
 
 ## What it contains
 
@@ -169,27 +168,12 @@ loopback listener; pass only the assigned protected environment reference and ta
 
 The shared writer owns manifests, host, native route assembly, resource construction, listener
 supervisor, admission and their tests. Core/domain and direct HTTP adapters retain their separate
-ownership.
-[Repository verification](../../docs/operations/02_verification_and_ci.md#python-api-and-core) owns
-commands and manual native-host prerequisites. Real PostgreSQL, direct/proxy HTTP, two-process
-SavedState and same-data rollback remain integration evidence owned by Root. Strict P01
-resource/performance proof is retired.
+ownership. [Development](../../docs/DEVELOPMENT.md) owns commands and test prerequisites.
 
-## Database migrator
+## Schema
 
-Run the prepared one-shot migrator only through its explicit operator command:
-
-```sh
-uvx --from uv==0.12.23 uv run --directory backend/api --no-sync spellbook-migrate
-# Optional external SQL location:
-uvx --from uv==0.12.23 uv run --directory backend/api --no-sync spellbook-migrate --migrations-dir /absolute/path/to/drizzle
-```
-
-`DATABASE_URL` comes from the caller's protected environment; the CLI loads no environment file.
-Installed wheels discover bundled assets without repository paths or `PYTHONPATH`. Source checkouts
-read the canonical `backend/drizzle`; there is no second checked-in SQL history. The CLI retains
-Core's exact ledger validation, transaction and concurrency semantics; no API startup runs it.
-Production migration ownership and execution remain separately authorized operations.
+The declarative PostgreSQL 18 schema lives in `backend/schema/`. Reset disposable local databases
+with `just db-reset`. There is no separate migrator CLI or checked-in migration history.
 
 ## Installed wheel check
 
