@@ -44,7 +44,7 @@ rely on it.
 
 ### Local development
 
-Requirements: Node 26.10.0, pnpm 12.8.1, Python 3.14.8, uv 0.12.23, `just`, and PostgreSQL 18
+Requirements: Node 26.15.0, pnpm 12.8.1, Python 3.14.8, uv 0.12.23, `just`, and PostgreSQL 18
 binaries (`initdb`, `pg_ctl`, `psql`, `createdb`) on `PATH`.
 
 ```sh

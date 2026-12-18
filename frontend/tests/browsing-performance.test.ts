@@ -200,7 +200,7 @@ test.skipIf(process.env.TEST_BROWSING_PERFORMANCE !== '1')(
 		const windows: unknown[] = [];
 		const browser: NonNullable<PerformanceManifest['browser']> = [];
 		const shellValue = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
-		manifest.cleanupCommand = `TEST_BROWSING_PERFORMANCE=1 TEST_DATABASE_URL=${shellValue(config.database)} DATABASE_URL=${shellValue(config.database)} APP_ORIGIN=${shellValue(config.origin)} TEST_HTTP_PORT=${new URL(config.origin).port} TEST_PERFORMANCE_CLEANUP_MANIFEST=${shellValue(manifestPath)} fnm exec --using 26.10.0 pnpm --dir frontend test:performance`;
+		manifest.cleanupCommand = `TEST_BROWSING_PERFORMANCE=1 TEST_DATABASE_URL=${shellValue(config.database)} DATABASE_URL=${shellValue(config.database)} APP_ORIGIN=${shellValue(config.origin)} TEST_HTTP_PORT=${new URL(config.origin).port} TEST_PERFORMANCE_CLEANUP_MANIFEST=${shellValue(manifestPath)} fnm exec --using 26.15.0 pnpm --dir frontend test:performance`;
 		manifest.browser = browser;
 		manifest.reportFile = 'report.json';
 		manifest.credentialsFile = 'credentials.json';

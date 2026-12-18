@@ -326,7 +326,7 @@ Python distributions and web build independently:
 uvx --from uv==0.12.23 uv build --project backend/core
 uvx --from uv==0.12.23 uv build --project backend/api
 uvx --from uv==0.12.23 uv build --project backend/workers/state
-APP_ORIGIN=http://127.0.0.1:3000 fnm exec --using 26.10.0 pnpm --dir frontend build
+APP_ORIGIN=http://127.0.0.1:3000 fnm exec --using 26.15.0 pnpm --dir frontend build
 ```
 
 API wheels and sdists bundle the unchanged 25 SQL migrations, journal, historical snapshots, OpenAPI
@@ -342,10 +342,10 @@ web in another terminal:
 ```sh
 APP_ORIGIN=http://127.0.0.1:3000 API_HOST=127.0.0.1 API_PORT=3001 \
 API_TRUSTED_PROXY_ADDRESSES=127.0.0.1,::1 \
-fnm exec --using 26.10.0 pnpm start
+fnm exec --using 26.15.0 pnpm start
 
 APP_ORIGIN=http://127.0.0.1:3000 API_INTERNAL_URL=http://127.0.0.1:3001 \
-HOST=127.0.0.1 PORT=3000 BODY_SIZE_LIMIT=12M fnm exec --using 26.10.0 node frontend/build/index.js
+HOST=127.0.0.1 PORT=3000 BODY_SIZE_LIMIT=12M fnm exec --using 26.15.0 node frontend/build/index.js
 ```
 
 `pnpm start` runs the migrator before API, State, Catalog and Scan. Its local Scan URL defaults to

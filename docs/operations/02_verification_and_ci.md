@@ -31,7 +31,7 @@ behavior; do not treat a passing command as proof of requirements it does not ex
 
 ## Local checks
 
-Use Node 26.10.0, pnpm 12.8.1, Python 3.14.8 and uv 0.12.23. Verify a change by default with:
+Use Node 26.15.0, pnpm 12.8.1, Python 3.14.8 and uv 0.12.23. Verify a change by default with:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -304,7 +304,7 @@ TEST_PERFORMANCE_DISPOSABLE_DB=spellbook_perf_disposable \
 TEST_HTTP_PORT=5191 APP_ORIGIN=http://127.0.0.1:5191 \
 TEST_PERFORMANCE_BUILD_STAMP=/absolute/path/to/artifact-head.txt \
 TEST_PERFORMANCE_OUTPUT=.local/browsing-performance/my-run \
-fnm exec --using 26.10.0 pnpm --dir frontend test:performance
+fnm exec --using 26.15.0 pnpm --dir frontend test:performance
 ```
 
 Replace the database confirmation with the exact disposable target name. Use a new output directory
