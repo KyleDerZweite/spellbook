@@ -17,6 +17,13 @@ import {
 } from '../../../contracts/src/deck-library.ts';
 import { hasDeepBrowseAnchor } from '../../src/lib/browsing/pagination.ts';
 import { captureBrowseAnchor, browseAnchorScrollTop } from '../../src/lib/browsing/viewport.ts';
+import {
+	deckLibraryColumns,
+	deckLibraryFilterUrl,
+	deckLibraryTileHref,
+	deckLibraryTileMetrics,
+	toggleDeckSelection
+} from '../../src/lib/features/decks/deck-library-model.ts';
 
 const query = normalizeDeckLibraryQuery({});
 function page(
@@ -235,6 +242,26 @@ describe('Deck Library measured geometry and route identity', () => {
 		expect(params.get('revision')).toBe('7');
 		expect(hasDeepBrowseAnchor(new URL('http://localhost/mtg/decks?dirPage=3&q=Bolt'))).toBe(true);
 		expect(hasDeepBrowseAnchor(new URL('http://localhost/mtg/decks?page=3'))).toBe(false);
+		expect(deckLibraryColumns('compact', 900)).toBe(1);
+		expect(deckLibraryColumns('grid', 400)).toBe(2);
+		expect(deckLibraryColumns('grid', 1000)).toBe(4);
+		expect(deckLibraryTileMetrics('compact', 0)).toEqual({
+			columns: 1,
+			tileWidth: 220,
+			estimatedHeight: 100
+		});
+		expect(toggleDeckSelection(['a'], 'b', 2)).toEqual(['a', 'b']);
+		expect(toggleDeckSelection(['a', 'b'], 'c', 2)).toEqual(['a', 'b']);
+		expect(toggleDeckSelection(['a', 'b'], 'a', 2)).toEqual(['b']);
+		expect(deckLibraryTileHref(new URL('http://localhost/mtg/decks?flow=edit'), 'd1')).toBe(
+			'/mtg/decks?deck=d1'
+		);
+		const filtered = deckLibraryFilterUrl(
+			new URL('http://localhost/mtg/decks?dirSort=name:asc&dirPage=4&keep=1'),
+			new FormData()
+		);
+		filtered.searchParams.set('x', '1');
+		expect(filtered.toString()).toContain('keep=1');
 	});
 });
 

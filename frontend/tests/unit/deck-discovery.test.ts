@@ -7,6 +7,12 @@ import {
 	hasActiveDiscoveryFilters,
 	safeHttpUrl
 } from '../../src/lib/decks/discovery-query.ts';
+import {
+	discoveryFormatLabel,
+	discoveryPagination,
+	parseDiscoveryBudget,
+	parseDiscoveryMinOwnership
+} from '../../src/lib/features/decks/superbrew-discovery-model.ts';
 
 describe('SuperBrew deck discovery URL state', () => {
 	it('parses defaults when params are empty or invalid', () => {
@@ -72,6 +78,13 @@ describe('SuperBrew deck discovery URL state', () => {
 			limit: DISCOVERY_PAGE_SIZE,
 			offset: 2 * DISCOVERY_PAGE_SIZE
 		});
+		expect(parseDiscoveryBudget(' 25,50 ')).toBe(25.5);
+		expect(parseDiscoveryBudget('-1')).toBeNull();
+		expect(parseDiscoveryMinOwnership('75')).toBe(75);
+		expect(parseDiscoveryMinOwnership('')).toBeNull();
+		expect(discoveryFormatLabel('modern')).toBe('Modern');
+		expect(discoveryPagination(49, 3)).toEqual({ totalPages: 3, currentPage: 3 });
+		expect(discoveryPagination(0, 4)).toEqual({ totalPages: 1, currentPage: 1 });
 	});
 
 	it('serializes minimal canonical discovery URLs', () => {

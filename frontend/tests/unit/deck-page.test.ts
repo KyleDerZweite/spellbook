@@ -46,6 +46,18 @@ vi.mock('../../src/lib/server/composition.ts', async () => {
 	};
 });
 import { actions, load } from '../../src/routes/mtg/decks/+page.server';
+import {
+	canonicalOwnershipMap,
+	filteredCatalogCards,
+	importableCardCount,
+	nativeEditorForFlow,
+	summarizeDeckCards,
+	visibleDeckCards
+} from '../../src/lib/features/decks/deck-page-model.ts';
+import {
+	deckLibraryFilterUrl,
+	deckLibraryPageHref
+} from '../../src/lib/features/decks/deck-library-model.ts';
 
 function event(url = 'http://localhost/mtg/decks', fields: Record<string, string> = {}) {
 	return {
@@ -209,6 +221,50 @@ describe('web deck boundaries', () => {
 			legalityError: expect.any(String),
 			decks: [{ id: 'owned' }]
 		});
+		const cards = [
+			{ id: 'a', name: 'Opt', quantity: 2, deckId: 'owned' },
+			{ id: 'b', name: 'Shock', quantity: 1, deckId: 'owned' }
+		] as unknown as Parameters<typeof summarizeDeckCards>[0];
+		const availability = { a: { missing: 1, conflict: 0 } } as never;
+		expect(summarizeDeckCards(cards, availability)).toEqual({ total: 3, missing: 1 });
+		expect(
+			visibleDeckCards(cards, {
+				listQuery: 'op',
+				sortBy: 'name',
+				missingOnly: true,
+				availability,
+				analysisUnavailable: false
+			}).map((card) => card.id)
+		).toEqual(['a']);
+		expect([...canonicalOwnershipMap({ a: 1 }, { a: 2, b: 3 })]).toEqual([
+			['a', 2],
+			['b', 3]
+		]);
+		expect(
+			filteredCatalogCards(
+				[{ oracle_id: 'a' }, { oracle_id: 'b' }] as never,
+				new Map([['a', 1]]),
+				true
+			)
+		).toHaveLength(1);
+		expect(
+			importableCardCount({
+				resolved: [
+					{ line: { role: 'main', quantity: 2 } },
+					{ line: { role: 'maybeboard', quantity: 3 } }
+				]
+			} as never)
+		).toBe(2);
+		expect(nativeEditorForFlow('edit')).toBe('details');
+		expect(nativeEditorForFlow('search')).toBeUndefined();
+		expect(deckLibraryPageHref(new URL('http://localhost/mtg/decks'), 400)).toBe(
+			'/mtg/decks?dirPage=3'
+		);
+		expect(
+			deckLibraryFilterUrl(new URL('http://localhost/mtg/decks'), new FormData()).searchParams.get(
+				'dirPage'
+			)
+		).toBe('1');
 	});
 	it('sends only the selected printing ID to the trusted catalog helper', async () => {
 		await actions.addCard(

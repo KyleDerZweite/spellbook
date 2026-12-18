@@ -11,6 +11,13 @@ import {
 	shuffleCards,
 	startingLifeForFormat
 } from '#lib/decks/playtest.ts';
+import {
+	playtesterBattlefieldGroups,
+	playtesterHasPlayableCards,
+	playtesterInspectedCards,
+	playtesterMoveSelectAction,
+	playtesterZoneTop
+} from '../../src/lib/features/decks/playtester-board.ts';
 
 function deckCard(id: string, quantity: number, role = 'main'): DeckCard {
 	return {
@@ -112,6 +119,13 @@ describe('goldfish playtester state and reducer', () => {
 		expect(state.life).toBe(20);
 		expect(state.mulliganCount).toBe(0);
 		expect(state.pendingMulliganBottom).toBe(0);
+		expect(playtesterHasPlayableCards(cards)).toBe(true);
+		expect(playtesterHasPlayableCards([deckCard('side', 1, 'sideboard')])).toBe(false);
+		expect(playtesterInspectedCards(state.zones, 'library', 'forest')).toHaveLength(
+			state.zones.library.filter((card) => card.name === 'forest').length
+		);
+		expect(playtesterInspectedCards(state.zones, null, '')).toEqual([]);
+		expect(playtesterZoneTop(state.zones.library)).toBeDefined();
 	});
 
 	it('handles decks smaller than 7 cards without crashing', () => {
@@ -214,6 +228,16 @@ describe('goldfish playtester state and reducer', () => {
 		});
 		expect(state.zones.battlefield[0].tapped).toBe(true);
 		expect(state.zones.battlefield[0].counters).toBe(2);
+		expect(playtesterBattlefieldGroups(state.zones).permanents).toHaveLength(1);
+		expect(playtesterBattlefieldGroups(state.zones).lands).toHaveLength(0);
+		expect(playtesterMoveSelectAction(handCard.instanceId, 'battlefield', 'library:top')).toEqual({
+			type: 'moveCard',
+			instanceId: handCard.instanceId,
+			from: 'battlefield',
+			to: 'library',
+			position: 'top'
+		});
+		expect(playtesterMoveSelectAction(handCard.instanceId, 'battlefield', '')).toBeNull();
 
 		// Battlefield -> Graveyard resets tapped & counters
 		state = playtestReducer(state, {
