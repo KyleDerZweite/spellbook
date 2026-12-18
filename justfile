@@ -5,7 +5,7 @@ app_origin := env("APP_ORIGIN", "http://localhost:5173")
 
 setup:
 	pnpm install
-	uv sync --locked --all-packages --extra dev --python 3.14.11
+	uv sync --locked --all-packages --extra dev --python 3.14.8
 
 dev *args:
 	node scripts/dev/main.mjs dev {{args}}

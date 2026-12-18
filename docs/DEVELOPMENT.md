@@ -6,7 +6,7 @@ Containerless local development runs directly on the host with worktree-local st
 ## Requirements
 
 - Node (`26.15.0`, see `.node-version`) and `pnpm` (`12.8.1`)
-- Python (`3.14.11`, see `.python-version`) and `uv` (`0.12.23`)
+- Python (`3.14.8`, see `.python-version`) and `uv` (`0.12.23`)
 - `just`
 - PostgreSQL 18 binaries on `PATH` (`initdb`, `pg_ctl`, `psql`, `createdb`)
 

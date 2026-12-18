@@ -28,12 +28,3 @@ validation messages, and pending states.
   CSS.
 - Consult [bits-ui.com/docs/llms.txt](https://bits-ui.com/docs/llms.txt) when integrating or
   upgrading Bits UI primitives.
-
-## UI References
-
-Reference layouts live in `docs/assets/ui-references/`:
-
-- ![Dashboard reference](assets/ui-references/dashboard-reference.png)
-- ![Collection overview](assets/ui-references/collection-overview.png)
-- ![Collection workbench](assets/ui-references/collection-workbench.png)
-- ![Deck workbench](assets/ui-references/deck-workbench.png)
