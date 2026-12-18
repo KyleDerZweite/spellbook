@@ -50,4 +50,12 @@ any commit without compatibility shims or migration history.
 - **External playtesting:** Deck playtesting links out to `phase.rs` via standard `.dck` and `.dec`
   exports rather than duplicating a play engine.
 
-![Mobile app exploration](assets/mobile-app-exploration.png)
+## Open Roadmap Issues
+
+- [#504](https://github.com/KyleDerZweite/spellbook/issues/504) — Roadmap: open decisions and parked
+  work
+- [#355](https://github.com/KyleDerZweite/spellbook/issues/355) — Cardstation two-way control from
+  web and mobile
+- [#499](https://github.com/KyleDerZweite/spellbook/issues/499) — Local OCR prototype and benchmark
+  for phone card recognition
+- [#516](https://github.com/KyleDerZweite/spellbook/issues/516) — Android APK release / update check
