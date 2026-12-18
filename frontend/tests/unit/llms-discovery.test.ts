@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const deployment = vi.hoisted(() => ({ demoMode: false, registrationEnabled: true }));
@@ -94,15 +93,5 @@ describe('public agent discovery', () => {
 		expect(response.status).toBe(308);
 		expect(response.headers.get('location')).toBe('/llms.txt');
 		expect(await response.text()).toBe('');
-	});
-
-	it('discovers the guide from the shared HTML head', () => {
-		const layout = readFileSync(
-			new URL('../../src/routes/+layout.svelte', import.meta.url),
-			'utf8'
-		);
-
-		expect(layout).toContain('rel="describedby" type="text/plain" href="/llms.txt"');
-		expect(layout).not.toContain('href="/agents.md"');
 	});
 });

@@ -1,7 +1,7 @@
 # Repository verification and GitHub automation
 
 - Status: Canonical
-- Last Reviewed: 2026-12-02
+- Last Reviewed: 2026-12-18
 - Source of Truth: package scripts, Python project files, CI workflow, contribution policy
 - Update Triggers:
   - Local checks, `check:changed` selection, runtime pins, installed Python packages and canonical
@@ -145,7 +145,7 @@ normal allowance.
 artifacts and uses two installed Python API replicas. Its listener queries use each API PID's Python
 application name. It covers actual TCP delivery, account isolation, session revocation, listener
 recovery and graceful shutdown; rendered journeys remain separate. Its paused-client fixture
-requires Python 3 and Linux `ss`. The separate
+requires Python 3. The separate
 [HTTP runtime shutdown regression](../../frontend/tests/http-runtime.test.ts) discovers the physical
 LISTEN backend PID and verifies its disappearance, HTTP closure and owned API process exit. The
 pinned Uvicorn 0.54.0 re-raises SIGTERM after graceful shutdown; process assertions require a null

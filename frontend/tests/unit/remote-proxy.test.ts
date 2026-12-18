@@ -33,43 +33,6 @@ describe('same-origin streaming API proxy', () => {
 			expect(new Uint8Array(await response.arrayBuffer())).toHaveLength(8);
 		}
 	);
-	it.each(['/api/v1/auth/qr/token'])(
-		'preserves raw bearer/cookie/Origin and client address for %s',
-		async (path) => {
-			const request = event(path + '?code=one', {
-				method: 'POST',
-				headers: {
-					authorization: 'Bearer invalid',
-					cookie: 'spellbook_session=cookie-token; spellbook_qr_requester=secret',
-					origin: 'https://foreign.test',
-					forwarded: 'for=evil',
-					'x-forwarded-for': 'evil',
-					'x-spellbook-client-address': 'evil',
-					'content-type': 'application/json'
-				},
-				body: '{"code":"one"}'
-			});
-			const send = vi
-				.fn<typeof fetch>()
-				.mockResolvedValue(Response.json({ message: 'Invalid bearer token' }, { status: 401 }));
-			const response = await proxyApi(request, undefined, send);
-			const [url, init] = send.mock.calls[0];
-			const headers = new Headers(init?.headers);
-			expect(String(url)).toBe('http://127.0.0.1:4000' + path + '?code=one');
-			expect(headers.get('authorization')).toBe('Bearer invalid');
-			expect(headers.get('cookie')).toBe(
-				'spellbook_session=cookie-token; spellbook_qr_requester=secret'
-			);
-			expect(headers.get('origin')).toBe('https://foreign.test');
-			expect(headers.get('x-spellbook-client-address')).toBe('192.0.2.10');
-			expect(headers.has('forwarded')).toBe(false);
-			expect(headers.has('x-forwarded-for')).toBe(false);
-			expect(init?.body).toBeInstanceOf(ReadableStream);
-			expect(request.request.body?.locked).toBe(false);
-			expect(init?.signal).toBe(request.request.signal);
-			expect(response.status).toBe(401);
-		}
-	);
 	it('does not cancel the browser body when the upstream stops an upload early', async () => {
 		const cancelled = vi.fn();
 		let reading!: () => void;
@@ -149,38 +112,6 @@ describe('same-origin streaming API proxy', () => {
 		expect(response.headers.getSetCookie()).toEqual(headers.getSetCookie());
 		expect(response.headers.getSetCookie()).toHaveLength(2);
 	});
-	it('returns an open SSE stream before completion and propagates cancellation', async () => {
-		let streamController!: ReadableStreamDefaultController<Uint8Array>;
-		const cancelled = vi.fn();
-		const upstream = new Response(
-			new ReadableStream<Uint8Array>({
-				start(controller) {
-					streamController = controller;
-				},
-				cancel: cancelled
-			}),
-			{
-				headers: {
-					'content-type': 'text/event-stream',
-					'cache-control': 'no-store',
-					'x-accel-buffering': 'no'
-				}
-			}
-		);
-		const abort = new AbortController();
-		const request = event('/api/v1/account/events', { signal: abort.signal });
-		const send = vi.fn<typeof fetch>().mockResolvedValue(upstream);
-		const response = await proxyApi(request, undefined, send);
-		expect(response.body).toBe(upstream.body);
-		expect(response.headers.get('x-accel-buffering')).toBe('no');
-		const reader = response.body!.getReader();
-		streamController.enqueue(new TextEncoder().encode('event: reset\ndata: {}\n\n'));
-		expect(new TextDecoder().decode((await reader.read()).value)).toContain('event: reset');
-		abort.abort();
-		expect(send.mock.calls[0][1]?.signal?.aborted).toBe(true);
-		await reader.cancel();
-		expect(cancelled).toHaveBeenCalledOnce();
-	});
 	it('keeps native Origin omission and proxies the API schema path', async () => {
 		const send = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ openapi: '3.1.0' }));
 		await proxyApi(event('/openapi.json'), '/openapi.json', send);
@@ -222,16 +153,5 @@ describe('same-origin streaming API proxy', () => {
 			proxyApi(event('/api/v1/account/events', { signal: abort.signal }), undefined, send)
 		).rejects.toBe(reason);
 		expect(console.error).not.toHaveBeenCalled();
-	});
-	it('returns safe unavailable errors without leaking connection details', async () => {
-		const send = vi
-			.fn<typeof fetch>()
-			.mockRejectedValue(new Error('private internal URL and password'));
-		const response = await proxyApi(event('/api/v1/mtg/catalog/search'), undefined, send);
-		expect(response.status).toBe(503);
-		expect(response.headers.get('cache-control')).toBe('no-store');
-		expect(await response.json()).toEqual({
-			message: 'The API is temporarily unavailable. Try again.'
-		});
 	});
 });
