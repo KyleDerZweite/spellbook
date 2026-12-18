@@ -106,6 +106,27 @@ def _with_fallback_boundary(conninfo):
     )
 
 
+def _split_attempt_candidates(conninfo):
+    options = conninfo_to_dict(conninfo)
+    hosts = (options.get("host") or "").split(",")
+    if len(hosts) <= 1:
+        yield conninfo
+        return
+    addresses = (options.get("hostaddr") or "").split(",")
+    if not addresses or addresses == [""]:
+        addresses = [""] * len(hosts)
+    ports = (options.get("port") or "").split(",")
+    if len(addresses) != len(hosts) or len(ports) not in (1, len(hosts)):
+        raise psycopg.OperationalError("Invalid optional database host/port configuration")
+    for index, host in enumerate(hosts):
+        yield make_conninfo(
+            conninfo,
+            host=host,
+            hostaddr=addresses[index],
+            port=ports[0] if len(ports) == 1 else ports[index],
+        )
+
+
 class DeadlineConnection(psycopg.Connection):
     def __init__(self, pgconn, deadline):
         super().__init__(pgconn)
@@ -134,26 +155,27 @@ def connect(database_url, deadline, connect_seconds):
     if remaining <= 0:
         raise ValueError("Optional database deadline exceeded")
     for attempt in _resolved_attempts(database_url, setup_deadline):
-        remaining = setup_deadline - time.monotonic()
-        if remaining <= 0:
-            raise ValueError("Optional database deadline exceeded")
-        generator = generators.connect(_with_fallback_boundary(attempt))
-        try:
-            pgconn = waiting.wait_conn(generator, timeout=remaining)
-        except psycopg.OperationalError as cause:
-            pgconn = cause.pgconn
-            eligible = pgconn is not None and pgconn.host == _FALLBACK_BOUNDARY.encode()
-            if pgconn is not None:
+        for candidate in _split_attempt_candidates(attempt):
+            remaining = setup_deadline - time.monotonic()
+            if remaining <= 0:
+                raise ValueError("Optional database deadline exceeded")
+            generator = generators.connect(_with_fallback_boundary(candidate))
+            try:
+                pgconn = waiting.wait_conn(generator, timeout=remaining)
+            except psycopg.OperationalError as cause:
+                pgconn = cause.pgconn
+                eligible = pgconn is not None and pgconn.host == _FALLBACK_BOUNDARY.encode()
+                if pgconn is not None:
+                    pgconn.finish()
+                generator.close()
+                if not eligible or time.monotonic() >= setup_deadline:
+                    raise psycopg.OperationalError("Optional database connection failed") from None
+                continue
+            except BaseException:
+                generator.close()
+                raise
+            if time.monotonic() >= deadline:
                 pgconn.finish()
-            generator.close()
-            if not eligible or time.monotonic() >= setup_deadline:
-                raise psycopg.OperationalError("Optional database connection failed") from None
-            continue
-        except BaseException:
-            generator.close()
-            raise
-        if time.monotonic() >= deadline:
-            pgconn.finish()
-            raise ValueError("Optional database deadline exceeded")
-        return DeadlineConnection(pgconn, deadline)
+                raise ValueError("Optional database deadline exceeded")
+            return DeadlineConnection(pgconn, deadline)
     raise psycopg.OperationalError("Optional database connection failed")
