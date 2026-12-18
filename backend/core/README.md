@@ -27,10 +27,9 @@ entry mutations. `Decks` exposes the corresponding snake-case application method
 `update_deck_card` and `remove_deck_card` for the web command adapter. Original acknowledgements
 replay after subsequent edits and Deck deletion. Unsupported or malformed stored receipts raise a
 request conflict. The API's `create_deck_routes(auth, decks, origin)` supplies all nineteen
-adapters; shared host registration remains with the assembler. `tests/test_decks_postgres.py` is
-opt-in under `DECK_NATIVE_DATABASE`, requires the protected connection to match Root's exact
-disposable assignment, and starts no service or migrator. Root owns execution of those real
-PostgreSQL journeys. `create_profile(pool, auth, demo_mode=False)` owns Profile reads and atomic
+adapters; shared host registration remains with the assembler.
+`tests/test_decks_postgres.py` runs under `TEST_DATABASE_URL` via `just test-db` and starts no
+service. `create_profile(pool, auth, demo_mode=False)` owns Profile reads and atomic
 partial updates. `create_dashboard(pool, auth, values)` owns account aggregates and Deck
 availability in one repeatable-read snapshot, passing its transaction and PostgreSQL clock to
 `InventoryValues.current_in_transaction` and `history_in_transaction`. The same read supplies
@@ -71,6 +70,5 @@ generations/epochs, coalesced queues, authority reads and tracked fanout work. R
 are synchronous signals; they never await their own recovery. Core imports neither
 FastAPI/Starlette/Uvicorn nor API, workers or clients. Workers may import Core without importing the
 HTTP adapter. The AST-based [boundary checker](../../scripts/check_python_boundaries.py) and
-negative fixtures enforce these directions. See
-[repository verification](../../docs/operations/02_verification_and_ci.md#python-api-and-core) for
-frozen checks, guarded native commands and remaining acceptance.
+negative fixtures enforce these directions. See [Development](../../docs/DEVELOPMENT.md) for checks
+and database test commands.

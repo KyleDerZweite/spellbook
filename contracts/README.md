@@ -4,7 +4,7 @@
 >
 > - [`openapi.json`](./openapi.json) is the **only** list of current API routes.
 > - Removed paths return 404. There are no aliases or redirects
->   ([ADR-0029](../docs/internals/adr/0029-remove-replaced-interfaces.md)).
+>   ([Architecture](../docs/ARCHITECTURE.md#live-invariants)).
 > - [`fixtures/wire.json`](./fixtures/wire.json) holds synthetic wire fixtures, never real account
 >   data.
 > - Also here: the shared [Cardstation sorting DSL](#shared-cardstation-sorting-dsl) schema.
@@ -13,7 +13,7 @@
 
 [`openapi.json`](./openapi.json) is the checked-in OpenAPI 3.1 structural contract. It advertises
 canonical `/api/v1/auth/...`, `/api/v1/account/...`, `/api/v1/mtg/...` and raw-form
-`/api/v1/web/...` operations under [ADR-0028](../docs/internals/adr/0028-versioned-game-api.md).
+`/api/v1/web/...` operations (see [Architecture](../docs/ARCHITECTURE.md)).
 Backend owns wire semantics; existing handwritten clients, TypeScript validators and presentation
 helpers remain under `src/`. The Python adapter bundles and reads the artifact and substitutes only
 `servers[0].url` with `APP_ORIGIN`. It does not regenerate schemas, load an external file at
@@ -26,7 +26,7 @@ routing registers only the documented operations. HEAD and OPTIONS return 405 on
 unknown paths and trailing slashes return 404 without redirects. Scalar query parameters use the
 last supplied value; declared list filters retain all values. Request validation returns safe 400
 JSON errors rather than FastAPI 422 details.
-[ADR-0029](../docs/internals/adr/0029-remove-replaced-interfaces.md) removes previous API paths
+Previous API paths are removed without compatibility shims.
 without aliases, redirects or fallback dispatch; older clients must update. Browser Auth pages
 retain their separate API form bridges. The Scan worker's internal methods and generated
 documentation remain outside the public API contract.
