@@ -452,7 +452,7 @@ def test_revision_reset_precedes_group_validation_and_uses_readonly_snapshot() -
             options.append(kwargs)
             yield cast(Transaction, tx)
 
-        with patch("spellbook_core.mtg.inventory.transaction", snapshot):
+        with patch("spellbook_core.mtg.inventory.read.transaction", snapshot):
             assert await inventory.page(ACTOR, {"group": GROUP}, "7") == {
                 "kind": "RevisionChanged",
                 "revision": "8",

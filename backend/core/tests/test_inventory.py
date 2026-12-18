@@ -93,7 +93,7 @@ def test_every_golden_receipt_uses_prepare_before_catalog(vector: dict[str, Any]
         intent = InventoryIntent(
             "11111111-1111-4111-8111-111111111111", "web", (normalize_add(operation()),)
         )
-        with patch("spellbook_core.mtg.inventory.transaction", unit_transaction):
+        with patch("spellbook_core.mtg.inventory.mutation.transaction", unit_transaction):
             if vector.get("conflict"):
                 with pytest.raises(RequestConflictError):
                     await inventory.prepare(ACTOR, intent, vector["incomingHash"])
@@ -181,7 +181,7 @@ def test_incomplete_receipt_fails_before_catalog_or_mutation(
             (fingerprint, None),
             (fingerprint, malformed),
         )
-        with patch("spellbook_core.mtg.inventory.transaction", context):
+        with patch("spellbook_core.mtg.inventory.mutation.transaction", context):
             for row in receipts:
                 tx.execute.return_value.fetchone.return_value = row
                 with pytest.raises(RequestConflictError):
@@ -734,7 +734,7 @@ def test_native_readback_snapshot_memberships_account_and_no_creation() -> None:
                         await resume.wait()
                     yield tx
 
-            with patch("spellbook_core.mtg.inventory.transaction", observed):
+            with patch("spellbook_core.mtg.inventory.read.transaction", observed):
                 pending = asyncio.create_task(inventory.get_entry(actor, entry_id))
                 try:
                     await asyncio.wait_for(entered.wait(), 2)

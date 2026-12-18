@@ -257,7 +257,7 @@ def test_fresh_csv_commit_uses_per_row_finish_and_condition() -> None:
                 "profile": "auto",
             },
         )
-        with patch("spellbook_core.mtg.inventory.transaction", no_receipt):
+        with patch("spellbook_core.mtg.inventory.mutation.transaction", no_receipt):
             prepared = await inventory.prepare(ACTOR, intent, "hash")
         assert isinstance(prepared, PreparedInventoryMutation)
         operations = cast(list[dict[str, object]], list(prepared.input.operations))

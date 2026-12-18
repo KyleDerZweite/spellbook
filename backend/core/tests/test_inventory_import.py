@@ -307,7 +307,7 @@ def test_commit_original_receipt_and_conflict_precede_all_catalog_calls(conflict
         async def stored_receipt(*args: object, **kwargs: object) -> AsyncIterator[Transaction]:
             yield cast(Transaction, tx)
 
-        with patch("spellbook_core.mtg.inventory.transaction", stored_receipt):
+        with patch("spellbook_core.mtg.inventory.mutation.transaction", stored_receipt):
             if conflict:
                 with pytest.raises(RequestConflictError):
                     await inventory.commit_import(ACTOR, {"requestId": "original", "text": "bad"})
@@ -372,7 +372,7 @@ def test_fresh_commit_uses_preparation_and_the_shared_transaction_seam() -> None
             assert ack is ACK
 
         with (
-            patch("spellbook_core.mtg.inventory.transaction", no_receipt),
+            patch("spellbook_core.mtg.inventory.mutation.transaction", no_receipt),
             patch.object(inventory, "authorize", authorize),
             patch.object(inventory, "replay", replay),
             patch.object(inventory, "apply", apply),
@@ -412,7 +412,7 @@ def test_fresh_commit_rejects_empty_unsupported_or_oversized_operations(
     async def scenario() -> None:
         inventory, _, _ = application()
         with (
-            patch("spellbook_core.mtg.inventory.transaction", no_receipt),
+            patch("spellbook_core.mtg.inventory.mutation.transaction", no_receipt),
             pytest.raises(ValidationError, match=message),
         ):
             await inventory.commit_import(ACTOR, {"requestId": "r", "text": text})
