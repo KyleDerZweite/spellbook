@@ -100,9 +100,9 @@ describe('design-system SVG icon library (@lucide/svelte) (#429)', () => {
 		expect(quantityControl).toContain('@lucide/svelte/icons/plus');
 		expect(quantityControl).not.toContain('<svg');
 
-		const inventoryPage = readSrc('routes/mtg/inventory/+page.svelte');
-		expect(inventoryPage).toContain('@lucide/svelte/icons/x');
-		expect(inventoryPage).toMatch(
+		const inventoryFilters = readSrc('lib/features/inventory/games/mtg/MtgActiveFilters.svelte');
+		expect(inventoryFilters).toContain('@lucide/svelte/icons/x');
+		expect(inventoryFilters).toMatch(
 			/\.filter-chip-remove\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;/s
 		);
 	});
