@@ -32,6 +32,68 @@ MTG_MODULES = {
 }
 
 
+MTG_SUBDOMAINS = {
+    "catalog": {"catalog", "catalog_query", "catalog_tokens"},
+    "inventory": {
+        "inventory",
+        "inventory_csv_import",
+        "inventory_import",
+        "inventory_query",
+        "inventory_read",
+        "physical_boxes",
+    },
+    "valuation": {
+        "valuation",
+        "valuation_query",
+        "inventory_value",
+        "value_history",
+        "demo_prices",
+    },
+    "decks": {"decks", "reference_decks"},
+    "scan": {"scan"},
+    "application": {"dashboard"},
+}
+
+MTG_ALLOWED_DEPENDENCIES = {
+    "shared": frozenset({"shared"}),
+    "catalog": frozenset({"shared"}),
+    "inventory": frozenset({"shared", "catalog"}),
+    "valuation": frozenset({"shared", "catalog"}),
+    "decks": frozenset({"shared", "catalog", "inventory", "valuation"}),
+    "scan": frozenset({"shared", "catalog", "inventory"}),
+    "application": frozenset({"shared", "catalog", "inventory", "valuation", "decks", "scan"}),
+}
+
+_MTG_SUBDOMAIN_BY_MODULE = {
+    name: subdomain for subdomain, names in MTG_SUBDOMAINS.items() for name in names
+}
+
+
+def mtg_subdomain(module: str) -> str | None:
+    prefix = "spellbook_core.mtg"
+    if module == prefix:
+        return "shared"
+    if not module.startswith(prefix + "."):
+        return None
+    first = module[len(prefix) + 1 :].split(".", 1)[0]
+    if not first or first == "__init__":
+        return "shared"
+    return _MTG_SUBDOMAIN_BY_MODULE.get(first, "shared")
+
+
+def source_mtg_subdomain(directory: str, relative: tuple[str, ...]) -> str | None:
+    if directory != "backend/core/src":
+        return None
+    parts = list(relative)
+    if len(parts) < 2 or parts[:2] != ["spellbook_core", "mtg"]:
+        return None
+    if len(parts) == 2:
+        return "shared"
+    if parts[2] == "__init__":
+        return "shared"
+    return _MTG_SUBDOMAIN_BY_MODULE.get(parts[2], "shared")
+
+
 @dataclass(frozen=True)
 class Violation:
     path: str
@@ -40,10 +102,20 @@ class Violation:
     rule: str
 
 
-def forbidden(owner: str, module: str) -> str | None:
+def forbidden(
+    owner: str, module: str, source_subdomain: str | None = None
+) -> str | None:
     parts = module.split(".")
     if parts[0] == "spellbook_core" and len(parts) > 1 and parts[1] in MTG_MODULES:
         return "mtg-namespace"
+    if owner == "core" and source_subdomain is not None:
+        target_subdomain = mtg_subdomain(module)
+        if (
+            target_subdomain is not None
+            and target_subdomain != source_subdomain
+            and target_subdomain not in MTG_ALLOWED_DEPENDENCIES[source_subdomain]
+        ):
+            return "mtg-subdomain"
     if (
         parts[:2] == ["spellbook_api", "http"]
         and len(parts) > 2
@@ -87,6 +159,7 @@ def check_boundaries(root: Path) -> list[Violation]:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
             relative = path.relative_to(source).with_suffix("").parts
             package = list(relative[:-1])
+            source_subdomain = source_mtg_subdomain(directory, relative)
             aliases: dict[str, str] = {}
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
@@ -137,7 +210,7 @@ def check_boundaries(root: Path) -> list[Violation]:
                                 )
                             modules = [module]
                 for module in modules:
-                    rule = forbidden(owner, module)
+                    rule = forbidden(owner, module, source_subdomain)
                     if rule:
                         violations.append(
                             Violation(
