@@ -120,10 +120,6 @@
  * - --target-compact      (40px):         compact desktop target variant
  */
 :root {
-	--color-nav-dashboard: #b7a7e5;
-	--color-nav-search: #8cbbdd;
-	--color-nav-inventory: #d4ac86;
-	--color-nav-decks: #93bea6;
 	--space-control-inline: 0.25rem;
 	--space-control-gap: 0.5rem;
 	--space-toolbar-group: 0.75rem;
@@ -147,10 +143,6 @@ html.light {
 	--color-secondary: #e9edf3;
 	--color-secondary-foreground: #17202c;
 	--color-violet: #5b5bd6;
-	--color-nav-dashboard: #5b5bd6;
-	--color-nav-search: #2563eb;
-	--color-nav-inventory: #9a5b24;
-	--color-nav-decks: #17784a;
 	--color-chart-dashboard-accent: #5b5bd6;
 	--color-border: #d7dee8;
 	--color-border-strong: #b6c1cf;
@@ -296,6 +288,16 @@ button:disabled {
 		border-color: var(--color-border-strong);
 	}
 
+	/* Selective glass for surfaces with air around them (KPI cards, hero and
+	   header panels, selected inspector panels). Never for menus, dense
+	   lists, table rows or forms: those stay on --surface-solid. */
+	.surface-glass {
+		background: var(--surface-glass);
+		border: 1px solid var(--surface-glass-border);
+		backdrop-filter: blur(var(--backdrop-blur));
+		box-shadow: var(--surface-glass-highlight);
+	}
+
 	.hairline-gold {
 		height: 1px;
 		background: var(--color-border);
@@ -354,7 +356,7 @@ button:disabled {
 	}
 
 	.nav-link--active {
-		color: var(--color-foreground);
+		color: var(--color-primary);
 		border-color: transparent;
 		background: transparent;
 	}
@@ -388,7 +390,7 @@ button:disabled {
 	}
 
 	.mobile-nav-link--active {
-		color: var(--color-foreground);
+		color: var(--color-primary);
 		background: transparent;
 		text-decoration: underline;
 		text-decoration-thickness: 2px;

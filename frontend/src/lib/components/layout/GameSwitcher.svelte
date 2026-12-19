@@ -47,10 +47,10 @@
 <style>
 	.game-symbol {
 		font-size: 1.2rem;
-		color: var(--color-warning);
+		color: var(--color-primary);
 	}
 	.game-symbol-menu {
 		font-size: 1rem;
-		color: var(--color-warning);
+		color: var(--color-primary);
 	}
 </style>

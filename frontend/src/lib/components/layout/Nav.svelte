@@ -244,7 +244,7 @@
 				<Dialog.Portal>
 					<Dialog.Overlay class="filter-overlay fixed inset-0 z-40" />
 					<Dialog.Content
-						class="fixed inset-x-3 top-3 z-50 max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-xl border border-border bg-stone p-2 shadow-xl"
+						class="fixed inset-x-3 top-3 z-50 max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-xl border border-border bg-card p-2 shadow-xl"
 					>
 						<div class="flex items-center justify-between p-3">
 							<Dialog.Title class="font-semibold tracking-tight">Spellbook</Dialog.Title>
@@ -331,7 +331,7 @@
 			<Dialog.Portal>
 				<Dialog.Overlay class="filter-overlay fixed inset-0 z-40" />
 				<Dialog.Content
-					class="workspace-sheet fixed z-50 overflow-y-auto rounded-xl border border-border bg-stone p-2 shadow-xl"
+					class="workspace-sheet fixed z-50 overflow-y-auto rounded-xl border border-border bg-card p-2 shadow-xl"
 					onCloseAutoFocus={(event) => {
 						if (narrowViewport.current) return;
 						event.preventDefault();
@@ -433,11 +433,11 @@
 		}
 		.app-bottom-nav a[aria-current='page'],
 		.app-bottom-nav :global(.bottom-tab--active) {
-			color: var(--color-gold);
+			color: var(--color-primary);
 			box-shadow: inset 0 3px currentColor;
 		}
 		.app-bottom-nav :global(.bottom-tab:focus-visible) {
-			outline: 2px solid var(--color-gold);
+			outline: 2px solid var(--color-ring);
 			outline-offset: -4px;
 		}
 	}
@@ -546,7 +546,9 @@
 	.brand-link {
 		display: flex;
 		align-items: center;
-		justify-content: center;
+		/* Icon slot stays anchored at the same X in collapsed and expanded states;
+		   only the wordmark appears or disappears beside it. */
+		justify-content: flex-start;
 		min-width: 44px;
 		min-height: 44px;
 		gap: 0.5rem;
@@ -558,23 +560,11 @@
 		gap: 0.5rem;
 		justify-content: center;
 	}
-	.desktop-links :global(a:nth-child(1) .nav-icon) {
-		color: var(--color-nav-dashboard);
+	.desktop-links :global(.nav-icon) {
+		color: var(--color-text-secondary);
 	}
-	.desktop-links :global(a:nth-child(2) .nav-icon) {
-		color: var(--color-nav-search);
-	}
-	.desktop-links :global(a:nth-child(3) .nav-icon) {
-		color: var(--color-nav-inventory);
-	}
-	.desktop-links :global(a:nth-child(4) .nav-icon) {
-		color: var(--color-nav-decks);
-	}
-	.desktop-links :global(a:nth-child(5) .nav-icon) {
-		color: #c9a3bb;
-	}
-	:global(html.light) .desktop-links :global(a:nth-child(5) .nav-icon) {
-		color: #82536e;
+	.desktop-links :global(.nav-link--active .nav-icon) {
+		color: var(--color-primary);
 	}
 	.account-controls {
 		margin-left: auto;

@@ -112,7 +112,7 @@
 		padding: 0.35rem;
 		border: 1px solid var(--color-border);
 		border-radius: 0.5rem;
-		background: var(--color-stone);
+		background: var(--color-card);
 		box-shadow: 0 8px 24px #0004;
 	}
 	button {
@@ -126,6 +126,6 @@
 	button:hover,
 	button:focus-visible,
 	button[aria-current] {
-		background: var(--color-slate);
+		background: var(--color-muted);
 	}
 </style>

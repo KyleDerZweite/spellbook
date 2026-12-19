@@ -12,7 +12,7 @@
 	import { page } from '$app/state';
 	import { parseSearchUrl } from '#lib/search/navigation.ts';
 	import { provideSearchSession } from '#lib/search/session.svelte.ts';
-	import { activeGameState } from '#lib/state/activeGame.svelte.ts';
+	import { activeGameState, gameFromPathname } from '#lib/state/activeGame.svelte.ts';
 	import { SITE_NAME } from '#lib/seo/site.ts';
 	import type { Snippet } from 'svelte';
 	import type { AuthUser } from '#lib/auth/types.ts';
@@ -40,6 +40,12 @@
 	);
 	$effect(() => {
 		document.documentElement.lang = language.locale;
+	});
+	// The route prefix owns the palette; keep <html data-palette> in sync on
+	// client-side navigation so the GameSwitcher repaints accents live. The
+	// /design-system preview switches only its own subtree and is unaffected.
+	$effect(() => {
+		document.documentElement.dataset.palette = gameFromPathname(page.url.pathname);
 	});
 	$effect(() => {
 		// Demo reads its IndexedDB generation when navigation loads the workspace.
