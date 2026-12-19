@@ -39,6 +39,8 @@ from spellbook_api.http.mtg.cardstation_relay import CardstationRelay
 from spellbook_api.http.policy import configure_http
 from spellbook_api.http.routes_saved_state import SavedStateRoutes
 from spellbook_api.http.types import Configuration
+from spellbook_api.mcp.routes import create_mcp_routes
+from spellbook_api.mcp.server import McpServer
 from spellbook_api.oauth import routes as oauth_routes
 from spellbook_api.oauth.service import OAuthService
 
@@ -175,10 +177,22 @@ def create_http_application(
             routes_dashboard.create_dashboard_routes(auth, dashboard, configuration.public_origin)
         )
     if oauth is not None:
-        if auth is None:
-            raise ValueError("OAuth routes require Auth")
+        if auth is None or catalog is None or inventory is None or decks is None:
+            raise ValueError("OAuth and MCP routes require Auth, Catalog, Inventory and Decks")
         http.include_router(
             oauth_routes.create_oauth_routes(oauth, auth, configuration.public_origin)
+        )
+        http.include_router(
+            create_mcp_routes(
+                McpServer(
+                    oauth=oauth,
+                    auth=auth,
+                    catalog=catalog,
+                    inventory=inventory,
+                    decks=decks,
+                    origin=configuration.public_origin,
+                )
+            )
         )
     else:
         http.include_router(

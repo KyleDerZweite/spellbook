@@ -206,6 +206,7 @@ def test_complete_registry_matches_only_openapi_and_discovery() -> None:
             ("POST", "/oauth2/authorize"),
             ("POST", "/oauth2/token"),
             ("POST", "/oauth2/revoke"),
+            ("POST", "/mcp"),
         }
         assert actual == expected | protocol | {("GET", "/openapi.json")}
     finally:

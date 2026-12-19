@@ -43,11 +43,18 @@ describe('public agent discovery', () => {
 						'/mtg/inventory',
 						'/mtg/decks',
 						'/mtg/scan',
+						'/mcp',
+						'/.well-known/oauth-protected-resource',
+						'/.well-known/oauth-authorization-server',
 						'/openapi.json'
 					].map((path) => `${origin}${path}`)
 				)
 			);
 			expect(links.every((link) => new URL(link).origin === origin)).toBe(true);
+			expect(guide).toContain('catalog:read');
+			expect(guide).toContain('inventory:read');
+			expect(guide).toContain('decks:read');
+			expect(guide).toContain('PKCE S256');
 			expect(guide).toContain('Store the origin, selected username, and generated password');
 			expect(guide).toContain('Never print passwords or tokens in chat, tool output, or logs.');
 			expect(guide).toContain(

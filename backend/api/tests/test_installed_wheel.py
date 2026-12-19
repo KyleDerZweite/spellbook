@@ -177,6 +177,7 @@ try:
         ('POST', '/oauth2/authorize'),
         ('POST', '/oauth2/token'),
         ('POST', '/oauth2/revoke'),
+        ('POST', '/mcp'),
     }
     assert actual == expected | protocol | {('GET', '/openapi.json')}
 finally:

@@ -264,6 +264,7 @@ def test_complete_registry_allow_options_and_405_match_openapi_without_auth() ->
             ("POST", "/oauth2/authorize"),
             ("POST", "/oauth2/token"),
             ("POST", "/oauth2/revoke"),
+            ("POST", "/mcp"),
         }
         assert operations(lifetime.http) == {
             (method, path) for path, methods in expected.items() for method in methods
