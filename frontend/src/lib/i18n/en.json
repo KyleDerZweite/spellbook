@@ -1887,5 +1887,6 @@
 	"cardstation.phase.error": "Error",
 	"cardstation.empty.step1": "Open the Cardstation and show its pairing code.",
 	"cardstation.empty.step2": "Scan the code with the Spellbook app.",
-	"cardstation.empty.step3": "Your Cardstation appears here once it is linked."
+	"cardstation.empty.step3": "Your Cardstation appears here once it is linked.",
+	"cardstation.controlsOffline": "Cardstation is offline."
 }

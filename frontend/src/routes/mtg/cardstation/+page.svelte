@@ -2,6 +2,8 @@
 	import { untrack } from 'svelte';
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import CardstationSlots from '#lib/components/cardstation/CardstationSlots.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Select from '#lib/components/ui/select/Select.svelte';
 	import {
 		CARDSTATION_PRESETS,
 		cardstationPhaseKey,
@@ -14,7 +16,13 @@
 		CardstationDeviceSummary
 	} from '@spellbook/contracts/cardstation-relay.ts';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
+	import Info from '@lucide/svelte/icons/info';
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+	import Square from '@lucide/svelte/icons/square';
 	import QrCode from '@lucide/svelte/icons/qr-code';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import WifiOff from '@lucide/svelte/icons/wifi-off';
@@ -106,6 +114,17 @@
 		['pause', 'cardstation.pause'],
 		['stop', 'cardstation.stop']
 	] as const;
+	// Exactly one primary action: the command matching the current phase.
+	const primaryCommand = $derived(snapshot?.job?.status === 'running' ? 'pause' : 'start');
+	const controlsReason = $derived(
+		liveClosed
+			? language.t('cardstation.liveClosed')
+			: !online
+				? language.t('cardstation.controlsOffline')
+				: snapshot && !snapshot.controlsEnabled
+					? language.t('cardstation.controlsDisabled')
+					: null
+	);
 </script>
 
 <svelte:head><title>{language.t('cardstation.title')} | Spellbook</title></svelte:head>
@@ -130,14 +149,18 @@
 {:else}
 	<p class="intro">{language.t('cardstation.description')}</p>
 	{#if devices.length > 1}
-		<label class="field">
-			<span>{language.t('cardstation.device')}</span>
-			<select value={selectedId} onchange={(event) => select(event.currentTarget.value)}>
-				{#each devices as entry (entry.deviceId)}
-					<option value={entry.deviceId}>{deviceName(entry)}</option>
-				{/each}
-			</select>
-		</label>
+		<div class="device-field">
+			<span class="label" id="cardstation-device-label">{language.t('cardstation.device')}</span>
+			<Select
+				label={language.t('cardstation.device')}
+				options={devices.map((entry) => ({
+					value: entry.deviceId,
+					label: deviceName(entry)
+				}))}
+				value={selectedId}
+				onchange={(value) => select(value)}
+			/>
+		</div>
 	{/if}
 
 	<section class="panel status-panel" aria-labelledby="cardstation-status">
@@ -207,19 +230,29 @@
 		{#if !snapshot}<p class="snapshot-note">{language.t('cardstation.noSnapshot')}</p>{/if}
 	</section>
 
-	<section aria-labelledby="cardstation-controls">
+	<section class="panel controls-panel" aria-labelledby="cardstation-controls">
 		<h2 id="cardstation-controls">{language.t('cardstation.controls')}</h2>
-		{#if snapshot && !snapshot.controlsEnabled}
-			<p>{language.t('cardstation.controlsDisabled')}</p>
+		{#if controlsDisabled && controlsReason}
+			<p class="controls-note">
+				<Info size={16} aria-hidden="true" />
+				{controlsReason}
+			</p>
 		{/if}
 		<div class="buttons">
 			{#each controls as [type, label] (type)}
-				<button type="button" disabled={controlsDisabled} onclick={() => send({ type })}>
+				<Button
+					variant={type === primaryCommand ? 'default' : 'secondary'}
+					disabled={controlsDisabled}
+					onclick={() => send({ type })}
+				>
+					{#if type === 'start'}<Play size={16} aria-hidden="true" />
+					{:else if type === 'pause'}<Pause size={16} aria-hidden="true" />
+					{:else}<Square size={16} aria-hidden="true" />{/if}
 					{language.t(pending === type ? 'cardstation.sending' : label)}
-				</button>
+				</Button>
 			{/each}
 		</div>
-		<p>
+		<p class="active-rule">
 			{snapshot?.activeRule
 				? language.t('cardstation.activeRule', { name: snapshot.activeRule.name })
 				: language.t('cardstation.noActiveRule')}
@@ -231,18 +264,34 @@
 				void send({ type: 'set_sort_rule', rule: CARDSTATION_PRESETS[preset] });
 			}}
 		>
-			<label class="field">
-				<span>{language.t('cardstation.rule')}</span>
-				<select bind:value={preset}>
-					<option value="color">{language.t('cardstation.preset.color')}</option>
-					<option value="rarity">{language.t('cardstation.preset.rarity')}</option>
-				</select>
-			</label>
-			<button type="submit" disabled={controlsDisabled}>
+			<div class="preset-field">
+				<span class="label" id="cardstation-rule-label">{language.t('cardstation.rule')}</span>
+				<Select
+					label={language.t('cardstation.rule')}
+					options={[
+						{ value: 'color', label: language.t('cardstation.preset.color') },
+						{ value: 'rarity', label: language.t('cardstation.preset.rarity') }
+					]}
+					value={preset}
+					onchange={(value) => (preset = value as CardstationPreset)}
+				/>
+			</div>
+			<Button type="submit" variant="secondary" disabled={controlsDisabled}>
+				<SlidersHorizontal size={16} aria-hidden="true" />
 				{language.t(pending === 'set_sort_rule' ? 'cardstation.sending' : 'cardstation.applyRule')}
-			</button>
+			</Button>
 		</form>
-		<p role="status" aria-live="polite" class:error={feedback && feedback.kind !== 'accepted'}>
+		<p
+			class="feedback"
+			class:error={feedback && feedback.kind !== 'accepted'}
+			role="status"
+			aria-live="polite"
+		>
+			{#if feedback?.kind === 'accepted'}
+				<CircleCheck size={16} aria-hidden="true" class="feedback-ok" />
+			{:else if feedback}
+				<CircleAlert size={16} aria-hidden="true" />
+			{/if}
 			{feedbackText}
 		</p>
 	</section>
@@ -389,10 +438,6 @@
 		color: var(--color-text-secondary);
 		font-size: var(--text-body-compact);
 	}
-	.field {
-		display: grid;
-		gap: 0.25rem;
-	}
 	.buttons {
 		display: flex;
 		flex-wrap: wrap;
@@ -400,18 +445,42 @@
 		gap: 0.5rem;
 		margin-block: 0.75rem;
 	}
-	select,
-	button {
-		min-height: 44px;
-		max-width: 100%;
-		border: 1px solid var(--color-text-secondary);
-		border-radius: 0.25rem;
-		padding: 0.25rem 0.75rem;
+	.controls-panel {
+		padding: 1.25rem;
+		border-radius: var(--radius-panel);
 	}
-	button:disabled {
-		opacity: 0.5;
+	.device-field {
+		max-width: 20rem;
+		margin-top: 1rem;
 	}
-	.error {
+	.preset-field {
+		min-width: 14rem;
+	}
+	.controls-note {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin-top: 0.6rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-body-compact);
+		line-height: var(--text-body-compact--line-height);
+	}
+	.active-rule {
+		color: var(--color-text-secondary);
+		font-size: var(--text-body-compact);
+	}
+	.feedback {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-height: 1.5rem;
+		font-size: var(--text-body-compact);
+	}
+	.feedback.error {
+		color: var(--color-destructive);
 		font-weight: 600;
+	}
+	.feedback :global(.feedback-ok) {
+		color: var(--color-success);
 	}
 </style>
