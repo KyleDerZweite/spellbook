@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import type { MessageKey } from '#lib/i18n/messages.ts';
-	import { CARDSTATION_SLOTS, slotPosition, slotPredicates } from '#lib/mtg/cardstation.ts';
+	import {
+		CARDSTATION_SLOTS,
+		cardstationPhaseKey,
+		slotPosition,
+		slotPredicates
+	} from '#lib/mtg/cardstation.ts';
 	import type { CardstationDeviceSnapshot } from '@spellbook/contracts/cardstation-relay.ts';
 	import type { SortPredicate } from '@spellbook/contracts/cardstation-sort-rule.ts';
 
@@ -24,6 +29,10 @@
 		if (predicate.field === 'rarity') return language.t(`rarity.${value}` as MessageKey);
 		return value.toUpperCase();
 	}
+	const phaseLabel = (phase: string) => {
+		const key = cardstationPhaseKey(phase);
+		return key ? language.t(key) : phase;
+	};
 	const ruleText = (group: SortPredicate[]) =>
 		group
 			.map((predicate) => predicate.oneOf.map((value) => valueLabel(predicate, value)).join(', '))
@@ -33,7 +42,7 @@
 <section class="ring" aria-label={language.t('cardstation.slots')}>
 	<div class="hub" aria-hidden="true">
 		<strong>{language.t('cardstation.hub')}</strong>
-		<span>{snapshot.phase}</span>
+		<span>{phaseLabel(snapshot.phase)}</span>
 	</div>
 	<ol>
 		{#each slots as { slot, state, predicates, reject, position } (slot)}

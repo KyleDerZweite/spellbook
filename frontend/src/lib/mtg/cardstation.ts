@@ -6,6 +6,20 @@ import type {
 	CardstationSortRuleV1,
 	SortPredicate
 } from '@spellbook/contracts/cardstation-sort-rule.ts';
+import type { MessageKey } from '#lib/i18n/messages.ts';
+
+/** Device-reported phase values with translations; anything else renders raw. */
+const PHASE_KEYS = {
+	idle: 'cardstation.phase.idle',
+	sorting: 'cardstation.phase.sorting',
+	paused: 'cardstation.phase.paused',
+	homing: 'cardstation.phase.homing',
+	error: 'cardstation.phase.error'
+} as const satisfies Record<string, MessageKey>;
+
+export function cardstationPhaseKey(phase: string): MessageKey | null {
+	return PHASE_KEYS[phase as keyof typeof PHASE_KEYS] ?? null;
+}
 
 export const CARDSTATION_SLOTS = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 

@@ -12,7 +12,11 @@
 	import { page } from '$app/state';
 	import { parseSearchUrl } from '#lib/search/navigation.ts';
 	import { provideSearchSession } from '#lib/search/session.svelte.ts';
-	import { activeGameState, gameFromPathname } from '#lib/state/activeGame.svelte.ts';
+	import {
+		ACTIVE_GAME_COOKIE,
+		activeGameState,
+		paletteGameForPathname
+	} from '#lib/state/activeGame.svelte.ts';
 	import { SITE_NAME } from '#lib/seo/site.ts';
 	import type { Snippet } from 'svelte';
 	import type { AuthUser } from '#lib/auth/types.ts';
@@ -45,7 +49,15 @@
 	// client-side navigation so the GameSwitcher repaints accents live. The
 	// /design-system preview switches only its own subtree and is unaffected.
 	$effect(() => {
-		document.documentElement.dataset.palette = gameFromPathname(page.url.pathname);
+		const cookieGame = document.cookie
+			.split(';')
+			.map((part) => part.trim())
+			.find((part) => part.startsWith(`${ACTIVE_GAME_COOKIE}=`))
+			?.slice(ACTIVE_GAME_COOKIE.length + 1);
+		document.documentElement.dataset.palette = paletteGameForPathname(
+			page.url.pathname,
+			cookieGame
+		);
 	});
 	$effect(() => {
 		// Demo reads its IndexedDB generation when navigation loads the workspace.

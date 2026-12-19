@@ -1879,5 +1879,13 @@
 	"design.components.reference.title": "Kartenzeile",
 	"design.components.reference.note": "Thumbnail 63:88, Seltenheits-Tag, Zustand und Preis in Tabular-Ziffern. Die Verteilung folgt der aktiven Spielpalette.",
 	"design.components.reference.rarity": "Selten",
-	"design.components.reference.distribution": "Verteilung"
+	"design.components.reference.distribution": "Verteilung",
+	"cardstation.phase.idle": "Bereit",
+	"cardstation.phase.sorting": "Sortieren",
+	"cardstation.phase.paused": "Pausiert",
+	"cardstation.phase.homing": "Homing",
+	"cardstation.phase.error": "Fehler",
+	"cardstation.empty.step1": "Cardstation öffnen und den Pairing-Code anzeigen.",
+	"cardstation.empty.step2": "Code mit der Spellbook-App scannen.",
+	"cardstation.empty.step3": "Die Cardstation erscheint hier, sobald sie verknüpft ist."
 }

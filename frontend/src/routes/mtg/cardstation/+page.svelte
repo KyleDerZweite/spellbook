@@ -4,6 +4,7 @@
 	import CardstationSlots from '#lib/components/cardstation/CardstationSlots.svelte';
 	import {
 		CARDSTATION_PRESETS,
+		cardstationPhaseKey,
 		sendCardstationCommand,
 		type CardstationPreset,
 		type CommandFeedback
@@ -12,6 +13,9 @@
 		CardstationCommandRequest,
 		CardstationDeviceSummary
 	} from '@spellbook/contracts/cardstation-relay.ts';
+	import CloudOff from '@lucide/svelte/icons/cloud-off';
+	import FlaskConical from '@lucide/svelte/icons/flask-conical';
+	import WifiOff from '@lucide/svelte/icons/wifi-off';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -89,6 +93,10 @@
 				: language.t('cardstation.feedback.rejectedNoReason');
 		return language.t(`cardstation.feedback.${feedback.kind}`);
 	});
+	const phaseLabel = (phase: string) => {
+		const key = cardstationPhaseKey(phase);
+		return key ? language.t(key) : phase;
+	};
 	const deviceName = (entry: CardstationDeviceSummary) =>
 		entry.name ?? language.t('cardstation.unnamed');
 	const controls = [
@@ -121,26 +129,36 @@
 		</label>
 	{/if}
 
-	<section aria-labelledby="cardstation-status">
-		<h2 id="cardstation-status">
-			{deviceName(device)}
-			<span class="badge" class:online>
+	<section class="panel status-panel" aria-labelledby="cardstation-status">
+		<div class="status-head">
+			<h2 id="cardstation-status">{deviceName(device)}</h2>
+			<span class="status-tag" class:online>
+				<span class="status-dot" aria-hidden="true"></span>
 				{language.t(online ? 'cardstation.online' : 'cardstation.offline')}
 			</span>
 			{#if snapshot?.simulation}
-				<span class="badge">{language.t('cardstation.simulation')}</span>
+				<span class="simulation-note">
+					<FlaskConical size={14} aria-hidden="true" />
+					{language.t('cardstation.simulation')}
+				</span>
 			{/if}
-		</h2>
+		</div>
 		{#if liveClosed}
-			<p role="alert">{language.t('cardstation.liveClosed')}</p>
+			<p class="live-hint" role="alert">
+				<CloudOff size={16} aria-hidden="true" />
+				{language.t('cardstation.liveClosed')}
+			</p>
 		{:else if liveLost}
-			<p role="status">{language.t('cardstation.liveLost')}</p>
+			<p class="live-hint" role="status">
+				<WifiOff size={16} aria-hidden="true" />
+				{language.t('cardstation.liveLost')}
+			</p>
 		{/if}
-		<dl aria-label={language.t('cardstation.status')}>
+		<dl class="status-grid" aria-label={language.t('cardstation.status')}>
 			{#if snapshot}
 				<div>
 					<dt>{language.t('cardstation.phase')}</dt>
-					<dd>{snapshot.phase}</dd>
+					<dd>{phaseLabel(snapshot.phase)}</dd>
 				</div>
 				<div>
 					<dt>{language.t('cardstation.position')}</dt>
@@ -160,7 +178,7 @@
 				</div>
 				<div>
 					<dt>{language.t('cardstation.processed')}</dt>
-					<dd>{language.number(snapshot.job?.processedCount ?? 0)}</dd>
+					<dd class="tabular">{language.number(snapshot.job?.processedCount ?? 0)}</dd>
 				</div>
 			{/if}
 			<div>
@@ -175,7 +193,7 @@
 				</dd>
 			</div>
 		</dl>
-		{#if !snapshot}<p>{language.t('cardstation.noSnapshot')}</p>{/if}
+		{#if !snapshot}<p class="snapshot-note">{language.t('cardstation.noSnapshot')}</p>{/if}
 	</section>
 
 	<section aria-labelledby="cardstation-controls">
@@ -227,35 +245,88 @@
 	}
 	section {
 		margin-block: 1.5rem;
-		padding-block: 1rem;
-		border-top: 1px solid var(--color-text-secondary);
 	}
 	h2 {
+		font-weight: 600;
+	}
+	.status-panel {
+		padding: 1.25rem;
+		border-radius: var(--radius-panel);
+	}
+	.status-head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		gap: 0.5rem 0.75rem;
+	}
+	.status-tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 24px;
+		padding: 0 0.55rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.3rem;
+		background: var(--color-surface);
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--color-destructive);
+	}
+	.status-tag.online {
+		color: var(--color-success);
+	}
+	.status-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: currentColor;
+	}
+	.simulation-note {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.75rem;
+		color: var(--color-text-muted);
+	}
+	.live-hint {
+		display: flex;
+		align-items: center;
 		gap: 0.5rem;
+		margin: 0.85rem 0 0;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
+		border-radius: var(--radius-control);
+		background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+		font-size: var(--text-body-compact);
+	}
+	.status-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 0.75rem;
+		margin: 1rem 0 0;
+	}
+	.status-grid > div {
+		padding: 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-card);
+		background: var(--color-surface);
+	}
+	.status-grid dt {
+		font-size: var(--text-meta);
+		line-height: var(--text-meta--line-height);
+		color: var(--color-text-muted);
+	}
+	.status-grid dd {
+		margin-top: 0.2rem;
 		font-weight: 600;
 	}
-	.badge {
-		border: 1px solid currentColor;
-		border-radius: 999px;
-		padding-inline: 0.5rem;
-		font-size: 0.75rem;
-		font-weight: 500;
+	.tabular {
+		font-variant-numeric: tabular-nums;
 	}
-	.badge.online {
-		font-weight: 700;
-	}
-	dl {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-		margin-block: 0.75rem;
-	}
-	dt {
-		font-size: 0.75rem;
+	.snapshot-note {
+		margin-top: 0.85rem;
 		color: var(--color-text-secondary);
+		font-size: var(--text-body-compact);
 	}
 	.field {
 		display: grid;
