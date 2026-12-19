@@ -12,6 +12,7 @@
 	import AvatarEditor from '#lib/components/profile/AvatarEditor.svelte';
 	import ProfileCard from '#lib/components/profile/ProfileCard.svelte';
 	import LinkedDevices from '#lib/components/auth/LinkedDevices.svelte';
+	import ConnectedAgents from '#lib/components/settings/ConnectedAgents.svelte';
 	import InstallApp from '#lib/components/pwa/InstallApp.svelte';
 	import ImageCacheSettings from '#lib/components/settings/ImageCacheSettings.svelte';
 	import { getAvatar } from '#lib/profile/avatars.ts';
@@ -44,7 +45,7 @@
 		}
 	});
 	let emailError = $derived(
-		form?.intent === 'email' && 'errors' in form ? form.errors.email : undefined
+		form?.intent === 'email' && 'errors' in form ? form.errors?.email : undefined
 	);
 	let phaseRsUrlInput = $state('');
 	let phaseRsErrorKey = $state<'settings.phaseRs.invalid' | null>(null);
@@ -243,6 +244,11 @@
 			devices={data.devices}
 			unavailable={data.devicesError}
 			result={form?.deviceId === undefined ? null : form}
+		/>
+		<ConnectedAgents
+			grants={data.grants}
+			unavailable={data.grantsError}
+			result={form?.grantId === undefined ? null : form}
 		/>{/if}
 	<section class="my-6 space-y-4" aria-labelledby="apps-installation-heading">
 		<h2 id="apps-installation-heading" class="font-body font-semibold text-section-title">

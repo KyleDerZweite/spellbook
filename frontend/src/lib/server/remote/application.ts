@@ -8,6 +8,11 @@ import type { DecksApplication } from '@spellbook/contracts/decks.ts';
 import type { ProfileApplication } from '@spellbook/contracts/profile.ts';
 import type { DashboardApplication } from '@spellbook/contracts/dashboard.ts';
 import type { WebCommandInputs, WebCommandOutputs } from '@spellbook/contracts/web.ts';
+import type {
+	ConnectedAgentGrantList,
+	OAuthAuthorizationDecision,
+	OAuthAuthorizationPreview
+} from '#lib/oauth/types.ts';
 import { normalizeInventoryQuery } from '@spellbook/contracts/inventory-query.ts';
 import { parseCatalogSearchRequest } from '@spellbook/contracts/catalog-query.ts';
 import { ValidationError } from '@spellbook/contracts/validation.ts';
@@ -279,6 +284,20 @@ export function createRemoteApplication(client: () => RemoteClient) {
 		revoke: (deviceId: string) =>
 			client().request<void>(`/api/v1/account/devices/${id(deviceId)}`, { method: 'DELETE' })
 	};
+	const oauth = {
+		authorizePreview: (search: string) =>
+			client().request<OAuthAuthorizationPreview>(`/oauth2/authorize${search}`),
+		authorizeDecision: (input: OAuthAuthorizationDecision) =>
+			client().request<{ redirectTo: string }>('/oauth2/authorize', {
+				method: 'POST',
+				body: input
+			}),
+		listGrants: () => client().request<ConnectedAgentGrantList>('/api/v1/account/oauth/grants'),
+		revokeGrant: (grantId: string) =>
+			client().request<void>(`/api/v1/account/oauth/grants/${id(grantId)}`, {
+				method: 'DELETE'
+			})
+	};
 	const auth = {
 		qr,
 		async inspectSession(token: string | undefined): Promise<SessionInfo | null> {
@@ -298,7 +317,7 @@ export function createRemoteApplication(client: () => RemoteClient) {
 				await client().request('/api/v1/auth/logout', { method: 'POST', token, bearer: true });
 		}
 	};
-	return { catalog, inventory, decks, profile, dashboard, inventoryValues, devices, auth };
+	return { catalog, inventory, decks, profile, dashboard, inventoryValues, devices, oauth, auth };
 }
 
 function webSource(source: string | undefined) {
