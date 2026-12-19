@@ -227,6 +227,8 @@ describe('MTG inventory module adapter and filter contract', () => {
 			q: '',
 			sets: [],
 		colors: [],
+			rarities: [],
+			types: [],
 			finish: 'all',
 			condition: 'all',
 			sort: 'name',
@@ -247,6 +249,8 @@ describe('MTG inventory module adapter and filter contract', () => {
 			search: ' Elves ',
 			sets: ['dom', 'lea'],
 			colors: [],
+			rarities: [],
+			types: [],
 			finish: 'foil',
 			condition: 'LP',
 			order: {
@@ -278,6 +282,8 @@ describe('MTG inventory module adapter and filter contract', () => {
 			search: '',
 			sets: [],
 		colors: [],
+			rarities: [],
+			types: [],
 			finish: 'all',
 			condition: 'all'
 		});

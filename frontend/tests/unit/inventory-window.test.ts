@@ -7,6 +7,8 @@ const query: InventoryQuery = {
 	q: '',
 	sets: [],
 		colors: [],
+			rarities: [],
+			types: [],
 	finish: 'all',
 	condition: 'all',
 	sort: 'name',

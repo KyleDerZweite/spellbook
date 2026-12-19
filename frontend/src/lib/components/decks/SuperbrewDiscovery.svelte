@@ -14,9 +14,15 @@
 	} from '#lib/decks/discovery-query.ts';
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import SuperbrewDiscoveryFilters from '#lib/features/decks/SuperbrewDiscoveryFilters.svelte';
+	import ActiveFilterChips, {
+		type ActiveFilterChip
+	} from '#lib/components/ui/ActiveFilterChips.svelte';
+	import { filterOptionLabel, MANA_COLORS } from '#lib/search/filter-options.ts';
 	import SuperbrewDiscoveryCard from '#lib/features/decks/SuperbrewDiscoveryCard.svelte';
 	import SuperbrewDiscoveryPagination from '#lib/features/decks/SuperbrewDiscoveryPagination.svelte';
+	import { formatValueEUR } from '#lib/valuation/money.ts';
 	import {
+		discoveryFormatLabel,
 		discoveryPagination,
 		parseDiscoveryBudget,
 		parseDiscoveryMinOwnership
@@ -81,6 +87,56 @@
 			discovery.sources.every((source) => source.deckCount === 0)
 	);
 
+	const discoveryChips = $derived.by<ActiveFilterChip[]>(() => [
+		...(urlState.format ? [{ key: 'format', label: discoveryFormatLabel(urlState.format) }] : []),
+		...urlState.colors.map((code) => {
+			const mana = MANA_COLORS.find((color) => color.id === code);
+			return {
+				key: `color:${code}`,
+				label: mana ? filterOptionLabel(mana, language.locale) : code,
+				color: code
+			};
+		}),
+		...(urlState.query ? [{ key: 'query', label: urlState.query }] : []),
+		...(urlState.maxMissingCost !== null
+			? [
+					{
+						key: 'budget',
+						label: `${language.t('deckDiscovery.budgetLabel')}: ${formatValueEUR(String(urlState.maxMissingCost), language.locale)}`
+					}
+				]
+			: []),
+		...(urlState.minOwnership !== null && urlState.minOwnership > 0
+			? [
+					{
+						key: 'minOwnership',
+						label: language.t('deckDiscovery.minOwnershipAtLeast', {
+							percent: language.number(urlState.minOwnership)
+						})
+					}
+				]
+			: []),
+		...(urlState.inventoryMode === 'free'
+			? [{ key: 'mode', label: language.t('deckDiscovery.inventoryMode.free') }]
+			: [])
+	]);
+	function removeDiscoveryChip(key: string) {
+		const overrides: Partial<DiscoveryUrlState> =
+			key === 'format'
+				? { format: '' }
+				: key === 'query'
+					? { query: '' }
+					: key === 'budget'
+						? { maxMissingCost: null }
+						: key === 'minOwnership'
+							? { minOwnership: null }
+							: key === 'mode'
+								? { inventoryMode: 'all' }
+								: key.startsWith('color:')
+									? { colors: urlState.colors.filter((code) => code !== key.slice(6)) }
+									: {};
+		void goto(discoveryHref({ ...overrides, page: 1 }));
+	}
 	function parseBudget(): number | null {
 		return parseDiscoveryBudget(budgetInput);
 	}
@@ -166,6 +222,11 @@
 		bind:inventoryMode
 		onFilterSubmit={handleFilterSubmit}
 		onNavigateFilters={navigateFilters}
+	/>
+	<ActiveFilterChips
+		chips={discoveryChips}
+		onRemove={removeDiscoveryChip}
+		onClear={() => goto(discoveryHref({}))}
 	/>
 
 	{#if inventoryMode === 'free' && assembledDeckCount > 0}

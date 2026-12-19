@@ -5,6 +5,8 @@
 	import FilterPopover from '#lib/components/ui/popover/FilterPopover.svelte';
 	import Select from '#lib/components/ui/select/Select.svelte';
 	import ColorFilter from '#lib/components/cards/ColorFilter.svelte';
+	import { CARD_TYPES, filterOptionLabel, RARITIES } from '#lib/search/filter-options.ts';
+	import { cardTypeSymbol } from '#lib/mtg/type-symbol.ts';
 	import { mobileSheet } from '#lib/components/ui/dialog/mobile-sheet.ts';
 	import { inventoryConditions } from '#lib/mtg/inventory-view.ts';
 	import type { MtgFacets, MtgFilters } from './model.ts';
@@ -76,6 +78,9 @@
 			filters.finish !== 'all' ||
 			filters.condition !== 'all'
 	);
+	function toggleValue(list: string[], value: string): string[] {
+		return list.includes(value) ? list.filter((entry) => entry !== value) : [...list, value];
+	}
 	function toggleSet(code: string) {
 		filters.sets = filters.sets.includes(code)
 			? filters.sets.filter((value) => value !== code)
@@ -122,6 +127,39 @@
 		<div>
 			<span class="label" id="inventory-color-label">{language.t('ui.Colors')}</span>
 			<ColorFilter bind:values={filters.colors} />
+		</div>
+		<div>
+			<span class="label" id="inventory-rarity-label">{language.t('ui.Rarity')}</span>
+			<div class="option-row" role="group" aria-labelledby="inventory-rarity-label">
+				{#each RARITIES as rarity (rarity.id)}
+					<button
+						type="button"
+						class="option-chip"
+						aria-pressed={filters.rarities.includes(rarity.id)}
+						onclick={() => (filters.rarities = toggleValue(filters.rarities, rarity.id))}
+					>
+						<i class="ms ms-rarity" style:color={rarity.color} aria-hidden="true"></i>
+						{filterOptionLabel(rarity, language.locale)}
+					</button>
+				{/each}
+			</div>
+		</div>
+		<div>
+			<span class="label" id="inventory-type-label">{language.t('ui.Card.type')}</span>
+			<div class="option-row" role="group" aria-labelledby="inventory-type-label">
+				{#each CARD_TYPES as type (type.id)}
+					{@const symbol = cardTypeSymbol(type.id)}
+					<button
+						type="button"
+						class="option-chip"
+						aria-pressed={filters.types.includes(type.id)}
+						onclick={() => (filters.types = toggleValue(filters.types, type.id))}
+					>
+						{#if symbol}<i class="ms ms-{symbol}" aria-hidden="true"></i>{/if}
+						{filterOptionLabel(type, language.locale)}
+					</button>
+				{/each}
+			</div>
 		</div>
 		<div class="set-filter-heading">
 			<label class="label" for="inventory-set-search">{language.t('ui.Sets')}</label><button
@@ -190,6 +228,34 @@
 	}
 	.filter-fields .label {
 		margin: 0;
+	}
+	.option-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.35rem;
+	}
+	.option-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 40px;
+		padding: 0.3rem 0.6rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.375rem;
+		background: transparent;
+		color: var(--color-text-secondary);
+		font-size: var(--text-body-compact);
+		cursor: pointer;
+	}
+	.option-chip:hover {
+		color: var(--color-text-primary);
+		border-color: var(--color-border-strong);
+	}
+	.option-chip[aria-pressed='true'] {
+		border-color: var(--color-primary);
+		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+		color: var(--color-text-primary);
 	}
 	.filter-reset {
 		min-height: 40px;

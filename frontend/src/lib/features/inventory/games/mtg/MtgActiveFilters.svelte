@@ -3,6 +3,12 @@
 	const language = useLanguage();
 	import X from '@lucide/svelte/icons/x';
 	import type { MtgFacets, MtgFilters } from './model.ts';
+	import {
+		CARD_TYPES,
+		filterOptionLabel,
+		MANA_COLORS,
+		RARITIES
+	} from '#lib/search/filter-options.ts';
 	import { mtgFinishLabel, mtgSetName } from './format.ts';
 
 	let {
@@ -19,12 +25,47 @@
 	function clearFilters() {
 		filters.search = '';
 		filters.sets = [];
+		filters.colors = [];
+		filters.rarities = [];
+		filters.types = [];
 		filters.finish = 'all';
 		filters.condition = 'all';
 	}
 </script>
 
 <div class="active-filters">
+	{#if filters.search.trim()}
+		<div class="filter-chip">
+			<span class="filter-chip-label">{filters.search.trim()}</span><button
+				type="button"
+				class="filter-chip-remove"
+				aria-label={language.t('ui.Clear.search')}
+				onclick={() => (filters.search = '')}
+			>
+				<X size={20} aria-hidden="true" />
+			</button>
+		</div>
+	{/if}
+	{#each filters.colors as code (code)}
+		{@const mana = MANA_COLORS.find((color) => color.id === code)}
+		<div class="filter-chip">
+			<span class="filter-chip-label">
+				{#if mana}<i class="ms ms-cost {mana.msClass}" aria-hidden="true"></i>{filterOptionLabel(
+						mana,
+						language.locale
+					)}{/if}
+			</span><button
+				type="button"
+				class="filter-chip-remove"
+				aria-label={language.t('ui.Clear') +
+					': ' +
+					(mana ? filterOptionLabel(mana, language.locale) : code)}
+				onclick={() => (filters.colors = filters.colors.filter((value) => value !== code))}
+			>
+				<X size={20} aria-hidden="true" />
+			</button>
+		</div>
+	{/each}
 	{#each filters.sets as code (code)}
 		<div class="filter-chip">
 			<button
@@ -44,6 +85,40 @@
 				<X size={20} aria-hidden="true" />
 			</button>
 		</div>
+	{/each}
+	{#each filters.rarities as rarityId (rarityId)}
+		{@const rarity = RARITIES.find((entry) => entry.id === rarityId)}
+		{#if rarity}
+			<div class="filter-chip">
+				<span class="filter-chip-label">
+					<i class="ms ms-rarity" style:color={rarity.color} aria-hidden="true"></i>
+					{filterOptionLabel(rarity, language.locale)}
+				</span><button
+					type="button"
+					class="filter-chip-remove"
+					aria-label={language.t('ui.Clear') + ': ' + filterOptionLabel(rarity, language.locale)}
+					onclick={() =>
+						(filters.rarities = filters.rarities.filter((value) => value !== rarityId))}
+				>
+					<X size={20} aria-hidden="true" />
+				</button>
+			</div>
+		{/if}
+	{/each}
+	{#each filters.types as typeId (typeId)}
+		{@const cardType = CARD_TYPES.find((entry) => entry.id === typeId)}
+		{#if cardType}
+			<div class="filter-chip">
+				<span class="filter-chip-label">{filterOptionLabel(cardType, language.locale)}</span><button
+					type="button"
+					class="filter-chip-remove"
+					aria-label={language.t('ui.Clear') + ': ' + filterOptionLabel(cardType, language.locale)}
+					onclick={() => (filters.types = filters.types.filter((value) => value !== typeId))}
+				>
+					<X size={20} aria-hidden="true" />
+				</button>
+			</div>
+		{/if}
 	{/each}
 	{#if filters.finish !== 'all'}<div class="filter-chip">
 			<button type="button" class="filter-chip-edit" onclick={(event) => onEdit('finish', event)}>
@@ -87,7 +162,8 @@
 <style>
 	.active-filters {
 		display: flex;
-		flex-wrap: wrap;
+		flex-wrap: nowrap;
+		overflow: hidden;
 		align-items: center;
 		gap: 0.5rem;
 		margin-top: 0.5rem;
@@ -96,12 +172,21 @@
 	}
 	.filter-chip {
 		display: inline-flex;
+		flex: none;
 		align-items: center;
 		min-width: 0;
 		max-width: 100%;
 		border-radius: 0.375rem;
 		background: var(--color-muted);
 		color: var(--color-text-secondary);
+	}
+	.filter-chip-label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 40px;
+		padding-left: 0.75rem;
+		white-space: nowrap;
 	}
 	.filter-chip-edit {
 		min-height: 40px;

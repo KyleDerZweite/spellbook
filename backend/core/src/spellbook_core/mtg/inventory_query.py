@@ -20,6 +20,8 @@ class InventoryQuery(TypedDict):
     q: str
     sets: list[str]
     colors: list[str]
+    rarities: list[str]
+    types: list[str]
     group: str | None
     offset: int
     limit: int
@@ -45,6 +47,8 @@ _DEFAULTS: InventoryQuery = {
     "q": "",
     "sets": [],
     "colors": [],
+    "rarities": [],
+    "types": [],
     "group": None,
     "offset": 0,
     "limit": 50,
@@ -106,6 +110,34 @@ def normalize_inventory_query(value: object) -> InventoryQuery:
         )
     ):
         raise ValidationError("Invalid colors")
+    rarities = value.get("rarities") if value.get("rarities") is not None else []
+    if (
+        not isinstance(rarities, list)
+        or len(rarities) > 4
+        or any(
+            not isinstance(r, str) or r.lower() not in ("common", "uncommon", "rare", "mythic")
+            for r in rarities
+        )
+    ):
+        raise ValidationError("Invalid rarities")
+    allowed_types = (
+        "Creature",
+        "Instant",
+        "Sorcery",
+        "Enchantment",
+        "Artifact",
+        "Planeswalker",
+        "Land",
+        "Battle",
+        "Kindred",
+    )
+    types = value.get("types") if value.get("types") is not None else []
+    if (
+        not isinstance(types, list)
+        or len(types) > len(allowed_types)
+        or any(not isinstance(t, str) or t not in allowed_types for t in types)
+    ):
+        raise ValidationError("Invalid types")
     group = value.get("group")
     if group is not None and (not isinstance(group, str) or not _UUID.fullmatch(group)):
         raise ValidationError("group must be a UUID")
@@ -168,6 +200,24 @@ def selection(
             "OR (%s AND p.color_identity_mask = 0)))"
         )
         values.extend([mask, colorless])
+    if query["rarities"]:
+        where.append(
+            "EXISTS(SELECT 1 FROM catalog_state cs JOIN catalog_printings p "
+            "ON p.generation_id=cs.active_generation "
+            "AND pg_input_is_valid(c.catalog_card_id,'uuid') "
+            "AND p.id=c.catalog_card_id::uuid "
+            "WHERE cs.id=1 AND lower(p.rarity)=ANY(%s::text[]))"
+        )
+        values.append(query["rarities"])
+    if query["types"]:
+        where.append(
+            "EXISTS(SELECT 1 FROM catalog_state cs JOIN catalog_printings p "
+            "ON p.generation_id=cs.active_generation "
+            "AND pg_input_is_valid(c.catalog_card_id,'uuid') "
+            "AND p.id=c.catalog_card_id::uuid "
+            "WHERE cs.id=1 AND p.card_types && %s::text[])"
+        )
+        values.append(query["types"])
     if query["group"]:
         where.append(
             "EXISTS(SELECT 1 FROM inventory_group_memberships m "
