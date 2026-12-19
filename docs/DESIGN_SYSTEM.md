@@ -12,8 +12,12 @@ Each game owns a palette on the second theme axis beside dark/light. A palette s
 accent (`--color-primary`, hover, foreground, accent, ring) and the five-slot semantic ramp
 (`--color-game-1` … `--color-game-5`). Surfaces, typography, spacing, radii and status colors stay
 fixed. All palette tokens live only in `palettes.css`, MTG included; `app.css` defines no accent
-or ramp hexes. The server sets `data-palette` on `<html>` from the route prefix, so the variables
-are always defined. Never override palette tokens in feature components.
+or ramp hexes. The server sets `data-palette` on `<html>` from the route prefix, and the root
+layout keeps it in sync on client-side navigation (`gameFromPathname`), so the GameSwitcher in the
+navbar drives the palette live: switching games repaints navbar accents, active indicators and
+focus rings from the new palette's tokens. The `/design-system` preview switches only its own
+subtree attribute and never changes the app palette. Never override palette tokens in feature
+components, and never hardcode accent or ramp hexes outside `palettes.css`.
 
 The signal accent must stay visually distinct from every ramp slot of its own palette; a primary
 button must never read as a ramp category (for example Pokémon fire). The ramp is shown with its
@@ -54,6 +58,13 @@ and ramp marks on glass are contrast-checked against the glass composited over t
 With `prefers-reduced-transparency`, the backdrop artwork disappears entirely and glass falls back
 to the solid surface.
 
+The app shell mounts the sparse `corner` variant of `AmbientBackdrop` as a fixed layer behind all
+content. Glass is applied selectively through the `.surface-glass` utility class (the
+`--surface-glass*` tokens) on surfaces with air around them such as dashboard KPI cards, hero and
+header panels, and selected inspector panels. Dense lists, table rows and forms stay on
+`--surface-solid`. The navbar itself stays on its translucent background blur; menus, dropdowns,
+popovers and overlays always stay opaque (`--color-stone` via `.surface-menu`).
+
 ## Localization
 
 Website text changes must update English and German together, including accessible labels,
@@ -67,6 +78,11 @@ validation messages, and pending states.
 - Keep public catalog browsing, deck workbench, and inventory overview responsive across desktop and
   mobile viewports with consistent header controls (`GameSwitcher`, `ActionMenu`,
   `LanguageSwitcher`, `ThemeToggle`).
+- Navbar accents come from palette tokens only: the active link and focus ring use
+  `--color-primary` / `--color-ring`, inactive items use text tokens. Per-item nav colors
+  (`--color-nav-*`) are legacy and must not be used for new work.
+- Prices, quantities and counts use tabular numbers (`tabular-nums` or `--font-mono`). Card
+  thumbnails use the real `63 / 88` card ratio.
 
 ## Bits UI Gotchas
 
