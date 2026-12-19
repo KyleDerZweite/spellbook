@@ -13,7 +13,9 @@
 		CardstationCommandRequest,
 		CardstationDeviceSummary
 	} from '@spellbook/contracts/cardstation-relay.ts';
+	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import CloudOff from '@lucide/svelte/icons/cloud-off';
+	import QrCode from '@lucide/svelte/icons/qr-code';
 	import FlaskConical from '@lucide/svelte/icons/flask-conical';
 	import WifiOff from '@lucide/svelte/icons/wifi-off';
 	import type { PageProps } from './$types';
@@ -108,16 +110,25 @@
 
 <svelte:head><title>{language.t('cardstation.title')} | Spellbook</title></svelte:head>
 <div class="page-title"><h1>{language.t('cardstation.title')}</h1></div>
-<p class="intro">{language.t('cardstation.description')}</p>
 
 {#if data.loadFailed}
-	<p role="alert">{language.t('cardstation.loadFailed')}</p>
+	<section class="panel feedback-panel" role="alert">
+		<CircleAlert size={20} aria-hidden="true" class="feedback-icon" />
+		<p>{language.t('cardstation.loadFailed')}</p>
+	</section>
 {:else if !device}
-	<section aria-labelledby="cardstation-empty">
+	<section class="surface-glass empty-panel" aria-labelledby="cardstation-empty">
+		<span class="empty-icon" aria-hidden="true"><QrCode size={24} /></span>
 		<h2 id="cardstation-empty">{language.t('cardstation.empty.title')}</h2>
 		<p>{language.t('cardstation.empty.body')}</p>
+		<ol class="empty-steps">
+			<li>{language.t('cardstation.empty.step1')}</li>
+			<li>{language.t('cardstation.empty.step2')}</li>
+			<li>{language.t('cardstation.empty.step3')}</li>
+		</ol>
 	</section>
 {:else}
+	<p class="intro">{language.t('cardstation.description')}</p>
 	{#if devices.length > 1}
 		<label class="field">
 			<span>{language.t('cardstation.device')}</span>
@@ -242,6 +253,56 @@
 <style>
 	.intro {
 		margin-bottom: 1rem;
+	}
+	.feedback-panel {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1rem 1.25rem;
+		border-radius: var(--radius-card);
+		color: var(--color-destructive);
+	}
+	.feedback-panel p {
+		color: var(--color-text-primary);
+	}
+	.empty-panel {
+		max-width: 36rem;
+		margin-top: 2rem;
+		padding: 2rem;
+		border-radius: var(--radius-panel);
+	}
+	.empty-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 3rem;
+		height: 3rem;
+		border: 1px solid var(--surface-glass-border);
+		border-radius: var(--radius-card);
+		background: var(--color-surface);
+		color: var(--color-primary);
+	}
+	.empty-panel h2 {
+		margin-top: 1rem;
+		font-size: var(--text-section-title);
+		line-height: var(--text-section-title--line-height);
+	}
+	.empty-panel p {
+		margin-top: 0.4rem;
+		color: var(--color-text-secondary);
+	}
+	.empty-steps {
+		display: grid;
+		gap: 0.4rem;
+		margin: 1.1rem 0 0;
+		padding-left: 1.4rem;
+		color: var(--color-text-secondary);
+		font-size: var(--text-body-compact);
+		line-height: var(--text-body-compact--line-height);
+	}
+	.empty-steps li::marker {
+		color: var(--color-primary);
+		font-weight: 600;
 	}
 	section {
 		margin-block: 1.5rem;
