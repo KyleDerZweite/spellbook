@@ -74,7 +74,8 @@ export function normalizeDeckLibraryQuery(input: unknown = {}): DeckLibraryQuery
 		!Array.isArray(rawColors) ||
 		rawColors.length > 6 ||
 		rawColors.some(
-			(color) => typeof color !== 'string' || !['W', 'U', 'B', 'R', 'G', 'C'].includes(color.toUpperCase())
+			(color) =>
+				typeof color !== 'string' || !['W', 'U', 'B', 'R', 'G', 'C'].includes(color.toUpperCase())
 		)
 	)
 		throw new Error('Invalid colors');

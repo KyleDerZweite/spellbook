@@ -373,7 +373,7 @@ def test_operation_normalization_preserves_fingerprint_and_deletion_semantics() 
 
 def test_library_query_normalizes_unicode_and_caps_offsets() -> None:
     query = parse_library_input(dict(query=" e\u0301 "))["query"]
-    assert query == dict(query="é", format="", sort="updated:desc")
+    assert query == dict(query="é", format="", colors=[], sort="updated:desc")
     for invalid in [
         dict(sort=""),
         dict(ownership="invalid"),

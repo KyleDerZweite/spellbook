@@ -226,7 +226,7 @@ describe('MTG inventory module adapter and filter contract', () => {
 		const baseQuery: InventoryQuery = {
 			q: '',
 			sets: [],
-		colors: [],
+			colors: [],
 			rarities: [],
 			types: [],
 			finish: 'all',
@@ -281,7 +281,7 @@ describe('MTG inventory module adapter and filter contract', () => {
 		expect(mtgFilterCodec.clearFilters(filters)).toMatchObject({
 			search: '',
 			sets: [],
-		colors: [],
+			colors: [],
 			rarities: [],
 			types: [],
 			finish: 'all',
