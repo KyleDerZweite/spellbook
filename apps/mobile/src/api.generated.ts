@@ -3459,6 +3459,7 @@ export interface components {
             updatedAt: string;
             quantity: number;
             imageUri: string;
+            colorIdentity: string[];
             availability?: components["schemas"]["AvailabilityCounts"];
         };
         AvailabilityCounts: {

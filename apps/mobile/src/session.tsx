@@ -11,7 +11,15 @@ import {
 	type PropsWithChildren
 } from 'react';
 import { AppState, useColorScheme } from 'react-native';
-import { createApi, HttpError, InvalidResponse, type Api, type Schema } from './api';
+import {
+	createApi,
+	createEventStream,
+	HttpError,
+	InvalidResponse,
+	type Api,
+	type EventStream,
+	type Schema
+} from './api';
 import { createReadCache } from './cache';
 import { InventoryWrites } from './inventory-writes';
 import { messages, type Message, type Translate } from './i18n';
@@ -85,6 +93,7 @@ type AppContext = {
 	cache: Session['cache'] | undefined;
 	api: Api;
 	guestApi: Api;
+	stream: EventStream;
 	t: Translate;
 	colors: typeof light;
 	isDark: boolean;
@@ -184,6 +193,12 @@ export function AppProvider({ children }: PropsWithChildren) {
 			session.controller.signal
 		);
 	}, [clear, session?.id]);
+	const stream = useMemo(() => {
+		if (!session) return createEventStream(currentOrigin);
+		return createEventStream(session.origin, session.token, () => {
+			void clear(session, 'sessionEnded').catch(() => setNotice('error'));
+		});
+	}, [clear, currentOrigin, session?.id]);
 
 	const checkSession = useCallback(async () => {
 		const sessionId = session?.id;
@@ -322,6 +337,7 @@ export function AppProvider({ children }: PropsWithChildren) {
 				cache: visibleSession?.cache,
 				api: (visibleSession && sessionApi) || guestApi,
 				guestApi,
+				stream,
 				t,
 				colors: isDark ? dark : light,
 				isDark,

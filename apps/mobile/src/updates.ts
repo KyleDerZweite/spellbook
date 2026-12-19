@@ -8,7 +8,19 @@ export type UpdateCheck =
 	| { status: 'up-to-date' }
 	| { status: 'unavailable' };
 
+export type AvailableUpdate = Extract<UpdateCheck, { status: 'available' }>;
+
 type Version = { core: [number, number, number]; prerelease: string };
+
+/** Only HTTPS release assets with an APK path may be handed to the in-app installer. */
+export function isApkDownloadUrl(url: string): boolean {
+	try {
+		const parsed = new URL(url);
+		return parsed.protocol === 'https:' && parsed.pathname.toLowerCase().endsWith('.apk');
+	} catch {
+		return false;
+	}
+}
 
 function parseVersion(value: string): Version | undefined {
 	const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec(value.trim());
@@ -57,7 +69,7 @@ export async function checkForAppUpdate(
 		if (!isNewerVersion(currentVersion, release.tag_name)) return { status: 'up-to-date' };
 		const apk = release.assets
 			?.map((asset) => asset.browser_download_url)
-			.find((url): url is string => typeof url === 'string' && url.endsWith('.apk'));
+			.find((url): url is string => typeof url === 'string' && isApkDownloadUrl(url));
 		return {
 			status: 'available',
 			version: release.tag_name.replace(/^v/, ''),

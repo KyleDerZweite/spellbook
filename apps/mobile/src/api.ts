@@ -112,6 +112,35 @@ export function createApi(
 
 export type Api = ReturnType<typeof createApi>;
 
+export type EventStream = (path: string, signal: AbortSignal) => Promise<Response>;
+
+/** Opens a long-lived SSE response with the session bearer token; the caller owns `signal`. */
+export function createEventStream(
+	origin: string,
+	token?: string,
+	expired?: () => void
+): EventStream {
+	return async function openStream(path, signal) {
+		const headers = new Headers({ Accept: 'text/event-stream' });
+		if (token) headers.set('Authorization', `Bearer ${token}`);
+		let response: Response;
+		try {
+			response = await fetch(`${origin}${path}`, {
+				method: 'GET',
+				headers,
+				credentials: 'omit',
+				redirect: 'error',
+				signal
+			});
+		} catch (error) {
+			if (signal.aborted) throw error;
+			throw new NetworkError();
+		}
+		if (response.status === 401) expired?.();
+		return response;
+	};
+}
+
 export function writeUnconfirmed(error: unknown) {
 	return !(error instanceof HttpError) || error.status >= 500;
 }

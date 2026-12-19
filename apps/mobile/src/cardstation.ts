@@ -1,5 +1,5 @@
-import { HttpError } from './api';
 import type { Schema } from './api';
+import type { Message } from './i18n';
 
 export type CardstationDevice = Schema<'CardstationDeviceSummary'>;
 export type CardstationSlot = Schema<'CardstationSlotSnapshot'>;
@@ -25,6 +25,19 @@ export function slotOffset(slot: number, radius: number) {
 }
 
 type SortPredicate = CardstationSortRule['rules'][number]['when'][number];
+
+const PHASE_MESSAGES: Record<string, Message> = {
+	idle: 'phase_idle',
+	sorting: 'phase_sorting',
+	paused: 'phase_paused',
+	homing: 'phase_homing',
+	error: 'phase_error'
+};
+
+/** Translated message for known device phases; callers render unknown phases verbatim. */
+export function phaseMessage(phase: string): Message | undefined {
+	return PHASE_MESSAGES[phase];
+}
 
 /** One rule per predicate, filling slots from 1 in order. */
 function rule(name: string, predicates: SortPredicate[]): CardstationSortRule {
@@ -92,14 +105,6 @@ export function commandOutcome(result: CardstationCommandResult): CommandOutcome
 	return result.status === 'accepted'
 		? { kind: 'accepted' }
 		: { kind: 'rejected', reason: result.reason };
-}
-
-export function commandFailure(error: unknown): CommandOutcome {
-	if (error instanceof HttpError && error.status === 409) {
-		if (error.kind === 'DeviceOffline') return { kind: 'offline' };
-		if (error.kind === 'CommandTimeout') return { kind: 'timeout' };
-	}
-	return { kind: 'error', error };
 }
 
 export function deviceLabel(device: CardstationDevice) {

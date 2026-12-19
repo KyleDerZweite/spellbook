@@ -50,6 +50,7 @@ OpenAPI operations or referenced schemas change.
 ```sh
 npm run generate:api -- --check
 npm run typecheck
+npm test
 npm run export
 ```
 
@@ -72,6 +73,16 @@ distribution and requires registered devices. Production builds an Android App B
 Store-signed iOS archive. Upload the AAB to Play Console and use
 `eas submit --platform ios --profile production` for TestFlight or App Store submission once Apple
 signing and App Store Connect are configured.
+
+The Mobile APK workflow also builds an installable arm64 APK for version tags and manual runs. Tag
+builds attach the APK to the GitHub release; without the four `ANDROID_*` signing secrets it builds
+a debug-signed APK, which cannot update a release-signed installation. Keep the keystore only in
+GitHub Actions secrets. On Android, the app checks the latest GitHub release on launch and in
+Settings. When the release has an HTTPS `.apk` asset, the app downloads it into the cache directory
+and opens Android's package installer through `expo-intent-launcher`; the manifest declares
+`REQUEST_INSTALL_PACKAGES` in `app.json`. Finish the system prompt and Android replaces and restarts
+the app. If the asset is missing or installation fails, the UI falls back to the release download
+page.
 
 ## Navigate the app
 
@@ -98,6 +109,15 @@ Decks and Printings. Tap the handle again or drag it downward to collapse the pa
 another printing closes the panel and updates the image, set information and copied text. The Copy
 and Close actions stay in the top navigation bar.
 
+Cardstation in Settings shows the account's linked devices, live device state, eight slots and
+remote controls. Live state uses the account-scoped SSE stream with a 45-second heartbeat watchdog,
+exponential reconnect backoff and manual pull-to-refresh. If live updates are interrupted or closed,
+remote controls are disabled until live state returns. The WebSocket at
+`/api/v1/mtg/cardstation/ws` is for the linked Cardstation device session only; the app uses the
+account REST and SSE routes. Pairing opens the existing QR approval screen. Job preparation,
+Physical Box allocation and quantity reconciliation remain deferred until the contracts in #196,
+#197, #199, #200 and #205 are decided.
+
 ## Dependencies and data
 
 Expo Router provides native stacks and bottom tabs. The Expo SDK, React Native and their routing
@@ -106,7 +126,9 @@ peers supply the app runtime. Lucide supplies the navigation and quantity icons,
 camera and photo library. Expo Camera shows a live QR scanner for approving QR sign-in requests,
 because Image Picker cannot decode barcodes. Image Manipulator normalizes the selected image to
 JPEG, and File System passes the temporary file to Expo's native fetch. Expo Crypto creates mutation
-request IDs and local session cache IDs.
+request IDs and local session cache IDs. Expo Intent Launcher opens Android's package installer for
+in-app APK updates, and File System downloads the APK into the cache directory and exposes its
+FileProvider content URI.
 
 Card image requests to `cards.scryfall.io` identify Spellbook in the `User-Agent` header. The
 printing detail uses Expo Clipboard to copy the card name, type line and available rules text to the
