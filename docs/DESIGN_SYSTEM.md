@@ -33,11 +33,16 @@ by color alone, so ramp colors stay distinguishable from status colors and for c
 
 ## Surfaces and Depth
 
-Ambient card art sits behind the interface as a quiet layer (`--backdrop-scrim`,
-`--backdrop-image-opacity`). Content surfaces opt in through `frontend/src/lib/theme/surfaces.css`:
-`--surface-glass` is reserved for floating chrome, overview panels and empty states; `--surface-solid`
-is the default for tables, charts, long text, inputs and every menu, dialog, popover and tooltip.
-Text never rests directly on artwork.
+Ambient card art sits behind the interface as a quiet layer. The scrim (`--backdrop-scrim`) is a
+gradient: open at the corners where the sparse corner cards sit, closed over the center where
+content lives. Content surfaces opt in through `frontend/src/lib/theme/surfaces.css`: `--surface-glass`
+(65% fill in dark mode, 68% in light mode, top light edge via `--surface-glass-highlight`, faint
+signal tint via `--surface-glass-border`) is reserved for floating chrome, overview panels and empty
+states; `--surface-solid` is the default for tables, charts, long text, inputs and every menu,
+dialog, popover and tooltip. Menus never become transparent. Text never rests directly on artwork,
+and ramp marks on glass are contrast-checked against the glass composited over the page background.
+With `prefers-reduced-transparency`, the backdrop artwork disappears entirely and glass falls back
+to the solid surface.
 
 ## Localization
 

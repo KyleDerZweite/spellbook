@@ -956,6 +956,7 @@ color: var(--color-foreground);
 		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-panel);
 		backdrop-filter: blur(var(--backdrop-blur));
+		box-shadow: var(--surface-glass-highlight);
 	}
 	.design-hero-grid {
 		position: absolute;
@@ -1161,6 +1162,7 @@ color: var(--color-foreground);
 		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
 		backdrop-filter: blur(var(--backdrop-blur));
+		box-shadow: var(--surface-glass-highlight);
 	}
 	.design-principle--signal {
 		border-color: color-mix(in srgb, var(--color-primary) 38%, var(--color-border));
@@ -1383,6 +1385,7 @@ color: var(--color-foreground);
 		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
 		backdrop-filter: blur(var(--backdrop-blur));
+		box-shadow: var(--surface-glass-highlight);
 	}
 	.design-demo-card--wide {
 		grid-column: 1 / -1;
@@ -1790,6 +1793,7 @@ color: var(--color-foreground);
 		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
 		backdrop-filter: blur(var(--backdrop-blur));
+		box-shadow: var(--surface-glass-highlight);
 	}
 	.design-rule-card--do {
 		border-top: 2px solid var(--color-success);
@@ -1951,6 +1955,7 @@ color: var(--color-foreground);
 		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
 		backdrop-filter: blur(var(--backdrop-blur));
+		box-shadow: var(--surface-glass-highlight);
 	}
 	.design-palette-card[data-active='true'] {
 		border-color: var(--color-primary);

@@ -226,6 +226,17 @@
 			animation: none;
 		}
 	}
+	@media (prefers-reduced-transparency: reduce) {
+		/* No artwork at all: fall back to a clean opaque page background. */
+		.ribbon,
+		.corner-card,
+		.ornament {
+			display: none;
+		}
+		.scrim {
+			background: var(--color-background);
+		}
+	}
 	@media (max-width: 700px) {
 		.corner-card--1 {
 			display: none;

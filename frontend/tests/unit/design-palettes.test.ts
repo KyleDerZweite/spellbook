@@ -8,6 +8,10 @@ const paletteCss = readFileSync(
 	new URL('../../src/lib/theme/palettes.css', import.meta.url),
 	'utf8'
 );
+const surfacesCss = readFileSync(
+	new URL('../../src/lib/theme/surfaces.css', import.meta.url),
+	'utf8'
+);
 
 function tokenValue(css: string, token: string): string {
 	const match = css.match(new RegExp(`${token}:\\s*([^;]+);`));
@@ -68,6 +72,30 @@ function rgbDistance(first: string, second: string): number {
 	const b = parseColor(second);
 	if (!a || !b) throw new Error(`Unparseable color: ${first} / ${second}`);
 	return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+/** Alpha (0-1) of `--surface-glass` for one theme, straight from surfaces.css. */
+function glassAlpha(mode: 'dark' | 'light'): number {
+	const segment =
+		mode === 'light' ? surfacesCss.slice(surfacesCss.indexOf('\nhtml.light {')) : surfacesCss;
+	const match = segment.match(/--surface-glass:\s*color-mix\(in srgb, var\(--color-card\) (\d+)%/);
+	if (!match) throw new Error(`Missing glass alpha for ${mode}`);
+	return Number(match[1]) / 100;
+}
+
+function compositeOver(
+	foreground: string,
+	alpha: number,
+	backdrop: string
+): [number, number, number] {
+	const front = parseColor(foreground);
+	const back = parseColor(backdrop);
+	if (!front || !back) throw new Error(`Unparseable composite color: ${foreground} / ${backdrop}`);
+	return front.map((channel, index) => channel * alpha + back[index] * (1 - alpha)) as unknown as [
+		number,
+		number,
+		number
+	];
 }
 
 function ratio(foreground: string, background: string): number {
@@ -144,6 +172,30 @@ describe('game palettes', () => {
 					...GAME_RAMP_TOKENS
 				]) {
 					expect(tokens[token], `${mode} ${game} ${token}`).toMatch(/^#[0-9a-f]{6}$/i);
+				}
+			}
+		}
+	});
+
+	it('keeps ramp marks readable on glass over the worst-case backdrop', () => {
+		// Content sits in the scrimmed center, never over raw corner artwork.
+		// Worst cases: glass over the page background, over the extreme image
+		// pixel (black in dark mode, white in light mode).
+		for (const game of PALETTE_GAMES) {
+			for (const mode of ['dark', 'light'] as const) {
+				const tokens = paletteTokens(mode, game);
+				const alpha = glassAlpha(mode);
+				const backdrops = [base[mode].background, mode === 'dark' ? '#000000' : '#ffffff'];
+				for (const backdrop of backdrops) {
+					const glass = compositeOver(base[mode].card, alpha, backdrop);
+					for (const token of GAME_RAMP_TOKENS) {
+						const slot = parseColor(tokens[token]);
+						if (!slot) throw new Error(`Unparseable ramp color ${tokens[token]}`);
+						expect(
+							contrastRatio(slot, glass),
+							`${mode} ${game} ${token} on glass over ${backdrop}`
+						).toBeGreaterThanOrEqual(3);
+					}
 				}
 			}
 		}
