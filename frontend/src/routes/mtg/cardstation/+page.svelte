@@ -128,176 +128,180 @@
 </script>
 
 <svelte:head><title>{language.t('cardstation.title')} | Spellbook</title></svelte:head>
-<div class="page-title"><h1>{language.t('cardstation.title')}</h1></div>
+<div class="workspace-container cardstation-page">
+	<div class="page-title"><h1>{language.t('cardstation.title')}</h1></div>
 
-{#if data.loadFailed}
-	<section class="panel feedback-panel" role="alert">
-		<CircleAlert size={20} aria-hidden="true" class="feedback-icon" />
-		<p>{language.t('cardstation.loadFailed')}</p>
-	</section>
-{:else if !device}
-	<section class="surface-glass empty-panel" aria-labelledby="cardstation-empty">
-		<span class="empty-icon" aria-hidden="true"><QrCode size={24} /></span>
-		<h2 id="cardstation-empty">{language.t('cardstation.empty.title')}</h2>
-		<p>{language.t('cardstation.empty.body')}</p>
-		<ol class="empty-steps">
-			<li>{language.t('cardstation.empty.step1')}</li>
-			<li>{language.t('cardstation.empty.step2')}</li>
-			<li>{language.t('cardstation.empty.step3')}</li>
-		</ol>
-	</section>
-{:else}
-	<p class="intro">{language.t('cardstation.description')}</p>
-	{#if devices.length > 1}
-		<div class="device-field">
-			<span class="label" id="cardstation-device-label">{language.t('cardstation.device')}</span>
-			<Select
-				label={language.t('cardstation.device')}
-				options={devices.map((entry) => ({
-					value: entry.deviceId,
-					label: deviceName(entry)
-				}))}
-				value={selectedId}
-				onchange={(value) => select(value)}
-			/>
-		</div>
-	{/if}
-
-	<section class="panel status-panel" aria-labelledby="cardstation-status">
-		<div class="status-head">
-			<h2 id="cardstation-status">{deviceName(device)}</h2>
-			<span class="status-tag" class:online>
-				<span class="status-dot" aria-hidden="true"></span>
-				{language.t(online ? 'cardstation.online' : 'cardstation.offline')}
-			</span>
-			{#if snapshot?.simulation}
-				<span class="simulation-note">
-					<FlaskConical size={14} aria-hidden="true" />
-					{language.t('cardstation.simulation')}
-				</span>
-			{/if}
-		</div>
-		{#if liveClosed}
-			<p class="live-hint" role="alert">
-				<CloudOff size={16} aria-hidden="true" />
-				{language.t('cardstation.liveClosed')}
-			</p>
-		{:else if liveLost}
-			<p class="live-hint" role="status">
-				<WifiOff size={16} aria-hidden="true" />
-				{language.t('cardstation.liveLost')}
-			</p>
-		{/if}
-		<dl class="status-grid" aria-label={language.t('cardstation.status')}>
-			{#if snapshot}
-				<div>
-					<dt>{language.t('cardstation.phase')}</dt>
-					<dd>{phaseLabel(snapshot.phase)}</dd>
-				</div>
-				<div>
-					<dt>{language.t('cardstation.position')}</dt>
-					<dd>
-						{language.t(
-							snapshot.positionKnown ? 'cardstation.positionKnown' : 'cardstation.positionUnknown'
-						)}
-					</dd>
-				</div>
-				<div>
-					<dt>{language.t('cardstation.job')}</dt>
-					<dd>
-						{snapshot.job
-							? language.t(`cardstation.job.${snapshot.job.status}`)
-							: language.t('cardstation.job.none')}
-					</dd>
-				</div>
-				<div>
-					<dt>{language.t('cardstation.processed')}</dt>
-					<dd class="tabular">{language.number(snapshot.job?.processedCount ?? 0)}</dd>
-				</div>
-			{/if}
-			<div>
-				<dt>{language.t('cardstation.lastSeen')}</dt>
-				<dd>
-					<time datetime={device.lastSeenAt}>
-						{language.date(new Date(device.lastSeenAt), {
-							dateStyle: 'medium',
-							timeStyle: 'medium'
-						})}
-					</time>
-				</dd>
-			</div>
-		</dl>
-		{#if !snapshot}<p class="snapshot-note">{language.t('cardstation.noSnapshot')}</p>{/if}
-	</section>
-
-	<section class="panel controls-panel" aria-labelledby="cardstation-controls">
-		<h2 id="cardstation-controls">{language.t('cardstation.controls')}</h2>
-		{#if controlsDisabled && controlsReason}
-			<p class="controls-note">
-				<Info size={16} aria-hidden="true" />
-				{controlsReason}
-			</p>
-		{/if}
-		<div class="buttons">
-			{#each controls as [type, label] (type)}
-				<Button
-					variant={type === primaryCommand ? 'default' : 'secondary'}
-					disabled={controlsDisabled}
-					onclick={() => send({ type })}
-				>
-					{#if type === 'start'}<Play size={16} aria-hidden="true" />
-					{:else if type === 'pause'}<Pause size={16} aria-hidden="true" />
-					{:else}<Square size={16} aria-hidden="true" />{/if}
-					{language.t(pending === type ? 'cardstation.sending' : label)}
-				</Button>
-			{/each}
-		</div>
-		<p class="active-rule">
-			{snapshot?.activeRule
-				? language.t('cardstation.activeRule', { name: snapshot.activeRule.name })
-				: language.t('cardstation.noActiveRule')}
-		</p>
-		<form
-			class="buttons"
-			onsubmit={(event) => {
-				event.preventDefault();
-				void send({ type: 'set_sort_rule', rule: CARDSTATION_PRESETS[preset] });
-			}}
-		>
-			<div class="preset-field">
-				<span class="label" id="cardstation-rule-label">{language.t('cardstation.rule')}</span>
+	{#if data.loadFailed}
+		<section class="panel feedback-panel" role="alert">
+			<CircleAlert size={20} aria-hidden="true" class="feedback-icon" />
+			<p>{language.t('cardstation.loadFailed')}</p>
+		</section>
+	{:else if !device}
+		<section class="surface-glass empty-panel" aria-labelledby="cardstation-empty">
+			<span class="empty-icon" aria-hidden="true"><QrCode size={24} /></span>
+			<h2 id="cardstation-empty">{language.t('cardstation.empty.title')}</h2>
+			<p>{language.t('cardstation.empty.body')}</p>
+			<ol class="empty-steps">
+				<li>{language.t('cardstation.empty.step1')}</li>
+				<li>{language.t('cardstation.empty.step2')}</li>
+				<li>{language.t('cardstation.empty.step3')}</li>
+			</ol>
+		</section>
+	{:else}
+		<p class="intro">{language.t('cardstation.description')}</p>
+		{#if devices.length > 1}
+			<div class="device-field">
+				<span class="label" id="cardstation-device-label">{language.t('cardstation.device')}</span>
 				<Select
-					label={language.t('cardstation.rule')}
-					options={[
-						{ value: 'color', label: language.t('cardstation.preset.color') },
-						{ value: 'rarity', label: language.t('cardstation.preset.rarity') }
-					]}
-					value={preset}
-					onchange={(value) => (preset = value as CardstationPreset)}
+					label={language.t('cardstation.device')}
+					options={devices.map((entry) => ({
+						value: entry.deviceId,
+						label: deviceName(entry)
+					}))}
+					value={selectedId}
+					onchange={(value) => select(value)}
 				/>
 			</div>
-			<Button type="submit" variant="secondary" disabled={controlsDisabled}>
-				<SlidersHorizontal size={16} aria-hidden="true" />
-				{language.t(pending === 'set_sort_rule' ? 'cardstation.sending' : 'cardstation.applyRule')}
-			</Button>
-		</form>
-		<p
-			class="feedback"
-			class:error={feedback && feedback.kind !== 'accepted'}
-			role="status"
-			aria-live="polite"
-		>
-			{#if feedback?.kind === 'accepted'}
-				<CircleCheck size={16} aria-hidden="true" class="feedback-ok" />
-			{:else if feedback}
-				<CircleAlert size={16} aria-hidden="true" />
-			{/if}
-			{feedbackText}
-		</p>
-	</section>
+		{/if}
 
-	{#if snapshot}<CardstationSlots {snapshot} />{/if}
-{/if}
+		<section class="panel status-panel" aria-labelledby="cardstation-status">
+			<div class="status-head">
+				<h2 id="cardstation-status">{deviceName(device)}</h2>
+				<span class="status-tag" class:online>
+					<span class="status-dot" aria-hidden="true"></span>
+					{language.t(online ? 'cardstation.online' : 'cardstation.offline')}
+				</span>
+				{#if snapshot?.simulation}
+					<span class="simulation-note">
+						<FlaskConical size={14} aria-hidden="true" />
+						{language.t('cardstation.simulation')}
+					</span>
+				{/if}
+			</div>
+			{#if liveClosed}
+				<p class="live-hint" role="alert">
+					<CloudOff size={16} aria-hidden="true" />
+					{language.t('cardstation.liveClosed')}
+				</p>
+			{:else if liveLost}
+				<p class="live-hint" role="status">
+					<WifiOff size={16} aria-hidden="true" />
+					{language.t('cardstation.liveLost')}
+				</p>
+			{/if}
+			<dl class="status-grid" aria-label={language.t('cardstation.status')}>
+				{#if snapshot}
+					<div>
+						<dt>{language.t('cardstation.phase')}</dt>
+						<dd>{phaseLabel(snapshot.phase)}</dd>
+					</div>
+					<div>
+						<dt>{language.t('cardstation.position')}</dt>
+						<dd>
+							{language.t(
+								snapshot.positionKnown ? 'cardstation.positionKnown' : 'cardstation.positionUnknown'
+							)}
+						</dd>
+					</div>
+					<div>
+						<dt>{language.t('cardstation.job')}</dt>
+						<dd>
+							{snapshot.job
+								? language.t(`cardstation.job.${snapshot.job.status}`)
+								: language.t('cardstation.job.none')}
+						</dd>
+					</div>
+					<div>
+						<dt>{language.t('cardstation.processed')}</dt>
+						<dd class="tabular">{language.number(snapshot.job?.processedCount ?? 0)}</dd>
+					</div>
+				{/if}
+				<div>
+					<dt>{language.t('cardstation.lastSeen')}</dt>
+					<dd>
+						<time datetime={device.lastSeenAt}>
+							{language.date(new Date(device.lastSeenAt), {
+								dateStyle: 'medium',
+								timeStyle: 'medium'
+							})}
+						</time>
+					</dd>
+				</div>
+			</dl>
+			{#if !snapshot}<p class="snapshot-note">{language.t('cardstation.noSnapshot')}</p>{/if}
+		</section>
+
+		<section class="panel controls-panel" aria-labelledby="cardstation-controls">
+			<h2 id="cardstation-controls">{language.t('cardstation.controls')}</h2>
+			{#if controlsDisabled && controlsReason}
+				<p class="controls-note">
+					<Info size={16} aria-hidden="true" />
+					{controlsReason}
+				</p>
+			{/if}
+			<div class="buttons">
+				{#each controls as [type, label] (type)}
+					<Button
+						variant={type === primaryCommand ? 'default' : 'secondary'}
+						disabled={controlsDisabled}
+						onclick={() => send({ type })}
+					>
+						{#if type === 'start'}<Play size={16} aria-hidden="true" />
+						{:else if type === 'pause'}<Pause size={16} aria-hidden="true" />
+						{:else}<Square size={16} aria-hidden="true" />{/if}
+						{language.t(pending === type ? 'cardstation.sending' : label)}
+					</Button>
+				{/each}
+			</div>
+			<p class="active-rule">
+				{snapshot?.activeRule
+					? language.t('cardstation.activeRule', { name: snapshot.activeRule.name })
+					: language.t('cardstation.noActiveRule')}
+			</p>
+			<form
+				class="buttons"
+				onsubmit={(event) => {
+					event.preventDefault();
+					void send({ type: 'set_sort_rule', rule: CARDSTATION_PRESETS[preset] });
+				}}
+			>
+				<div class="preset-field">
+					<span class="label" id="cardstation-rule-label">{language.t('cardstation.rule')}</span>
+					<Select
+						label={language.t('cardstation.rule')}
+						options={[
+							{ value: 'color', label: language.t('cardstation.preset.color') },
+							{ value: 'rarity', label: language.t('cardstation.preset.rarity') }
+						]}
+						value={preset}
+						onchange={(value) => (preset = value as CardstationPreset)}
+					/>
+				</div>
+				<Button type="submit" variant="secondary" disabled={controlsDisabled}>
+					<SlidersHorizontal size={16} aria-hidden="true" />
+					{language.t(
+						pending === 'set_sort_rule' ? 'cardstation.sending' : 'cardstation.applyRule'
+					)}
+				</Button>
+			</form>
+			<p
+				class="feedback"
+				class:error={feedback && feedback.kind !== 'accepted'}
+				role="status"
+				aria-live="polite"
+			>
+				{#if feedback?.kind === 'accepted'}
+					<CircleCheck size={16} aria-hidden="true" class="feedback-ok" />
+				{:else if feedback}
+					<CircleAlert size={16} aria-hidden="true" />
+				{/if}
+				{feedbackText}
+			</p>
+		</section>
+
+		{#if snapshot}<CardstationSlots {snapshot} />{/if}
+	{/if}
+</div>
 
 <style>
 	.intro {
@@ -316,7 +320,7 @@
 	}
 	.empty-panel {
 		max-width: 36rem;
-		margin-top: 2rem;
+		margin: 2rem auto 0;
 		padding: 2rem;
 		border-radius: var(--radius-panel);
 	}
