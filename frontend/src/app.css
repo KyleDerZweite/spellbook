@@ -785,24 +785,13 @@ html.js .no-js-only {
 	padding-block: 1.5rem 2.5rem;
 }
 
-/* Local material for Dashboard boxes, separate from the page background. */
+/* Dashboard boxes are overview surfaces with air around them: glass over
+   the ambient corner cards, while rows and dense content inside stay solid. */
 .dashboard-surface {
-	border: 1px solid transparent;
-	background-color: var(--color-card);
-	background-image: linear-gradient(
-		145deg,
-		color-mix(in srgb, var(--color-card), white 3%),
-		var(--color-card) 48%,
-		color-mix(in srgb, var(--color-card), black 17%)
-	);
-}
-html:not(.dark) .dashboard-surface {
-	background-image: linear-gradient(
-		145deg,
-		color-mix(in srgb, var(--color-card), white 2%),
-		var(--color-card) 48%,
-		color-mix(in srgb, var(--color-card), black 4%)
-	);
+	border: 1px solid var(--surface-glass-border);
+	background-color: var(--surface-glass);
+	backdrop-filter: blur(var(--backdrop-blur));
+	box-shadow: var(--surface-glass-highlight);
 }
 
 @media (max-width: 640px) {

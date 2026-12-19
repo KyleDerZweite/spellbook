@@ -216,7 +216,7 @@
 				{@attach cachedCardImage(activeImageUrl)}
 				alt={activeCard.name}
 				class="inspector-art"
-				style="aspect-ratio: 488 / 680;"
+				style="aspect-ratio: 63 / 88;"
 			/>
 			<div class="mobile-printing-identity">
 				<p>{activeCard.set_name || activeCard.set_code.toUpperCase()}</p>
@@ -322,7 +322,7 @@
 									{@attach cachedCardImage(printing.image_uri_small || printing.image_uri)}
 									alt="{printing.set_name} #{printing.collector_number}"
 									class="block w-full"
-									style="aspect-ratio: 488 / 680;"
+									style="aspect-ratio: 63 / 88;"
 									loading="lazy"
 								/>
 								<div class="flex items-center gap-1 px-1.5 py-1">

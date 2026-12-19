@@ -158,7 +158,7 @@
 		--color-card: var(--color-surface);
 	}
 	.metric-card:focus-visible {
-		outline: 2px solid var(--color-violet);
+		outline: 2px solid var(--color-ring);
 		outline-offset: 3px;
 	}
 	.metric-heading {

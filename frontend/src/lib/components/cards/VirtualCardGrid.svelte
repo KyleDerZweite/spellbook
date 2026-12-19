@@ -270,7 +270,7 @@
 		width: 100%;
 	}
 	.catalog-placeholder-image {
-		aspect-ratio: 5 / 7;
+		aspect-ratio: 63 / 88;
 		border-radius: 9px;
 		background: var(--color-slate);
 	}
