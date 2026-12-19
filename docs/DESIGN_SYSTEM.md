@@ -31,6 +31,13 @@ by color alone, so ramp colors stay distinguishable from status colors and for c
 - Status colors (`--color-success`, `--color-warning`, `--color-destructive`, `--color-info`) are
   theme-fixed and never reassigned by a palette.
 
+## Typography
+
+Marcellus (`--font-display`) is reserved for `h1` headings and the Spellbook wordmark only. Every
+other heading, card title and UI label uses IBM Plex Sans (`--font-body`), semibold where hierarchy
+is needed. Numbers, codes and technical metadata use IBM Plex Mono (`--font-mono`). Do not use
+`--font-display` for section headings, panel titles, metrics or body copy.
+
 ## Surfaces and Depth
 
 Ambient card art sits behind the interface as a quiet layer. The scrim (`--backdrop-scrim`) is a

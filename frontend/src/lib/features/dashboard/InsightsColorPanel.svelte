@@ -130,7 +130,8 @@
 		align-items: center;
 		gap: 8px;
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;

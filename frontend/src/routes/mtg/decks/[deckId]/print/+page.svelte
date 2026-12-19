@@ -97,7 +97,8 @@
 	}
 	h1 {
 		font-size: 2rem;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 	}
 	h2 {
 		margin-block: 1.5rem 0.5rem;

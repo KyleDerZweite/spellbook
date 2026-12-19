@@ -229,7 +229,8 @@
 		gap: var(--space-control-gap, 0.5rem) var(--space-page-margin, 1rem);
 	}
 	.discovery-heading {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;

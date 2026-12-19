@@ -149,7 +149,8 @@
 	}
 	h1 {
 		font-size: 2rem;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		overflow-wrap: anywhere;
 	}
 	.sheet-list {

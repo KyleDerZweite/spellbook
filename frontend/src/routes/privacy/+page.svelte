@@ -41,7 +41,7 @@
 	<div class="space-y-8 font-body text-body-compact text-text-secondary">
 		<!-- 1. Scope -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.1.Scope')}
 			</h2>
 			<p class="mb-2">
@@ -61,7 +61,7 @@
 
 		<!-- 2. Responsible Party -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.2.Responsible.Party')}
 			</h2>
 			<p>
@@ -81,7 +81,7 @@
 
 		<!-- 3. Overview -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.3.Overview')}
 			</h2>
 			<p>
@@ -93,7 +93,7 @@
 
 		<!-- 4. Hosting & Data Location -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.4.Hosting.and.Data.Location')}
 			</h2>
 			<p>
@@ -105,11 +105,11 @@
 
 		<!-- 5. Data We Collect -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.5.Data.We.Collect')}
 			</h2>
 
-			<h3 class="mb-2 mt-4 font-display text-base font-medium text-text-primary">
+			<h3 class="mb-2 mt-4 font-body text-base font-medium text-text-primary">
 				{language.t('ui.5.1.Server.Logs')}
 			</h3>
 			<p class="mb-2">
@@ -133,7 +133,7 @@
 				{language.t('ui.Server.logs.are.automatically.deleted.after.14.days')}
 			</p>
 
-			<h3 class="mb-2 mt-4 font-display text-base font-medium text-text-primary">
+			<h3 class="mb-2 mt-4 font-body text-base font-medium text-text-primary">
 				{language.t('ui.5.2.User.Account.Data')}
 			</h3>
 			<p class="mb-2">
@@ -160,7 +160,7 @@
 				)}
 			</p>
 
-			<h3 class="mb-2 mt-4 font-display text-base font-medium text-text-primary">
+			<h3 class="mb-2 mt-4 font-body text-base font-medium text-text-primary">
 				{language.t('ui.5.3.Cookies')}
 			</h3>
 			<p>
@@ -172,7 +172,7 @@
 
 		<!-- 6. Data We Do NOT Collect -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.6.Data.We.Do.Not.Collect')}
 			</h2>
 			<ul class="ml-4 list-inside list-disc space-y-1">
@@ -188,7 +188,7 @@
 
 		<!-- 7. Third-Party Data Sharing -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.7.Third.Party.Data.Sharing')}
 			</h2>
 			<p>
@@ -200,7 +200,7 @@
 
 		<!-- 8. Data Security -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.8.Data.Security')}
 			</h2>
 			<p>
@@ -212,7 +212,7 @@
 
 		<!-- 9. Your Rights -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.9.Your.Rights.Under.GDPR')}
 			</h2>
 			<p class="mb-3">
@@ -275,7 +275,7 @@
 
 		<!-- 10. Changes -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.10.Changes.to.This.Policy')}
 			</h2>
 			<p>
@@ -287,7 +287,7 @@
 
 		<!-- 11. Contact -->
 		<section>
-			<h2 class="mb-3 font-display text-section-title font-semibold text-text-primary">
+			<h2 class="mb-3 font-body text-section-title font-semibold text-text-primary">
 				{language.t('ui.11.Contact')}
 			</h2>
 			<p class="mb-3">

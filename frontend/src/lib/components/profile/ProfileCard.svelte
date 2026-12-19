@@ -116,7 +116,7 @@
 		max-width: 420px;
 		color: #191b18;
 		container-type: inline-size;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
 	}
 	.frame-section {
 		position: relative;
@@ -139,7 +139,8 @@
 		flex: 1 1 0;
 		min-width: 0;
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: clamp(1rem, 5cqw, 1.375rem);
 		font-weight: 400;
 		line-height: 1.15;

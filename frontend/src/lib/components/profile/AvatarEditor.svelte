@@ -50,7 +50,9 @@
 				content?.querySelector<HTMLInputElement>('input:checked')?.focus();
 			}}
 		>
-			<Dialog.Title class="mb-5 text-xl font-display">{language.t('ui.Edit.avatar')}</Dialog.Title>
+			<Dialog.Title class="mb-5 text-xl font-body font-semibold">
+				{language.t('ui.Edit.avatar')}
+			</Dialog.Title>
 			<Dialog.Description class="sr-only">
 				{language.t('ui.Choose.a.sprite.for.your.account')}
 			</Dialog.Description>

@@ -215,7 +215,8 @@
 		padding: 0.5rem 0;
 		margin-bottom: 0.5rem;
 		border-bottom: 1px solid var(--color-border);
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;
@@ -331,7 +332,7 @@
 		gap: 1rem;
 		padding: 1rem;
 		background: var(--color-card);
-		font: 400 1.25rem var(--font-display);
+		font: 600 1.25rem var(--font-body);
 		overflow-wrap: anywhere;
 	}
 	.stacks {

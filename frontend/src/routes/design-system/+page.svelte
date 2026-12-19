@@ -1127,7 +1127,8 @@ color: var(--color-foreground);
 	}
 	.design-section-title {
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-page-title);
 		line-height: var(--text-page-title--line-height);
 		font-weight: 400;
@@ -1200,7 +1201,8 @@ color: var(--color-foreground);
 	}
 	.design-principle h3 {
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1.125rem;
 		font-weight: 400;
 		color: var(--color-foreground);
@@ -1305,7 +1307,8 @@ color: var(--color-foreground);
 	}
 	.design-sample-display {
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 2.5rem;
 		line-height: 1.05;
 		color: var(--color-foreground);
@@ -1392,7 +1395,8 @@ color: var(--color-foreground);
 	}
 	.design-demo-title {
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1.125rem;
 		font-weight: 400;
 		color: var(--color-foreground);
@@ -1633,7 +1637,8 @@ color: var(--color-foreground);
 		margin-bottom: 0.35rem;
 	}
 	.design-panel-title {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1rem;
 		color: var(--color-foreground);
 	}
@@ -1647,7 +1652,8 @@ color: var(--color-foreground);
 	}
 	.design-metric-value {
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1.75rem;
 		line-height: 1.1;
 		color: var(--color-foreground);
@@ -1806,7 +1812,8 @@ color: var(--color-foreground);
 		align-items: center;
 		gap: 0.5rem;
 		margin: 0 0 0.75rem;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1.125rem;
 		font-weight: 400;
 		color: var(--color-foreground);
@@ -1853,7 +1860,8 @@ color: var(--color-foreground);
 	}
 	.design-callout h3 {
 		margin: 0 0 0.35rem;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1.125rem;
 		font-weight: 400;
 		color: var(--color-foreground);

@@ -170,7 +170,7 @@
 <!-- Header: name + mana cost + close -->
 <div class="shrink-0 px-4 pt-4 sm:px-5" style="border-bottom: 1px solid var(--color-border);">
 	<div class="flex items-start justify-between gap-2 pr-10">
-		<h2 class="min-w-0 break-words font-display text-base font-semibold text-text-primary">
+		<h2 class="min-w-0 break-words font-body text-base font-semibold text-text-primary">
 			{activeCard.name}
 		</h2>
 		{#if activeCard.mana_cost}

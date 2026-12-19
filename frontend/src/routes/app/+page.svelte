@@ -41,7 +41,7 @@
 		class="rounded-xl border border-border p-5 space-y-4"
 		aria-label={language.t('ui.Install.app')}
 	>
-		<h2 class="font-display text-section-title font-semibold">
+		<h2 class="font-body text-section-title font-semibold">
 			{language.t('ui.Spellbook.on.your.phone')}
 		</h2>
 		<InstallApp release={data.appRelease} />

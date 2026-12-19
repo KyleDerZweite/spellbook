@@ -205,7 +205,7 @@
 	}
 	.availability-number {
 		margin: 0.5rem 0 0.75rem;
-		font: 400 1.75rem var(--font-display);
+		font: 600 1.75rem var(--font-body);
 		font-variant-numeric: tabular-nums;
 	}
 	.availability-number span {

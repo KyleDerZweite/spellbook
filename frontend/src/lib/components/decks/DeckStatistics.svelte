@@ -205,13 +205,15 @@
 		margin-bottom: 1rem;
 	}
 	h2 {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;
 	}
 	h3 {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-body);
 		line-height: var(--text-body--line-height);
 		font-weight: 400;
@@ -312,7 +314,7 @@
 		min-height: 10.75rem;
 	}
 	.color-total {
-		font: 400 1.75rem var(--font-display);
+		font: 600 1.75rem var(--font-body);
 		font-variant-numeric: tabular-nums;
 	}
 	.color-caption {

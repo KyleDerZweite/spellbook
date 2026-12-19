@@ -189,7 +189,8 @@
 		gap: 0.5rem;
 	}
 	h3 {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-body);
 		line-height: var(--text-body--line-height);
 		font-weight: 400;

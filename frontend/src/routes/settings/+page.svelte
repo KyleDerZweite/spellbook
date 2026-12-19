@@ -184,7 +184,7 @@
 						/>{/key}{/if}
 			</div>
 			<section class="phase-rs-settings" aria-labelledby="phase-rs-heading">
-				<h2 id="phase-rs-heading" class="font-display text-section-title">
+				<h2 id="phase-rs-heading" class="font-body font-semibold text-section-title">
 					{language.t('settings.phaseRs.title')}
 				</h2>
 				<form onsubmit={submitPhaseRsUrl} novalidate>
@@ -245,7 +245,7 @@
 			result={form?.deviceId === undefined ? null : form}
 		/>{/if}
 	<section class="my-6 space-y-4" aria-labelledby="apps-installation-heading">
-		<h2 id="apps-installation-heading" class="font-display text-section-title">
+		<h2 id="apps-installation-heading" class="font-body font-semibold text-section-title">
 			{language.t('install.settings.title')}
 		</h2>
 		<InstallApp release={data.appRelease} />
