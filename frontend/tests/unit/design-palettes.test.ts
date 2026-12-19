@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { contrastRatio, parseColor } from '../../src/lib/theme/contrast.ts';
+import { contrastRatio, deltaE, parseColor } from '../../src/lib/theme/contrast.ts';
 import { GAME_RAMP_TOKENS, GAME_SLOT_SHAPES, PALETTE_GAMES } from '../../src/lib/theme/palette.ts';
 
 const appCss = readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8');
@@ -40,19 +40,6 @@ const base = {
 };
 
 function paletteTokens(mode: 'dark' | 'light', game: string): Record<string, string> {
-	// MTG is the base palette: its single source of truth is app.css.
-	if (game === 'mtg') {
-		const block =
-			mode === 'light'
-				? themeBlock(appCss, /html\.light\s*\{([\s\S]*?)\n\}/)
-				: themeBlock(appCss, /@theme\s*\{([\s\S]*?)\n\}/);
-		return Object.fromEntries(
-			[...block.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [
-				name,
-				value.trim()
-			])
-		);
-	}
 	const blocks = [...paletteCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 	const block = blocks.find(([, selector]) => {
 		const light = selector.trim().startsWith('.light');
@@ -83,21 +70,6 @@ function glassAlpha(mode: 'dark' | 'light'): number {
 	return Number(match[1]) / 100;
 }
 
-function compositeOver(
-	foreground: string,
-	alpha: number,
-	backdrop: string
-): [number, number, number] {
-	const front = parseColor(foreground);
-	const back = parseColor(backdrop);
-	if (!front || !back) throw new Error(`Unparseable composite color: ${foreground} / ${backdrop}`);
-	return front.map((channel, index) => channel * alpha + back[index] * (1 - alpha)) as unknown as [
-		number,
-		number,
-		number
-	];
-}
-
 function ratio(foreground: string, background: string): number {
 	const first = parseColor(foreground);
 	const second = parseColor(background);
@@ -106,8 +78,8 @@ function ratio(foreground: string, background: string): number {
 }
 
 describe('game palettes', () => {
-	it('keeps MTG defined only in app.css, never duplicated in palettes.css', () => {
-		expect(paletteCss).not.toContain("data-palette='mtg'");
+	it('keeps every palette defined only in palettes.css, never in app.css', () => {
+		expect(appCss).not.toMatch(/--color-(primary|accent|ring|game-\d):\s*#[0-9a-f]{6}/i);
 	});
 
 	it('gives every ramp slot one unique shape', () => {
@@ -119,11 +91,19 @@ describe('game palettes', () => {
 		for (const game of PALETTE_GAMES) {
 			for (const mode of ['dark', 'light'] as const) {
 				const tokens = paletteTokens(mode, game);
+				const primary = parseColor(tokens['--color-primary']);
+				if (!primary) throw new Error(`Unparseable primary ${tokens['--color-primary']}`);
 				for (const token of GAME_RAMP_TOKENS) {
+					const slot = parseColor(tokens[token]);
+					if (!slot) throw new Error(`Unparseable ramp color ${tokens[token]}`);
 					expect(
 						rgbDistance(tokens['--color-primary'], tokens[token]),
 						`${mode} ${game} primary vs ${token}`
 					).toBeGreaterThanOrEqual(45);
+					expect(
+						deltaE(primary, slot),
+						`${mode} ${game} primary ΔE vs ${token}`
+					).toBeGreaterThanOrEqual(20);
 				}
 			}
 		}
@@ -142,6 +122,13 @@ describe('game palettes', () => {
 						rgbDistance(tokens[token], statusColor),
 						`${mode} mtg ${token} vs ${statusColor}`
 					).toBeGreaterThanOrEqual(40);
+					const slot = parseColor(tokens[token]);
+					const status = parseColor(statusColor);
+					if (!slot || !status) throw new Error('Unparseable MTG status color');
+					expect(
+						deltaE(slot, status),
+						`${mode} mtg ${token} ΔE vs ${statusColor}`
+					).toBeGreaterThanOrEqual(18);
 				}
 			}
 		}
@@ -179,21 +166,33 @@ describe('game palettes', () => {
 
 	it('keeps ramp marks readable on glass over the worst-case backdrop', () => {
 		// Content sits in the scrimmed center, never over raw corner artwork.
-		// Worst cases: glass over the page background, over the extreme image
-		// pixel (black in dark mode, white in light mode).
+		// Worst cases: glass over the page background, and glass over the
+		// center-scrim-weighted extreme pixel (white artwork in dark mode,
+		// black artwork in light mode; center scrim alpha from surfaces.css
+		// linear gradient: 0.74 dark, 0.80 light).
 		for (const game of PALETTE_GAMES) {
 			for (const mode of ['dark', 'light'] as const) {
 				const tokens = paletteTokens(mode, game);
 				const alpha = glassAlpha(mode);
-				const backdrops = [base[mode].background, mode === 'dark' ? '#000000' : '#ffffff'];
+				const background = parseColor(base[mode].background);
+				const card = parseColor(base[mode].card);
+				if (!background || !card) throw new Error('Unparseable base color');
+				const extreme = mode === 'dark' ? [255, 255, 255] : [0, 0, 0];
+				const centerScrim = mode === 'dark' ? 0.74 : 0.8;
+				const weightedBackdrop = background.map(
+					(channel, index) => channel * centerScrim + extreme[index] * (1 - centerScrim)
+				) as unknown as [number, number, number];
+				const backdrops = [background, weightedBackdrop];
 				for (const backdrop of backdrops) {
-					const glass = compositeOver(base[mode].card, alpha, backdrop);
+					const glass = card.map(
+						(channel, index) => channel * alpha + backdrop[index] * (1 - alpha)
+					) as unknown as [number, number, number];
 					for (const token of GAME_RAMP_TOKENS) {
 						const slot = parseColor(tokens[token]);
 						if (!slot) throw new Error(`Unparseable ramp color ${tokens[token]}`);
 						expect(
 							contrastRatio(slot, glass),
-							`${mode} ${game} ${token} on glass over ${backdrop}`
+							`${mode} ${game} ${token} on glass over backdrop`
 						).toBeGreaterThanOrEqual(3);
 					}
 				}

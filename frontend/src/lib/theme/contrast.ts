@@ -38,6 +38,25 @@ export function relativeLuminance(color: Rgb): number {
 	);
 }
 
+function lab(color: Rgb): readonly [number, number, number] {
+	const [r, g, b] = color.map(channelLuminance);
+	const x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+	const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	const z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+	const f = (t: number) => (t > 0.008856 ? t ** (1 / 3) : 7.787 * t + 16 / 116);
+	const fx = f(x);
+	const fy = f(y);
+	const fz = f(z);
+	return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+/** CIE76 ΔE distance in Lab space. Perceptual: ~2.3 is just noticeable. */
+export function deltaE(first: Rgb, second: Rgb): number {
+	const a = lab(first);
+	const b = lab(second);
+	return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
 /** WCAG 2.x contrast ratio between two colors (1-21). */
 export function contrastRatio(foreground: Rgb, background: Rgb): number {
 	const first = relativeLuminance(foreground);

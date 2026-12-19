@@ -13,13 +13,8 @@
 	--color-surface-raised: #1c232d;
 	--color-muted: #232a34;
 	--color-muted-foreground: #93a0b2;
-	--color-primary: #5b9cff;
-	--color-primary-foreground: #07101f;
-	--color-primary-hover: #7aaeff;
 	--color-secondary: #1e2530;
 	--color-secondary-foreground: #e7ecf3;
-	--color-accent: #6ea8fe;
-	--color-accent-foreground: #07101f;
 	--color-violet: #a5b4ff;
 	--color-accentblue: var(--color-accent);
 	--color-accentviolet: var(--color-violet);
@@ -28,11 +23,6 @@
 	 * MTG card colors, Pokémon types, Yu-Gi-Oh card types, Digimon attributes.
 	 * Only `[data-palette]` in theme/palettes.css reassigns them.
 	 */
-	--color-game-1: #f0e6cd;
-	--color-game-2: #4a7ec2;
-	--color-game-3: #b3a4c9;
-	--color-game-4: #d96a4a;
-	--color-game-5: #3fae6a;
 	--color-border: #28303b;
 	--color-border-strong: #3a4655;
 	--color-command: #080b0f;
@@ -41,7 +31,6 @@
 	--color-command-key: #1d242d;
 	--color-command-overlay: #0009;
 	--color-input: #4a5668;
-	--color-ring: #7aaeff;
 	--color-destructive: #ff7b8a;
 
 	/* Existing domain components share the semantic palette. */
@@ -85,11 +74,11 @@
 	--color-chart-teal: #6ecfd0;
 	--color-chart-rose: #e59dbd;
 	--color-chart-indigo: #8fa2f5;
-	--color-chart-mana-white: #c8b88b;
-	--color-chart-mana-blue: #7fa9ca;
-	--color-chart-mana-black: #343238;
-	--color-chart-mana-red: #cf8e79;
-	--color-chart-mana-green: #80ae91;
+	--color-chart-mana-white: var(--color-game-1);
+	--color-chart-mana-blue: var(--color-game-2);
+	--color-chart-mana-black: var(--color-game-3);
+	--color-chart-mana-red: var(--color-game-4);
+	--color-chart-mana-green: var(--color-game-5);
 	--color-chart-mana-gold: #c2ac76;
 	--color-chart-mana-colorless: #99a6b5;
 	--font-editorial: var(--font-body);
@@ -155,19 +144,9 @@ html.light {
 	--color-surface-raised: #ffffff;
 	--color-muted: #e7ebf1;
 	--color-muted-foreground: #56657a;
-	--color-primary: #2563eb;
-	--color-primary-foreground: #ffffff;
-	--color-primary-hover: #1d4ed8;
 	--color-secondary: #e9edf3;
 	--color-secondary-foreground: #17202c;
-	--color-accent: #2563eb;
-	--color-accent-foreground: #ffffff;
 	--color-violet: #5b5bd6;
-	--color-game-1: #8d7643;
-	--color-game-2: #2f66b0;
-	--color-game-3: #5b4a6b;
-	--color-game-4: #b44a1f;
-	--color-game-5: #4d7c0f;
 	--color-nav-dashboard: #5b5bd6;
 	--color-nav-search: #2563eb;
 	--color-nav-inventory: #9a5b24;
@@ -181,7 +160,6 @@ html.light {
 	--color-command-key: #edf1f6;
 	--color-command-overlay: #0004;
 	--color-input: #8b97a8;
-	--color-ring: #2563eb;
 	--color-destructive: #c22a41;
 	--color-mist: #d7dee8;
 	--color-smoke: #748195;
@@ -196,11 +174,11 @@ html.light {
 	--color-chart-teal: #147a7a;
 	--color-chart-rose: #a53e74;
 	--color-chart-indigo: #5261bd;
-	--color-chart-mana-white: #8d7643;
-	--color-chart-mana-blue: #477ba2;
-	--color-chart-mana-black: #3c3942;
-	--color-chart-mana-red: #a65f4b;
-	--color-chart-mana-green: #467953;
+	--color-chart-mana-white: var(--color-game-1);
+	--color-chart-mana-blue: var(--color-game-2);
+	--color-chart-mana-black: var(--color-game-3);
+	--color-chart-mana-red: var(--color-game-4);
+	--color-chart-mana-green: var(--color-game-5);
 	--color-chart-mana-gold: #957b3d;
 	--color-chart-mana-colorless: #697a8c;
 	--color-role-commander: #5b5bd6;
@@ -279,7 +257,6 @@ body {
 
 button:disabled {
 	cursor: not-allowed;
-	opacity: 0.5;
 }
 
 @layer components {
@@ -485,9 +462,14 @@ button:disabled {
 		background: var(--color-muted);
 	}
 
+	.btn:disabled,
+	.btn[aria-disabled='true'] {
+		background: var(--color-muted);
+		border-color: var(--color-border);
+		color: var(--color-text-muted);
+	}
 	.btn[aria-disabled='true'] {
 		pointer-events: none;
-		opacity: 0.5;
 	}
 
 	.btn-sm {
@@ -804,12 +786,6 @@ html.js .no-js-only {
 /* Local material for Dashboard boxes, separate from the page background. */
 .dashboard-surface {
 	border: 1px solid transparent;
-	--color-chart-mana-white: #e5d39a;
-	--color-chart-mana-blue: #639fe8;
-	--color-chart-mana-black: #343238;
-	--color-chart-mana-red: #ed795f;
-	--color-chart-mana-green: #49bb8f;
-	--color-chart-mana-gold: #d2b258;
 	background-color: var(--color-card);
 	background-image: linear-gradient(
 		145deg,
@@ -819,12 +795,6 @@ html.js .no-js-only {
 	);
 }
 html:not(.dark) .dashboard-surface {
-	--color-chart-mana-white: #a68b3c;
-	--color-chart-mana-blue: #3679bd;
-	--color-chart-mana-black: #3c3942;
-	--color-chart-mana-red: #bf5944;
-	--color-chart-mana-green: #278761;
-	--color-chart-mana-gold: #a37c26;
 	background-image: linear-gradient(
 		145deg,
 		color-mix(in srgb, var(--color-card), white 2%),

@@ -4,9 +4,15 @@
 	import { page } from '$app/state';
 	import { NO_INDEX_ROBOTS_TAG, pageMetadata } from '#lib/seo/site.ts';
 	import AmbientBackdrop from '#lib/components/theme/AmbientBackdrop.svelte';
+	import GameSlotMark from '#lib/components/theme/GameSlotMark.svelte';
+	import { showcaseAsset } from '#lib/showcase/assets.ts';
+	import { createLandingWall } from '#lib/showcase/landing-wall.ts';
+	import appCssRaw from '../../app.css?raw';
+	import palettesCssRaw from '../../lib/theme/palettes.css?raw';
 	import { contrastRatio, parseColor } from '#lib/theme/contrast.ts';
 	import {
 		GAME_RAMP_TOKENS,
+		GAME_SLOT_SHAPES,
 		PALETTE_GAMES,
 		PALETTE_NAME_KEYS,
 		PALETTE_SLOT_KEYS,
@@ -50,8 +56,7 @@
 		{ href: '#typography', key: 'design.nav.typography' },
 		{ href: '#layout', key: 'design.nav.layout' },
 		{ href: '#components', key: 'design.nav.components' },
-		{ href: '#guidelines', key: 'design.nav.guidelines' },
-		{ href: '#agents', key: 'design.nav.agents' }
+		{ href: '#guidelines', key: 'design.nav.guidelines' }
 	] as const;
 
 	const colorGroups = [
@@ -72,15 +77,6 @@
 		{
 			key: 'design.color.lines',
 			tokens: ['--color-border', '--color-border-strong', '--color-input', '--color-ring']
-		},
-		{
-			key: 'design.color.accent',
-			tokens: [
-				'--color-primary',
-				'--color-primary-hover',
-				'--color-primary-foreground',
-				'--color-accent'
-			]
 		},
 		{
 			key: 'design.color.semantic',
@@ -157,10 +153,46 @@
 		{ value: 'price', label: language.t('design.components.forms.optionPrice') }
 	]);
 
+	const referenceTile = createLandingWall(17).tiles[0];
+	const distributionShares = [40, 25, 15, 12, 8] as const;
+
 	let sortValue = $state('name');
 	let palette = $state<PaletteGame>('mtg');
 	let paletteRoot = $state<HTMLElement>();
-	let resolved = $state<Record<string, string>>({});
+	// Static token values parsed from the CSS source of truth, so swatches and
+	// contrast checks render real values on the server instead of a dash.
+	function parseVarBlock(block: string): Record<string, string> {
+		return Object.fromEntries(
+			[...block.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [
+				name,
+				value.trim()
+			])
+		);
+	}
+	function blockVars(css: string, pattern: RegExp): Record<string, string> {
+		const match = css.match(pattern);
+		return match ? parseVarBlock(match[1]) : {};
+	}
+	const staticBase = {
+		dark: blockVars(appCssRaw, /@theme\s*\{([\s\S]*?)\n\}/),
+		light: blockVars(appCssRaw, /html\.light\s*\{([\s\S]*?)\n\}/)
+	};
+	const staticPalettes: Record<
+		'dark' | 'light',
+		Partial<Record<PaletteGame, Record<string, string>>>
+	> = { dark: {}, light: {} };
+	for (const [, selector, body] of palettesCssRaw.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+		const game = selector.match(/data-palette='(\w+)'/)?.[1] as PaletteGame | undefined;
+		if (!game) continue;
+		staticPalettes[selector.trim().startsWith('.light') ? 'light' : 'dark'][game] =
+			parseVarBlock(body);
+	}
+	function staticTokenValues(game: PaletteGame, light: boolean): Record<string, string> {
+		const mode = light ? 'light' : 'dark';
+		return { ...staticBase[mode], ...(staticPalettes[mode][game] ?? {}) };
+	}
+
+	let resolved = $state<Record<string, string>>(staticTokenValues('mtg', false));
 	let copiedToken = $state<string | null>(null);
 	let copyTimeout: number | undefined;
 
@@ -176,11 +208,17 @@
 	function syncTokens() {
 		const source = paletteRoot ?? document.documentElement;
 		const style = getComputedStyle(source);
+		const statics = staticTokenValues(
+			palette,
+			document.documentElement.classList.contains('light')
+		);
 		const next: Record<string, string> = {};
 		for (const group of colorGroups) {
-			for (const token of group.tokens) next[token] = style.getPropertyValue(token).trim();
+			for (const token of group.tokens)
+				next[token] = style.getPropertyValue(token).trim() || statics[token] || '';
 		}
-		for (const token of paletteTokens) next[token] = style.getPropertyValue(token).trim();
+		for (const token of paletteTokens)
+			next[token] = style.getPropertyValue(token).trim() || statics[token] || '';
 		resolved = next;
 	}
 
@@ -307,7 +345,6 @@
 			<a href="#layout">{language.t('design.nav.layout')}</a>
 			<a href="#components">{language.t('design.nav.components')}</a>
 			<a href="#guidelines">{language.t('design.nav.guidelines')}</a>
-			<a href="#agents">{language.t('design.nav.agents')}</a>
 		</nav>
 
 		<div class="design-content">
@@ -448,7 +485,9 @@
 								<Button variant="secondary">
 									{language.t('design.palettes.secondary')}
 								</Button>
-								<span class="design-palette-ring-sample" aria-hidden="true"></span>
+								<button type="button" class="btn btn-secondary design-focus-sample">
+									{language.t('design.palettes.focusSample')}
+								</button>
 							</div>
 							<div class="design-ramp">
 								{#each GAME_RAMP_TOKENS as token, index (token)}
@@ -521,7 +560,7 @@
 							<span class="design-specimen-label">{language.t('design.type.display.label')}</span>
 							<code>--font-display</code>
 						</header>
-						<p class="design-sample-display">Dashboard</p>
+						<p class="design-sample-display">Spellbook</p>
 						<p class="design-specimen-note">{language.t('design.type.display.note')}</p>
 					</article>
 					<article class="design-specimen">
@@ -688,9 +727,11 @@
 							</Button>
 						</div>
 						<pre class="design-code"><code
-								>&lt;Button variant="default"&gt;Add cards&lt;/Button&gt;
-&lt;Button variant="secondary"&gt;Import&lt;/Button&gt;
-&lt;Button variant="ghost"&gt;Filter&lt;/Button&gt;</code
+								>&lt;Button variant="default"&gt;{language.t(
+									'design.components.buttons.primary'
+								)}&lt;/Button&gt;
+&lt;Button variant="secondary"&gt;{language.t('design.components.buttons.secondary')}&lt;/Button&gt;
+&lt;Button variant="ghost"&gt;{language.t('design.components.buttons.ghost')}&lt;/Button&gt;</code
 							></pre>
 					</article>
 
@@ -770,6 +811,61 @@
 								</div>
 								<span class="design-row-qty">{language.t('design.components.panels.rowQty')}</span>
 							</div>
+						</div>
+					</article>
+
+					<article class="design-demo-card design-demo-card--wide">
+						<h3 class="design-demo-title">{language.t('design.components.reference.title')}</h3>
+						<p class="design-demo-note">{language.t('design.components.reference.note')}</p>
+						<div class="design-card-row">
+							<img
+								class="design-card-thumb"
+								src={showcaseAsset(referenceTile.filename)}
+								alt=""
+								width={referenceTile.width}
+								height={referenceTile.height}
+								loading="lazy"
+							/>
+							<div class="design-card-row-copy">
+								<span class="design-row-name">
+									{language.t('design.components.panels.rowName')}
+								</span>
+								<span class="design-card-row-meta">
+									{language.t('design.components.panels.rowMeta')}
+								</span>
+							</div>
+							<span class="design-tag">
+								<GameSlotMark shape="diamond" />
+								{language.t('design.components.reference.rarity')}
+							</span>
+							<span class="design-card-price">€62.70</span>
+						</div>
+						<h4 class="design-subtitle">
+							{language.t('design.components.reference.distribution')}
+							<span class="design-palette-current">
+								{language.t(PALETTE_NAME_KEYS[palette])}
+							</span>
+						</h4>
+						<div
+							class="design-distribution"
+							role="img"
+							aria-label={language.t('design.components.reference.distribution')}
+						>
+							{#each GAME_RAMP_TOKENS as token, index (token)}
+								<span
+									class="design-distribution-segment"
+									style="width: {distributionShares[index]}%; background-color: var({token});"
+								></span>
+							{/each}
+						</div>
+						<div class="design-distribution-legend">
+							{#each GAME_RAMP_TOKENS as token, index (token)}
+								<span class="design-distribution-item" style="color: var({token});">
+									<GameSlotMark shape={GAME_SLOT_SHAPES[index]} />
+									<span>{language.t(PALETTE_SLOT_KEYS[palette][index])}</span>
+									<span class="design-tabular">{distributionShares[index]}%</span>
+								</span>
+							{/each}
 						</div>
 					</article>
 
@@ -876,53 +972,21 @@
 					<h3>{language.t('design.guidelines.a11y.title')}</h3>
 					<p>{language.t('design.guidelines.a11y.body')}</p>
 				</article>
-			</section>
-
-			<section id="agents" class="design-section" aria-labelledby="agents-title">
-				<div class="design-section-head">
-					<p class="design-section-index">08</p>
-					<div>
-						<h2 id="agents-title" class="design-section-title">
-							{language.t('design.agents.title')}
-						</h2>
-						<p class="design-section-lead">{language.t('design.agents.lead')}</p>
-					</div>
-				</div>
-				<div class="design-agents-grid">
-					<article class="design-demo-card">
-						<h3 class="design-demo-title">{language.t('design.agents.rulesTitle')}</h3>
-						<ol class="design-agent-rules">
-							<li>{language.t('design.agents.rule.1')}</li>
-							<li>{language.t('design.agents.rule.2')}</li>
-							<li>{language.t('design.agents.rule.3')}</li>
-							<li>{language.t('design.agents.rule.4')}</li>
-							<li>{language.t('design.agents.rule.5')}</li>
-						</ol>
-					</article>
-					<article class="design-demo-card">
-						<h3 class="design-demo-title">{language.t('design.agents.usageTitle')}</h3>
-						<pre class="design-code"><code
-								>&lt;!-- Semantic token first --&gt;
-&lt;button class="btn btn-primary"&gt;Add cards&lt;/button&gt;
-
-/* Never use raw hex in feature code */
-color: var(--color-foreground);
-
-/* Numbers stay tabular and mono */
-&lt;span class="font-mono tabular-nums"&gt;€62.70&lt;/span&gt;</code
-							></pre>
-					</article>
-				</div>
-				<div class="design-agents-links">
-					<a class="btn btn-secondary" href="/llms.txt">/llms.txt</a>
-					<a class="btn btn-secondary" href="/openapi.json">/openapi.json</a>
-					<a class="btn btn-ghost" href={meta.url}>
-						/design-system
-						<ArrowRight size={16} aria-hidden="true" />
-					</a>
-				</div>
-				<p class="design-footnote">{language.t('design.agents.exposureNote')}</p>
-				<p class="design-footnote">{language.t('design.footer.note')}</p>
+				<article class="design-demo-card">
+					<h3 class="design-demo-title">{language.t('design.agents.rulesTitle')}</h3>
+					<ol class="design-agent-rules">
+						<li>{language.t('design.agents.rule.1')}</li>
+						<li>{language.t('design.agents.rule.2')}</li>
+						<li>{language.t('design.agents.rule.3')}</li>
+						<li>{language.t('design.agents.rule.4')}</li>
+						<li>{language.t('design.agents.rule.5')}</li>
+					</ol>
+					<p class="design-footnote">
+						{language.t('design.agents.canonical')}: <code>docs/DESIGN_SYSTEM.md</code>
+					</p>
+					<p class="design-footnote">{language.t('design.agents.exposureNote')}</p>
+					<p class="design-footnote">{language.t('design.footer.note')}</p>
+				</article>
 			</section>
 		</div>
 	</div>
@@ -1015,11 +1079,6 @@ color: var(--color-foreground);
 		font-size: 0.6875rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
-	}
-	.design-hero-meta span + span::before {
-		content: '·';
-		margin-right: 0.75rem;
-		color: var(--color-border-strong);
 	}
 	.design-hero-card {
 		display: flex;
@@ -1307,8 +1366,7 @@ color: var(--color-foreground);
 	}
 	.design-sample-display {
 		margin: 0;
-		font-family: var(--font-body);
-		font-weight: 600;
+		font-family: var(--font-display);
 		font-size: 2.5rem;
 		line-height: 1.05;
 		color: var(--color-foreground);
@@ -1873,11 +1931,6 @@ color: var(--color-foreground);
 		color: var(--color-text-secondary);
 	}
 
-	.design-agents-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-	}
 	.design-agent-rules {
 		display: flex;
 		flex-direction: column;
@@ -1893,17 +1946,79 @@ color: var(--color-foreground);
 		font-size: 0.6875rem;
 		color: var(--color-primary);
 	}
-	.design-agents-links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
 	.design-footnote {
 		margin: 0;
 		font-family: var(--font-mono);
 		font-size: 0.6875rem;
 		line-height: 1.5;
 		color: var(--color-text-muted);
+	}
+
+	.design-card-row {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		min-width: 0;
+	}
+	.design-card-thumb {
+		flex: none;
+		width: 4.5rem;
+		aspect-ratio: 63 / 88;
+		height: auto;
+		object-fit: cover;
+		border-radius: 0.5rem;
+		border: 1px solid var(--color-border);
+	}
+	.design-card-row-copy {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		min-width: 0;
+	}
+	.design-card-row-meta {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--color-text-muted);
+	}
+	.design-card-price {
+		margin-left: auto;
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--color-foreground);
+		white-space: nowrap;
+	}
+	.design-distribution {
+		display: flex;
+		height: 1.5rem;
+		overflow: hidden;
+		border-radius: var(--radius-control);
+		border: 1px solid var(--color-border);
+	}
+	.design-distribution-segment {
+		display: block;
+		height: 100%;
+	}
+	.design-distribution-legend {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+	.design-distribution-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-width: 0;
+		font-size: 0.75rem;
+		color: var(--color-text-secondary);
+	}
+	.design-distribution-item span:nth-child(2) {
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 700px) {
+		.design-distribution-legend {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 
 	.design-palette-switch {
@@ -2012,13 +2127,10 @@ color: var(--color-foreground);
 		align-items: center;
 		gap: 0.5rem;
 	}
-	.design-palette-ring-sample {
-		display: inline-block;
-		width: 2.1rem;
-		height: 2.1rem;
-		border: 2px solid var(--color-ring);
-		border-radius: var(--radius-control);
-		background: var(--color-surface);
+	.design-focus-sample {
+		box-shadow:
+			0 0 0 2px var(--color-background),
+			0 0 0 4px var(--color-ring);
 	}
 	.design-ramp {
 		display: grid;
@@ -2142,8 +2254,7 @@ color: var(--color-foreground);
 		.design-palette-grid,
 		.design-type-specimens,
 		.design-components,
-		.design-guidelines,
-		.design-agents-grid {
+		.design-guidelines {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.design-principles,

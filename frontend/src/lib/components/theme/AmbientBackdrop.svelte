@@ -66,6 +66,10 @@
 		position: absolute;
 		inset: 0;
 		background: var(--backdrop-scrim);
+		-webkit-mask-image: var(--backdrop-corner-mask);
+		mask-image: var(--backdrop-corner-mask);
+		-webkit-mask-composite: source-in;
+		mask-composite: intersect;
 	}
 
 	/* A single diagonal band of cards tucked into one edge. */
@@ -136,12 +140,12 @@
 			),
 			radial-gradient(
 				circle at 12% 88%,
-				color-mix(in srgb, var(--color-game-5) 18%, transparent),
+				color-mix(in srgb, var(--color-accent) 18%, transparent),
 				transparent 42%
 			),
 			radial-gradient(
 				circle at 55% 55%,
-				color-mix(in srgb, var(--color-game-2) 12%, transparent),
+				color-mix(in srgb, var(--color-primary) 12%, transparent),
 				transparent 55%
 			);
 		opacity: 0.85;
@@ -182,7 +186,7 @@
 		width: 18rem;
 		height: 18rem;
 		border-left-color: transparent;
-		border-top-color: color-mix(in srgb, var(--color-game-4) 36%, transparent);
+		border-top-color: color-mix(in srgb, var(--color-accent) 36%, transparent);
 		animation: ambient-spin 100s linear infinite reverse;
 	}
 	.ornament-arc {
@@ -192,7 +196,7 @@
 		width: 30rem;
 		height: 30rem;
 		border-radius: 999px;
-		border: 1px dashed color-mix(in srgb, var(--color-game-5) 28%, transparent);
+		border: 1px dashed color-mix(in srgb, var(--color-primary) 28%, transparent);
 		animation: ambient-spin 170s linear infinite;
 	}
 

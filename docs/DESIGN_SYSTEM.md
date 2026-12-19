@@ -11,9 +11,9 @@ component examples.
 Each game owns a palette on the second theme axis beside dark/light. A palette swaps only the signal
 accent (`--color-primary`, hover, foreground, accent, ring) and the five-slot semantic ramp
 (`--color-game-1` … `--color-game-5`). Surfaces, typography, spacing, radii and status colors stay
-fixed. MTG is the base palette and its tokens live only in `app.css`; `palettes.css` overrides the
-other games. The server sets `data-palette` on `<html>` from the route prefix. Never override
-palette tokens in feature components.
+fixed. All palette tokens live only in `palettes.css`, MTG included; `app.css` defines no accent
+or ramp hexes. The server sets `data-palette` on `<html>` from the route prefix, so the variables
+are always defined. Never override palette tokens in feature components.
 
 The signal accent must stay visually distinct from every ramp slot of its own palette; a primary
 button must never read as a ramp category (for example Pokémon fire). The ramp is shown with its
@@ -27,7 +27,9 @@ by color alone, so ramp colors stay distinguishable from status colors and for c
   category chips and distribution bars (mana curve, type split). Never for generic series, status
   or decoration.
 - `--color-chart-*` are game-independent data series (price history, generic analytics lines and
-  bars). Use them whenever a series has no game-category meaning.
+  bars). Use them whenever a series has no game-category meaning. The MTG-specific
+  `--color-chart-mana-*` tokens are aliases of the game ramp (`white` to blue to black to red to
+  green map to `--color-game-1` to `--color-game-5`); gold and colorless stay separate series.
 - Status colors (`--color-success`, `--color-warning`, `--color-destructive`, `--color-info`) are
   theme-fixed and never reassigned by a palette.
 
@@ -41,11 +43,12 @@ is needed. Numbers, codes and technical metadata use IBM Plex Mono (`--font-mono
 ## Surfaces and Depth
 
 Ambient card art sits behind the interface as a quiet layer. The scrim (`--backdrop-scrim`) is a
-gradient: open at the corners where the sparse corner cards sit, closed over the center where
-content lives. Content surfaces opt in through `frontend/src/lib/theme/surfaces.css`: `--surface-glass`
-(65% fill in dark mode, 68% in light mode, top light edge via `--surface-glass-highlight`, faint
-signal tint via `--surface-glass-border`) is reserved for floating chrome, overview panels and empty
-states; `--surface-solid` is the default for tables, charts, long text, inputs and every menu,
+gradient with masked holes over the corners where the sparse corner cards sit, closed over the
+center where content lives. Content surfaces opt in through `frontend/src/lib/theme/surfaces.css`:
+`--surface-glass` (65% fill in dark mode, 68% in light mode, top light edge via
+`--surface-glass-highlight`, faint signal tint via `--surface-glass-border`) is reserved for
+floating chrome, overview panels and empty states; `--surface-solid` is the default for tables,
+charts, long text, inputs and every menu,
 dialog, popover and tooltip. Menus never become transparent. Text never rests directly on artwork,
 and ramp marks on glass are contrast-checked against the glass composited over the page background.
 With `prefers-reduced-transparency`, the backdrop artwork disappears entirely and glass falls back

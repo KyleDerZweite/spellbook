@@ -10,31 +10,24 @@
  * Text never rests directly on the artwork: it needs a solid surface or glass
  * with a guaranteed scrim behind it.
  *
- * The scrim is a gradient, not a flat wash: it opens up at the corners where
- * the sparse corner cards sit and closes over the center where content
- * lives. Glass reads as glass through a top light edge, a faint signal tint
- * in the border and enough transparency for the artwork to show through.
+ * The scrim is a gradient, not a flat wash, and a mask cuts real holes over
+ * the corners where the sparse corner cards sit: extra gradient layers over
+ * a full-area scrim could never open the corners up. Glass reads as glass
+ * through a top light edge, a faint signal tint in the border and enough
+ * transparency for the artwork to show through.
  */
 
 :root {
 	--backdrop-image-opacity: 0.55;
 	--backdrop-blur: 12px;
-	--backdrop-scrim:
-		radial-gradient(
-			ellipse 55% 45% at 100% 0%,
-			transparent 25%,
-			color-mix(in srgb, var(--color-background) 58%, transparent) 78%
-		),
-		radial-gradient(
-			ellipse 55% 45% at 0% 100%,
-			transparent 25%,
-			color-mix(in srgb, var(--color-background) 58%, transparent) 78%
-		),
-		linear-gradient(
-			to bottom right,
-			color-mix(in srgb, var(--color-background) 62%, transparent),
-			color-mix(in srgb, var(--color-background) 74%, transparent)
-		);
+	--backdrop-scrim: linear-gradient(
+		to bottom right,
+		color-mix(in srgb, var(--color-background) 62%, transparent),
+		color-mix(in srgb, var(--color-background) 74%, transparent)
+	);
+	--backdrop-corner-mask:
+		radial-gradient(ellipse 50% 45% at 100% 0%, transparent 45%, black 75%),
+		radial-gradient(ellipse 50% 45% at 0% 100%, transparent 45%, black 75%);
 	--surface-solid: var(--color-card);
 	--surface-glass: color-mix(in srgb, var(--color-card) 65%, transparent);
 	--surface-glass-strong: color-mix(in srgb, var(--color-card) 78%, transparent);
@@ -44,22 +37,11 @@
 
 html.light {
 	--backdrop-image-opacity: 0.45;
-	--backdrop-scrim:
-		radial-gradient(
-			ellipse 55% 45% at 100% 0%,
-			transparent 25%,
-			color-mix(in srgb, var(--color-background) 66%, transparent) 78%
-		),
-		radial-gradient(
-			ellipse 55% 45% at 0% 100%,
-			transparent 25%,
-			color-mix(in srgb, var(--color-background) 66%, transparent) 78%
-		),
-		linear-gradient(
-			to bottom right,
-			color-mix(in srgb, var(--color-background) 70%, transparent),
-			color-mix(in srgb, var(--color-background) 80%, transparent)
-		);
+	--backdrop-scrim: linear-gradient(
+		to bottom right,
+		color-mix(in srgb, var(--color-background) 70%, transparent),
+		color-mix(in srgb, var(--color-background) 80%, transparent)
+	);
 	--surface-glass: color-mix(in srgb, var(--color-card) 68%, transparent);
 	--surface-glass-strong: color-mix(in srgb, var(--color-card) 82%, transparent);
 	--surface-glass-border: color-mix(in srgb, var(--color-primary) 12%, var(--color-border) 88%);
