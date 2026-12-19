@@ -165,7 +165,7 @@
 
 <a
 	href="#main-content"
-	class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-[200] focus:rounded focus:bg-gold focus:px-4 focus:py-2 focus:text-text-on-gold"
+	class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-[200] focus:rounded focus:bg-(--color-primary) focus:px-4 focus:py-2 focus:text-(--color-primary-foreground)"
 >
 	{language.t('ui.Skip.to.content')}
 </a>

@@ -44,7 +44,7 @@
 					void tick().then(() => trigger?.focus({ preventScroll: true }));
 				}
 			}}
-			class="avatar-dialog fixed left-1/2 top-1/2 z-50 max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-mist bg-crypt p-6 text-text-primary shadow-2xl"
+			class="avatar-dialog fixed left-1/2 top-1/2 z-50 max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-(--color-border) bg-(--color-surface) p-6 text-text-primary shadow-2xl"
 			onOpenAutoFocus={(event) => {
 				event.preventDefault();
 				content?.querySelector<HTMLInputElement>('input:checked')?.focus();

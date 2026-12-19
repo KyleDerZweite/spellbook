@@ -51,7 +51,9 @@ gradient with masked holes over the corners where the sparse corner cards sit, c
 center where content lives. Content surfaces opt in through `frontend/src/lib/theme/surfaces.css`:
 `--surface-glass` (65% fill in dark mode, 68% in light mode, top light edge via
 `--surface-glass-highlight`, faint signal tint via `--surface-glass-border`) is reserved for
-floating chrome, overview panels and empty states; `--surface-solid` is the default for tables,
+floating chrome, overview panels and empty states (dashboard boxes, KPI cards, hero and header
+panels, the mobile inventory toolbar, selected inspector panels); `--surface-solid` is the default
+for tables,
 charts, long text, inputs and every menu,
 dialog, popover and tooltip. Menus never become transparent. Text never rests directly on artwork,
 and ramp marks on glass are contrast-checked against the glass composited over the page background.
@@ -64,6 +66,14 @@ content. Glass is applied selectively through the `.surface-glass` utility class
 header panels, and selected inspector panels. Dense lists, table rows and forms stay on
 `--surface-solid`. The navbar itself stays on its translucent background blur; menus, dropdowns,
 popovers and overlays always stay opaque (`--color-stone` via `.surface-menu`).
+
+Two documented exceptions: `ProfileCard` keeps fixed print colors because it simulates a physical
+card frame, and remaining native `<select>` elements (decks toolbar, playtester, filters) use the
+shared `select.input` token styling until they migrate to the custom `Select`. Legacy color
+aliases (`--color-gold`, `--color-stone`, `--color-slate` and friends) were removed in the
+recalibration; use the canonical tokens directly. `ActionMenu` forwards Bits UI `wrapperProps`
+to its floating wrapper element, which is what GameSwitcher and account menus rely on for
+positioning.
 
 ## Localization
 

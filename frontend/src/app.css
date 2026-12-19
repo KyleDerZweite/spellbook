@@ -16,8 +16,6 @@
 	--color-secondary: #1e2530;
 	--color-secondary-foreground: #e7ecf3;
 	--color-violet: #a5b4ff;
-	--color-accentblue: var(--color-accent);
-	--color-accentviolet: var(--color-violet);
 	/*
 	 * Game ramp slots. Their meaning follows the active game palette:
 	 * MTG card colors, Pokémon types, Yu-Gi-Oh card types, Digimon attributes.
@@ -32,20 +30,6 @@
 	--color-command-overlay: #0009;
 	--color-input: #4a5668;
 	--color-destructive: #ff7b8a;
-
-	/* Existing domain components share the semantic palette. */
-	--color-void: var(--color-background);
-	--color-crypt: var(--color-surface);
-	--color-stone: var(--color-card);
-	--color-slate: var(--color-muted);
-	--color-mist: #28303b;
-	--color-smoke: #748195;
-	/* Legacy alias names remain readable for older components; new work uses primary/ring. */
-	--color-gold-dim: var(--color-border-strong);
-	--color-gold: var(--color-primary);
-	--color-gold-bright: var(--color-primary-hover);
-	--color-amber: var(--color-primary);
-	--color-ochre: var(--color-accent);
 
 	--color-mana-white: #f9faf0;
 	--color-mana-blue: #3a6eb5;
@@ -63,7 +47,6 @@
 	--color-text-primary: var(--color-foreground);
 	--color-text-secondary: #b8c3d2;
 	--color-text-muted: var(--color-muted-foreground);
-	--color-text-on-gold: var(--color-primary-foreground);
 	--color-success: #5ed39a;
 	--color-error: var(--color-destructive);
 	--color-warning: #e9b45c;
@@ -128,6 +111,7 @@
 	--space-section-lg: 2rem;
 	--target-min: 2.75rem;
 	--target-compact: 2.5rem;
+	--shadow-popover: 0 12px 36px #0006;
 }
 
 html.light {
@@ -153,10 +137,6 @@ html.light {
 	--color-command-overlay: #0004;
 	--color-input: #8b97a8;
 	--color-destructive: #c22a41;
-	--color-mist: #d7dee8;
-	--color-smoke: #748195;
-	--color-gold-dim: var(--color-border-strong);
-	--color-gold-bright: var(--color-primary-hover);
 	--color-text-secondary: #455366;
 	--color-success: #17784a;
 	--color-warning: #8a5a00;
@@ -274,7 +254,7 @@ button:disabled {
 
 	.surface-card,
 	.panel {
-		background: var(--color-stone);
+		background: var(--color-card);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-card);
 		box-shadow: 0 1px 2px #0003;
@@ -304,9 +284,9 @@ button:disabled {
 	}
 
 	.surface-menu {
-		background: var(--color-stone);
+		background: var(--color-card);
 		border: 1px solid var(--color-border);
-		box-shadow: 0 12px 36px #0006;
+		box-shadow: var(--shadow-popover);
 	}
 
 	.menu-item {
@@ -323,7 +303,7 @@ button:disabled {
 	}
 
 	.menu-item[data-highlighted] {
-		background: var(--color-slate);
+		background: var(--color-muted);
 		color: var(--color-primary-hover);
 	}
 
@@ -453,7 +433,7 @@ button:disabled {
 
 	.btn-secondary,
 	.btn-load-more {
-		background: var(--color-slate);
+		background: var(--color-muted);
 		border-color: var(--color-border);
 		color: var(--color-text-primary);
 	}
@@ -508,7 +488,7 @@ button:disabled {
 	}
 
 	.btn-ghost:hover:not(:disabled) {
-		background: var(--color-slate);
+		background: var(--color-muted);
 		color: var(--color-text-primary);
 	}
 
@@ -531,6 +511,16 @@ button:disabled {
 	.input:disabled {
 		cursor: not-allowed;
 		opacity: 0.5;
+	}
+
+	/* Native selects keep their accessible popup but get the token look when
+	   closed: surface background, input border, signal focus ring. */
+	select.input {
+		appearance: none;
+		padding-right: 2.25rem;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2393a0b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: right 0.75rem center;
 	}
 
 	.input::placeholder {
@@ -671,7 +661,7 @@ button:disabled {
 		font-family: var(--font-display);
 		font-size: var(--text-page-title);
 		line-height: var(--text-page-title--line-height);
-		font-weight: 650;
+		font-weight: 400;
 		letter-spacing: -0.03em;
 		overflow-wrap: anywhere;
 	}

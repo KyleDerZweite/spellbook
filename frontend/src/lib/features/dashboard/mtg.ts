@@ -5,16 +5,16 @@ import type {
 import type { MessageKey } from '#lib/i18n/messages.ts';
 
 const typeColors: Record<string, string> = {
-	Creature: '#35c897',
-	Instant: '#5b9ff5',
-	Sorcery: '#a77af4',
-	Enchantment: '#f4865f',
-	Artifact: '#ead88c',
-	Land: '#929bad',
-	Planeswalker: '#deb34b',
-	Battle: '#d66d81',
-	Other: '#727b8b',
-	Unknown: '#999999'
+	Creature: 'var(--color-chart-teal)',
+	Instant: 'var(--color-chart-primary)',
+	Sorcery: 'var(--color-chart-indigo)',
+	Enchantment: 'var(--color-chart-rose)',
+	Artifact: 'var(--color-chart-mana-gold)',
+	Land: 'var(--color-chart-mana-colorless)',
+	Planeswalker: 'var(--color-warning)',
+	Battle: 'var(--color-chart-dashboard-accent)',
+	Other: 'var(--color-text-muted)',
+	Unknown: 'var(--color-border-strong)'
 };
 
 const typeOrder = [

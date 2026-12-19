@@ -246,7 +246,7 @@
 					<button
 						disabled={pending}
 						onclick={() => (allPrintingsView = false)}
-						class="min-h-11 cursor-pointer rounded border-none bg-transparent px-2 py-1 font-body text-control text-text-muted transition-colors hover:text-gold-bright"
+						class="min-h-11 cursor-pointer rounded border-none bg-transparent px-2 py-1 font-body text-control text-text-muted transition-colors hover:text-(--color-primary-hover)"
 					>
 						{language.t('ui.Back')}
 					</button>

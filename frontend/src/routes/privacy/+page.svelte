@@ -31,7 +31,7 @@
 </svelte:head>
 
 <div class="legal-page mx-auto px-4 py-8 sm:px-6">
-	<h1 class="mb-2 font-display text-page-title font-semibold text-text-primary">
+	<h1 class="mb-2 font-display text-page-title text-text-primary">
 		{language.t('ui.Privacy.Policy')}
 	</h1>
 	<p class="mb-8 font-body text-meta text-text-muted">
@@ -72,7 +72,7 @@
 					href="https://kylehub.dev/impressum"
 					target="_blank"
 					rel="noopener noreferrer"
-					class="text-gold underline decoration-gold-dim underline-offset-2 transition-colors hover:text-gold-bright"
+					class="text-(--color-primary) underline decoration-(--color-border-strong) underline-offset-2 transition-colors hover:text-(--color-primary-hover)"
 				>
 					Impressum
 				</a>.
@@ -264,7 +264,7 @@
 				{language.t('ui.To.exercise.any.of.these.rights.please.contact.us.at')}
 				<a
 					href="mailto:privacy@kylehub.dev"
-					class="text-gold underline decoration-gold-dim underline-offset-2 transition-colors hover:text-gold-bright"
+					class="text-(--color-primary) underline decoration-(--color-border-strong) underline-offset-2 transition-colors hover:text-(--color-primary-hover)"
 				>
 					privacy@kylehub.dev
 				</a>{language.t(
@@ -300,7 +300,7 @@
 					{language.t('ui.Privacy')}
 					<a
 						href="mailto:privacy@kylehub.dev"
-						class="text-gold underline decoration-gold-dim underline-offset-2 transition-colors hover:text-gold-bright"
+						class="text-(--color-primary) underline decoration-(--color-border-strong) underline-offset-2 transition-colors hover:text-(--color-primary-hover)"
 					>
 						privacy@kylehub.dev
 					</a>
@@ -309,7 +309,7 @@
 					{language.t('ui.Security')}
 					<a
 						href="mailto:security@kylehub.dev"
-						class="text-gold underline decoration-gold-dim underline-offset-2 transition-colors hover:text-gold-bright"
+						class="text-(--color-primary) underline decoration-(--color-border-strong) underline-offset-2 transition-colors hover:text-(--color-primary-hover)"
 					>
 						security@kylehub.dev
 					</a>
@@ -318,7 +318,7 @@
 					{language.t('ui.General.inquiries')}
 					<a
 						href="mailto:info@kylehub.dev"
-						class="text-gold underline decoration-gold-dim underline-offset-2 transition-colors hover:text-gold-bright"
+						class="text-(--color-primary) underline decoration-(--color-border-strong) underline-offset-2 transition-colors hover:text-(--color-primary-hover)"
 					>
 						info@kylehub.dev
 					</a>

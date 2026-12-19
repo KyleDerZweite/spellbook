@@ -12,7 +12,7 @@
 
 <div class="app-home mx-auto w-full max-w-2xl px-4 py-8 space-y-8">
 	<header class="space-y-2">
-		<h1 class="font-display text-page-title font-semibold">{language.t('ui.Your.Spellbook')}</h1>
+		<h1 class="font-display text-page-title">{language.t('ui.Your.Spellbook')}</h1>
 		<p class="text-text-secondary">{language.t('ui.Your.cards.decks.and.connected.devices')}</p>
 	</header>
 	{#if data.user}
