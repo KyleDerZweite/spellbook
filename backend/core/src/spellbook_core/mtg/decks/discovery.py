@@ -8,7 +8,7 @@ from spellbook_core.auth import SessionAuth
 from spellbook_core.db import ConnectionPool, iso_timestamp, transaction
 from spellbook_core.errors import ValidationError
 from spellbook_core.models import Actor
-from spellbook_core.mtg.decks.common import first, rows
+from spellbook_core.mtg.decks.common import color_identity_codes, first, rows
 from spellbook_core.mtg.decks.discovery_copy import DeckDiscoveryCopy
 from spellbook_core.mtg.decks.discovery_ranking import rank_discovery_candidates
 from spellbook_core.mtg.decks.discovery_support import (
@@ -180,6 +180,8 @@ class DeckDiscovery(DeckDiscoveryCopy):
 
             deck_ids = [cast(str, row["id"]) for row in deck_rows]
             cards_by_deck: dict[str, list[tuple[str, int]]] = {did: [] for did in deck_ids}
+            identity_oracles_by_deck: dict[str, list[str]] = {did: [] for did in deck_ids}
+            commander_oracles_by_deck: dict[str, list[str]] = {did: [] for did in deck_ids}
             cover_oracle_by_deck: dict[str, str] = {}
             all_oracle_ids: list[str] = []
             seen_oracles: set[str] = set()
@@ -217,6 +219,9 @@ class DeckDiscovery(DeckDiscoveryCopy):
                     cards_by_deck[did].append((oid, qty))
                     if did not in cover_oracle_by_deck:
                         cover_oracle_by_deck[did] = oid
+                    identity_oracles_by_deck[did].append(oid)
+                    if cast(str, row["role"]) in ("commander", "companion"):
+                        commander_oracles_by_deck[did].append(oid)
                     if oid not in seen_oracles:
                         seen_oracles.add(oid)
                         all_oracle_ids.append(oid)
@@ -251,7 +256,7 @@ class DeckDiscovery(DeckDiscoveryCopy):
                             seen_needed.add(oid)
                             needed_oracles.append(oid)
 
-            reps = await _load_representative_printings(tx, needed_oracles)
+            reps = await _load_representative_printings(tx, all_oracle_ids)
             oracle_to_printing = {oid: cast(str, rep["printing_id"]) for oid, rep in reps.items()}
 
             missing_printing_ids = list(
@@ -290,6 +295,17 @@ class DeckDiscovery(DeckDiscoveryCopy):
                 if cover_rep
                 else None
             )
+            identity_oracles = commander_oracles_by_deck[did] or identity_oracles_by_deck[did]
+            identity_mask = 0
+            identity_matched = 0
+            for oid in dict.fromkeys(identity_oracles):
+                rep = reps.get(oid)
+                if rep is None:
+                    continue
+                identity_matched += 1
+                mask = rep.get("color_identity_mask")
+                if isinstance(mask, int) and not isinstance(mask, bool):
+                    identity_mask |= mask
             candidates.append(
                 {
                     "id": did,
@@ -306,6 +322,7 @@ class DeckDiscovery(DeckDiscoveryCopy):
                     "syncedAt": synced_at,
                     "coverImageUri": cover_image,
                     "cards": cards_by_deck[did],
+                    "colorIdentity": color_identity_codes(identity_mask, identity_matched),
                 }
             )
 

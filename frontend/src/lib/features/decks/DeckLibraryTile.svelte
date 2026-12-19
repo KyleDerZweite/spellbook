@@ -2,6 +2,7 @@
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import Layers from '@lucide/svelte/icons/layers';
 	import OwnershipProgress from '#lib/components/decks/OwnershipProgress.svelte';
+	import ColorIdentityPips from '#lib/components/cards/ColorIdentityPips.svelte';
 	import { cachedCardImage, cardImageSrc } from '#lib/cards/card-image.ts';
 	import type { DeckLibraryItem } from '@spellbook/contracts/deck-library.ts';
 
@@ -102,6 +103,7 @@
 			class={`ms ms-${item.format.toLowerCase() === 'commander' ? 'commander' : 'deck'}`}
 			aria-hidden="true"
 		></i>{item.format}
+		<ColorIdentityPips colors={item.colorIdentity ?? []} />
 	</span>
 	<span class="deck-quantity">
 		{item.quantity.toLocaleString(language.locale)}<span>

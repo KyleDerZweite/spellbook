@@ -14,7 +14,7 @@ from spellbook_core.db import (
 from spellbook_core.errors import ValidationError
 from spellbook_core.fingerprint import serialize_json
 from spellbook_core.models import Actor
-from spellbook_core.mtg.decks.common import first, game, rows
+from spellbook_core.mtg.decks.common import color_identity_codes, first, game, rows
 from spellbook_core.mtg.decks.models import (
     AvailabilityRequirement,
     DeckChoice,
@@ -174,15 +174,24 @@ class DeckLibrary:
             items = await rows(
                 tx,
                 f"""SELECT d.id,d.name,d.format,d.assembled,d.created_at,d.updated_at,
-            COALESCE(s.quantity,'0') AS quantity,COALESCE(s.image_uri,'') AS image_uri
+            COALESCE(s.quantity,'0') AS quantity,COALESCE(s.image_uri,'') AS image_uri,
+            COALESCE(ci.mask,0) AS identity_mask,COALESCE(ci.matched,0) AS identity_matched
             FROM (SELECT d.id,d.name,d.format,d.assembled,d.created_at,d.updated_at
             FROM decks d WHERE {where} ORDER BY {order} LIMIT %s OFFSET %s) d
             LEFT JOIN LATERAL(SELECT sum(e.quantity)::text AS quantity,
             (array_agg(e.image_uri ORDER BY CASE WHEN e.role='commander' THEN 0 ELSE 1
             END,e.name,e.id))[1] AS image_uri
             FROM deck_cards e WHERE e.deck_id=d.id AND e.account_id=%s) s ON true
+            LEFT JOIN LATERAL(SELECT COALESCE(bit_or(p.color_identity_mask),0)::int AS mask,
+            count(p.id)::int AS matched
+            FROM deck_cards e
+            JOIN catalog_printings p
+              ON pg_input_is_valid(e.catalog_card_id,'uuid')
+              AND p.id=e.catalog_card_id::uuid
+            JOIN catalog_state cs ON cs.id=1 AND p.generation_id=cs.active_generation
+            WHERE e.deck_id=d.id AND e.account_id=%s) ci ON true
             ORDER BY {order}""",
-                (*params, limit, offset, account),
+                (*params, limit, offset, account, account),
             )
             requirements = await rows(
                 tx,
@@ -240,6 +249,9 @@ class DeckLibrary:
                         updatedAt=iso_timestamp(r["updated_at"]),
                         quantity=database_integer(r["quantity"]),
                         imageUri=r["image_uri"],
+                        colorIdentity=color_identity_codes(
+                            r.get("identity_mask"), int(r.get("identity_matched") or 0)
+                        ),
                         availability=availability[str(r["id"])],
                     )
                     for r in items

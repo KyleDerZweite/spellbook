@@ -49,6 +49,7 @@ function page(
 			assembled: false,
 			quantity: 100,
 			imageUri: '',
+			colorIdentity: [],
 			createdAt: '2026-10-08',
 			updatedAt: '2026-10-08'
 		}))

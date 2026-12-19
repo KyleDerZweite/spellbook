@@ -19,6 +19,8 @@ export type DeckLibraryItem = Pick<
 > & {
 	quantity: number;
 	imageUri: string;
+	/** WUBRG color-identity codes of the deck's catalog cards ('C' when colorless). */
+	colorIdentity: string[];
 	availability?: {
 		required: number;
 		exact: number;

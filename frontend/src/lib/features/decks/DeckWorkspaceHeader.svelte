@@ -11,6 +11,7 @@
 	import Upload from '@lucide/svelte/icons/upload';
 	import TooltipButton from '#lib/components/ui/tooltip/TooltipButton.svelte';
 	import Button from '#lib/components/ui/button/Button.svelte';
+	import ColorIdentityPips from '#lib/components/cards/ColorIdentityPips.svelte';
 	import WorkspaceHeader from '#lib/components/layout/WorkspaceHeader.svelte';
 	import ActionMenu from '#lib/components/ui/menu/ActionMenu.svelte';
 	import type { DeckPageController } from './deck-page-controller.svelte.ts';
@@ -18,6 +19,18 @@
 	let { controller }: { controller: DeckPageController } = $props();
 	const language = useLanguage();
 	const selectedDeck = $derived(controller.selectedDeck);
+	const colorIdentity = $derived.by(() => {
+		const documents = controller.savedDecks.deckDocuments ?? {};
+		const commanders = controller.deckCards.filter(
+			(card) => card.role === 'commander' || card.role === 'companion'
+		);
+		const pool = commanders.length > 0 ? commanders : controller.deckCards;
+		const codes = new Set<string>();
+		for (const card of pool) {
+			for (const code of documents[card.catalogCardId]?.color_identity ?? []) codes.add(code);
+		}
+		return [...codes];
+	});
 
 	function exportItem(label: string, href: string) {
 		const item = controller.exportAction(label, href);
@@ -39,7 +52,9 @@
 <WorkspaceHeader title={selectedDeck?.name ?? language.t('ui.Decks')}>
 	{#snippet metadata()}
 		{#if selectedDeck}<a href={controller.allDecksHref()}>{language.t('ui.All.decks')}</a>
-			<p class="deck-format">{selectedDeck.format}</p>{/if}
+			<p class="deck-format">
+				{selectedDeck.format}<ColorIdentityPips colors={colorIdentity} />
+			</p>{/if}
 	{/snippet}
 	{#snippet actions()}
 		<div class="deck-picker">
@@ -173,6 +188,9 @@
 		gap: 0.5rem;
 	}
 	.deck-format {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 		color: var(--color-text-secondary);
 		font-size: var(--text-meta);
 		line-height: var(--text-meta--line-height);

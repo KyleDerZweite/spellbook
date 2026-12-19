@@ -87,6 +87,7 @@ def rank_discovery_candidates(
                 "cardCount": total_cards,
                 "uniqueCardCount": len(required_by_oracle),
                 "coverImageUri": candidate["coverImageUri"],
+                "colorIdentity": candidate.get("colorIdentity", []),
                 "ownedCards": owned_cards,
                 "missingCards": missing_cards,
                 "ownershipPercent": ownership_percent,

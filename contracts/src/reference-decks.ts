@@ -69,6 +69,8 @@ export interface DeckDiscoveryQuery {
 
 export interface DeckDiscoveryItem extends ReferenceDeckSummary {
 	coverImageUri: string | null;
+	/** WUBRG color-identity codes ('C' when colorless) for the reference deck. */
+	colorIdentity: string[];
 	ownedCards: number;
 	missingCards: number;
 	ownershipPercent: number;

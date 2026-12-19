@@ -68,6 +68,24 @@ def read_acknowledgement(
     return cast(DeckAcknowledgement, value)
 
 
+COLOR_IDENTITY_BITS: tuple[tuple[int, str], ...] = (
+    (1, "W"),
+    (2, "U"),
+    (4, "B"),
+    (8, "R"),
+    (16, "G"),
+)
+
+
+def color_identity_codes(mask: object, matched: int) -> list[str]:
+    """Convert a catalog color_identity_mask to WUBRG codes ('C' when colorless)."""
+    value = mask if isinstance(mask, int) and not isinstance(mask, bool) else 0
+    codes = [code for bit, code in COLOR_IDENTITY_BITS if value & bit]
+    if codes:
+        return codes
+    return ["C"] if matched > 0 else []
+
+
 async def rows(tx: Transaction, sql: str, params: tuple[object, ...] = ()) -> list[Document]:
     async with tx.cursor(row_factory=dict_row) as cursor:
         await cursor.execute(sql, params)

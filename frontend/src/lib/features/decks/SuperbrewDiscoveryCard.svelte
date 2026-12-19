@@ -4,6 +4,7 @@
 	import type { DeckDiscoveryItem } from '@spellbook/contracts/reference-decks.ts';
 	import { cachedCardImage, cardImageSrc } from '#lib/cards/card-image.ts';
 	import Button from '#lib/components/ui/button/Button.svelte';
+	import ColorIdentityPips from '#lib/components/cards/ColorIdentityPips.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { safeHttpUrl } from '#lib/decks/discovery-query.ts';
 	import { useLanguage } from '#lib/i18n/context.ts';
@@ -53,6 +54,7 @@
 			<h3 class="card-name" title={deck.name}>{deck.name}</h3>
 			<div class="card-badges">
 				<span class="badge format-badge">{discoveryFormatLabel(deck.format)}</span>
+				<ColorIdentityPips colors={deck.colorIdentity ?? []} />
 				{#if deck.archetype && deck.archetype.toLowerCase() !== deck.name.toLowerCase()}
 					<span class="badge">{deck.archetype}</span>
 				{/if}
