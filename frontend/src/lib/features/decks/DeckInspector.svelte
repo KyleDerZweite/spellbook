@@ -158,7 +158,7 @@
 		font-weight: 500;
 	}
 	.allocation-notice.conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
 	}
 	.allocation-notice.in-other {
 		color: var(--color-warning);

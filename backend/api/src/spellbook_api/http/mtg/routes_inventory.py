@@ -139,6 +139,9 @@ def inventory_query_from_url(request: Request) -> InventoryQuery:
         if value is not None and (not (key == "variant" and value == "")):
             input[key] = value
     input["sets"] = params.getlist("set")
+    input["colors"] = params.getlist("color")
+    input["rarities"] = params.getlist("rarity")
+    input["types"] = params.getlist("type")
     if "page" in params:
         page = _query_number(cast(str, params.get("page")))
         if not math.isfinite(page) or page != int(page) or page < 1 or (page > 9007199254740991):

@@ -37,6 +37,7 @@ def library_input(request: Request) -> dict[str, object]:
         result: dict[str, object] = dict(
             query=request.query_params.get("dirQ", ""),
             format=request.query_params.get("dirFormat", ""),
+            colors=request.query_params.getlist("dirColor"),
             ownership=request.query_params.get("dirOwnership", "all"),
             sort=request.query_params.get("dirSort", "updated:desc"),
             offset=read_query_integer(request.query_params.get("offset"), "offset", 0),
@@ -404,6 +405,7 @@ def create_deck_routes(auth: SessionAuth, decks: Decks, origin: str) -> APIRoute
             query=request.query_params.get("q"),
             max_missing_cost=_optional_float("maxMissingCost"),
             min_ownership=_optional_float("minOwnership"),
+            colors=request.query_params.getlist("color") or None,
             inventory_mode=request.query_params.get("inventoryMode") or "all",
             sort=request.query_params.get("sort") or "missing_cost:asc",
             limit=read_query_integer(request.query_params.get("limit"), "limit", 50, 100, 1),

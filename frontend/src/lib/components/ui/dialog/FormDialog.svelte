@@ -61,7 +61,7 @@
 			}}
 		>
 			<div class="form-dialog-heading mobile-sheet-heading">
-				<Dialog.Title class="font-display text-section-title">{title}</Dialog.Title>
+				<Dialog.Title class="font-body font-semibold text-section-title">{title}</Dialog.Title>
 				<Dialog.Description class="text-body-compact text-text-secondary">
 					{description}
 				</Dialog.Description>

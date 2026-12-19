@@ -42,7 +42,7 @@ export function deckLibraryFilterUrl(
 	entries: Iterable<[string, FormDataEntryValue]>
 ): URL {
 	const url = new URL(currentUrl.href);
-	for (const key of ['dirQ', 'dirFormat', 'dirSort', 'dirPage', 'dirOwnership'])
+	for (const key of ['dirQ', 'dirFormat', 'dirColor', 'dirSort', 'dirPage', 'dirOwnership'])
 		url.searchParams.delete(key);
 	for (const [key, value] of entries)
 		if (key !== 'q' && typeof value === 'string' && value) url.searchParams.append(key, value);

@@ -158,7 +158,7 @@
 		--color-card: var(--color-surface);
 	}
 	.metric-card:focus-visible {
-		outline: 2px solid var(--color-violet);
+		outline: 2px solid var(--color-ring);
 		outline-offset: 3px;
 	}
 	.metric-heading {
@@ -181,13 +181,13 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.metric-value strong {
-		font: 400 clamp(30px, 2.4vw, 40px)/1.1 var(--font-display);
+		font: 600 clamp(30px, 2.4vw, 40px)/1.1 var(--font-body);
 		overflow-wrap: anywhere;
 	}
 	.metric-value > span {
 		overflow-wrap: anywhere;
 		color: var(--color-text-secondary);
-		font: 400 24px/1.1 var(--font-display);
+		font: 600 24px/1.1 var(--font-body);
 	}
 	.metric-visual {
 		position: absolute;

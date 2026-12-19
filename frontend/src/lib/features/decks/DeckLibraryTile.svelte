@@ -2,6 +2,7 @@
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import Layers from '@lucide/svelte/icons/layers';
 	import OwnershipProgress from '#lib/components/decks/OwnershipProgress.svelte';
+	import ColorIdentityPips from '#lib/components/cards/ColorIdentityPips.svelte';
 	import { cachedCardImage, cardImageSrc } from '#lib/cards/card-image.ts';
 	import type { DeckLibraryItem } from '@spellbook/contracts/deck-library.ts';
 
@@ -102,6 +103,7 @@
 			class={`ms ms-${item.format.toLowerCase() === 'commander' ? 'commander' : 'deck'}`}
 			aria-hidden="true"
 		></i>{item.format}
+		<ColorIdentityPips colors={item.colorIdentity ?? []} />
 	</span>
 	<span class="deck-quantity">
 		{item.quantity.toLocaleString(language.locale)}<span>
@@ -179,14 +181,14 @@
 		display: block;
 		width: 100%;
 		height: auto;
-		aspect-ratio: 488 / 680;
+		aspect-ratio: 63 / 88;
 		object-fit: contain;
 		border-radius: 0.5rem;
 	}
 	.library-placeholder {
 		display: grid;
 		place-items: center;
-		background: var(--color-stone);
+		background: var(--color-card);
 		color: var(--color-text-muted);
 	}
 	.deck-name {
@@ -202,7 +204,8 @@
 		line-clamp: 2;
 		min-height: 2.6rem;
 		overflow: hidden;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-body);
 		line-height: var(--text-body--line-height);
 		font-weight: 400;
@@ -251,7 +254,7 @@
 		font-weight: 500;
 	}
 	.library-conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
 	}
 	.library-in-other {
 		color: var(--color-warning);

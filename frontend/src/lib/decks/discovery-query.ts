@@ -29,6 +29,7 @@ const VALID_FORMATS = new Set<string>([
 
 export interface DiscoveryUrlState {
 	format: LegalityFormat | '';
+	colors: string[];
 	source: string;
 	query: string;
 	maxMissingCost: number | null;
@@ -65,6 +66,10 @@ export function discoveryStateFromParams(params: URLSearchParams): DiscoveryUrlS
 
 	return {
 		format,
+		colors: params
+			.getAll('discColor')
+			.map((c) => c.toUpperCase())
+			.filter((c, i, all) => ['W', 'U', 'B', 'R', 'G', 'C'].includes(c) && all.indexOf(c) === i),
 		source,
 		query,
 		maxMissingCost,
@@ -78,6 +83,7 @@ export function discoveryStateFromParams(params: URLSearchParams): DiscoveryUrlS
 export function discoveryQueryFromState(state: DiscoveryUrlState): DeckDiscoveryQuery {
 	return {
 		format: state.format || undefined,
+		colors: state.colors.length ? state.colors : undefined,
 		source: state.source || undefined,
 		query: state.query || undefined,
 		maxMissingCost: state.maxMissingCost,
@@ -93,6 +99,7 @@ export function discoveryHref(state: Partial<DiscoveryUrlState>): string {
 	const params = new URLSearchParams();
 	params.set('tab', 'discovery');
 	if (state.format) params.set('discFormat', state.format);
+	for (const color of state.colors ?? []) params.append('discColor', color);
 	if (state.source) params.set('discSource', state.source);
 	if (state.query?.trim()) params.set('discQ', state.query.trim());
 	if (state.maxMissingCost !== null && state.maxMissingCost !== undefined) {
@@ -110,6 +117,7 @@ export function discoveryHref(state: Partial<DiscoveryUrlState>): string {
 export function hasActiveDiscoveryFilters(state: DiscoveryUrlState): boolean {
 	return Boolean(
 		state.format ||
+		state.colors?.length ||
 		state.source ||
 		state.query ||
 		state.maxMissingCost !== null ||

@@ -261,7 +261,7 @@
 				aria-label={language.t('ui.External.product.links')}
 			>
 				{#each reference.links as link}<a
-						class="underline hover:text-gold"
+						class="underline hover:text-(--color-primary)"
 						href={link.url}
 						target="_blank"
 						rel="noopener noreferrer"

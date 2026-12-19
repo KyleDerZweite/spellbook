@@ -171,7 +171,7 @@
 		display: grid;
 		place-items: center;
 		width: 5.5rem;
-		aspect-ratio: 488 / 680;
+		aspect-ratio: 63 / 88;
 		border-radius: 0.5rem;
 		overflow: hidden;
 		background: var(--color-card);
@@ -205,7 +205,7 @@
 	}
 	.availability-number {
 		margin: 0.5rem 0 0.75rem;
-		font: 400 1.75rem var(--font-display);
+		font: 600 1.75rem var(--font-body);
 		font-variant-numeric: tabular-nums;
 	}
 	.availability-number span {
@@ -228,7 +228,7 @@
 		font-weight: 500;
 	}
 	.allocation-alert.conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
 	}
 	.allocation-alert.in-other-decks {
 		color: var(--color-warning);

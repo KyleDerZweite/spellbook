@@ -522,10 +522,10 @@
 								{language.t('ui.No.cards.found.Try.another.name')}
 							</p>{/if}
 						{#if hits.length}
-							<ul class="surface-card max-h-64 overflow-y-auto divide-y divide-mist">
+							<ul class="surface-card max-h-64 overflow-y-auto divide-y divide-(--color-border)">
 								{#each hits as card}<li>
 										<button
-											class="min-h-11 w-full px-3 py-2 text-left hover:bg-mist md:min-h-10"
+											class="min-h-11 w-full px-3 py-2 text-left hover:bg-(--color-border) md:min-h-10"
 											disabled={busy || searching}
 											onclick={() => chooseCard(card.oracle_id, card.id)}
 										>
@@ -656,7 +656,7 @@
 										type="checkbox"
 										bind:checked={confirmed}
 										disabled={busy || searching}
-										class="mt-1 accent-gold"
+										class="mt-1 accent-(--color-primary)"
 									/><span>
 										{language.t(
 											'sentence.I.checked.the.printing.finish.condition.and.quantity.Add.p0.p1.to.inventory',
@@ -682,7 +682,7 @@
 					{/if}
 					{#if session.status === 'committed'}<p role="status">
 							{language.t('ui.This.scan.has.been.added.to.inventory')}
-							<a href="/mtg/inventory" class="text-gold-bright underline">
+							<a href="/mtg/inventory" class="text-(--color-primary)-bright underline">
 								{language.t('ui.Open.inventory')}
 							</a>
 						</p>{/if}

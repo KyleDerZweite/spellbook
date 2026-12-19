@@ -36,6 +36,10 @@
 	import MissingCardsDialog from '#lib/components/decks/MissingCardsDialog.svelte';
 	import { MAX_MISSING_EXPORT_DECKS } from '@spellbook/contracts/decks.ts';
 	import DeckLibraryToolbar from '#lib/features/decks/DeckLibraryToolbar.svelte';
+	import ActiveFilterChips, {
+		type ActiveFilterChip
+	} from '#lib/components/ui/ActiveFilterChips.svelte';
+	import { filterOptionLabel, MANA_COLORS } from '#lib/search/filter-options.ts';
 	import DeckLibrarySelectionBar from '#lib/features/decks/DeckLibrarySelectionBar.svelte';
 	import DeckLibraryTile from '#lib/features/decks/DeckLibraryTile.svelte';
 	import DeckLibraryPagination from '#lib/features/decks/DeckLibraryPagination.svelte';
@@ -71,7 +75,34 @@
 		selectedDeckIds = toggleDeckSelectionEntry(selectedDeckIds, id, MAX_MISSING_EXPORT_DECKS);
 	}
 	let selectedFormat = $state(untrack(() => page.query.format));
+	let selectedColors = $state<string[]>(untrack(() => [...(page.query.colors ?? [])]));
 	let selectedSort = $state(untrack(() => page.query.sort));
+	const libraryChips = $derived.by<ActiveFilterChip[]>(() => [
+		...(selectedFormat ? [{ key: 'format', label: selectedFormat }] : []),
+		...selectedColors.map((code) => {
+			const mana = MANA_COLORS.find((color) => color.id === code);
+			return {
+				key: `color:${code}`,
+				label: mana ? filterOptionLabel(mana, language.locale) : code,
+				color: code
+			};
+		})
+	]);
+	async function submitDirectory() {
+		await tick();
+		(document.getElementById(directoryFormId) as HTMLFormElement | null)?.requestSubmit();
+	}
+	async function removeLibraryChip(key: string) {
+		if (key === 'format') selectedFormat = '';
+		else if (key.startsWith('color:'))
+			selectedColors = selectedColors.filter((code) => code !== key.slice(6));
+		await submitDirectory();
+	}
+	async function clearLibraryChips() {
+		selectedFormat = '';
+		selectedColors = [];
+		await submitDirectory();
+	}
 	async function sortBy(sort: DeckLibraryPage['query']['sort']) {
 		selectedSort = sort;
 		await tick();
@@ -281,6 +312,7 @@
 			heights.clear();
 			library.seed(account, seed);
 			selectedFormat = seed.query.format;
+			selectedColors = [...(seed.query.colors ?? [])];
 			selectedSort = seed.query.sort;
 			positioned = false;
 			if (enhanced) schedule();
@@ -659,12 +691,18 @@
 		{analysisUnavailable}
 		{selectingForExport}
 		bind:selectedFormat
+		bind:selectedColors
 		{selectedSort}
 		bind:filterOpen
 		onFilter={filter}
 		onSortBy={sortBy}
 		onViewChange={changeView}
 		onToggleExport={toggleExportMode}
+	/>
+	<ActiveFilterChips
+		chips={libraryChips}
+		onRemove={removeLibraryChip}
+		onClear={clearLibraryChips}
 	/>
 	<DeckLibrarySelectionBar
 		{enhanced}
@@ -778,7 +816,7 @@
 		position: absolute;
 	}
 	.loading-tile {
-		background: var(--color-stone);
+		background: var(--color-card);
 		border-radius: 0.375rem;
 	}
 	:global(.directory-action) {

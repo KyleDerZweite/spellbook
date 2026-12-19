@@ -300,7 +300,7 @@
 		margin: 0;
 	}
 	.error-text {
-		color: var(--color-danger, var(--color-warning));
+		color: var(--color-destructive);
 		font-size: var(--text-body-compact);
 		line-height: var(--text-body-compact--line-height);
 		margin: 0;

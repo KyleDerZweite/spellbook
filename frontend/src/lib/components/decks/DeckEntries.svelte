@@ -215,7 +215,8 @@
 		padding: 0.5rem 0;
 		margin-bottom: 0.5rem;
 		border-bottom: 1px solid var(--color-border);
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;
@@ -251,7 +252,7 @@
 	.entry-art {
 		display: block;
 		width: 100%;
-		aspect-ratio: 488 / 680;
+		aspect-ratio: 63 / 88;
 		border-radius: 0.375rem;
 		overflow: hidden;
 	}
@@ -307,7 +308,7 @@
 		color: var(--color-warning);
 	}
 	.conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
 	}
 	.alternate {
 		color: var(--color-violet);
@@ -331,7 +332,7 @@
 		gap: 1rem;
 		padding: 1rem;
 		background: var(--color-card);
-		font: 400 1.25rem var(--font-display);
+		font: 600 1.25rem var(--font-body);
 		overflow-wrap: anywhere;
 	}
 	.stacks {
@@ -377,8 +378,8 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.stack-quantity.conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
-		border-color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
+		border-color: var(--color-destructive);
 	}
 	.stack-quantity.warning {
 		color: var(--color-warning);

@@ -105,6 +105,7 @@
 						aria-pressed={logic !== 'off'}
 					>
 						<i class="ms ms-cost {color.msClass}" aria-hidden="true"></i>
+						{#if logic !== 'off'}<span class="logic-label" aria-hidden="true">{logic}</span>{/if}
 					</button>
 				{/each}
 			</div>
@@ -348,6 +349,8 @@
 	}
 	.filter-color {
 		display: flex;
+		flex-direction: column;
+		gap: 1px;
 		min-height: 44px;
 		min-width: 0;
 		align-items: center;
@@ -368,6 +371,21 @@
 		font-size: 25px;
 		line-height: 1;
 		opacity: 0.72;
+	}
+	.filter-color .logic-label {
+		font-size: 0.55rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: 0.04em;
+	}
+	.filter-color[data-logic='OR'] .logic-label {
+		color: var(--color-primary);
+	}
+	.filter-color[data-logic='AND'] .logic-label {
+		color: var(--color-text-primary);
+	}
+	.filter-color[data-logic='NOT'] .logic-label {
+		color: var(--color-error);
 	}
 	.filter-color:hover i,
 	.filter-color[aria-pressed='true'] i {

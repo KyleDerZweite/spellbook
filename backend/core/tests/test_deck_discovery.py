@@ -46,6 +46,7 @@ def _candidate(
         "syncedAt": "2026-11-25T12:00:00Z",
         "coverImageUri": "https://cards.scryfall.io/art_crop/front/a/a/test.jpg",
         "cards": cards,
+        "colorIdentity": [],
     }
 
 

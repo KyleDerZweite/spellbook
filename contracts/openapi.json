@@ -14247,6 +14247,12 @@
 					"imageUri": {
 						"type": "string"
 					},
+					"colorIdentity": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
 					"availability": {
 						"$ref": "#/components/schemas/AvailabilityCounts"
 					}
@@ -14259,7 +14265,8 @@
 					"createdAt",
 					"updatedAt",
 					"quantity",
-					"imageUri"
+					"imageUri",
+					"colorIdentity"
 				]
 			},
 			"DeckLibraryPage": {
@@ -16464,6 +16471,7 @@
 					"cardCount",
 					"uniqueCardCount",
 					"coverImageUri",
+					"colorIdentity",
 					"ownedCards",
 					"missingCards",
 					"ownershipPercent",
@@ -16523,6 +16531,12 @@
 					},
 					"coverImageUri": {
 						"type": ["string", "null"]
+					},
+					"colorIdentity": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
 					},
 					"ownedCards": {
 						"type": "integer",

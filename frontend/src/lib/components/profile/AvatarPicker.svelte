@@ -67,12 +67,12 @@
 		font-size: 0.625rem;
 	}
 	.avatar-choice:hover .avatar-option {
-		background: var(--color-stone);
+		background: var(--color-card);
 	}
 	.avatar-choice input:checked + .avatar-option {
 		color: var(--color-text-primary);
 		border-color: var(--color-text-primary);
-		background: var(--color-stone);
+		background: var(--color-card);
 	}
 	.avatar-choice input:focus-visible + .avatar-option {
 		outline: 2px solid var(--color-text-primary);

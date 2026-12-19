@@ -77,7 +77,7 @@
 		font-family: var(--font-display);
 		font-size: var(--text-page-title);
 		line-height: var(--text-page-title--line-height);
-		font-weight: 650;
+		font-weight: 400;
 		letter-spacing: -0.045em;
 		margin: 0 0 0.25rem;
 	}
@@ -124,7 +124,7 @@
 		color: var(--color-text-primary);
 	}
 	.section-nav a[aria-current='page'] {
-		border-color: var(--color-gold);
+		border-color: var(--color-primary);
 		color: var(--color-text-primary);
 	}
 	.actions {

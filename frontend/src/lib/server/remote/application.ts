@@ -224,6 +224,7 @@ export function createRemoteApplication(client: () => RemoteClient) {
 			client().request(
 				queryPath(`${base}/decks/discovery`, {
 					format: input.format || undefined,
+					colors: input.colors?.length ? input.colors : undefined,
 					source: input.source || undefined,
 					q: input.query || undefined,
 					maxMissingCost:

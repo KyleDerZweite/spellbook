@@ -22,6 +22,25 @@ export function isAvailableGame(value: unknown): value is Game {
 	return typeof value === 'string' && AVAILABLE_GAMES.includes(value as Game);
 }
 
+export function isKnownGame(value: unknown): value is Game {
+	return typeof value === 'string' && ALL_GAMES.includes(value as Game);
+}
+
+/** Home routes have no game prefix; the selected game only repaints the palette there. */
+export function isHomePathname(pathname: string): boolean {
+	return pathname === '/' || pathname === '/dashboard';
+}
+
+/**
+ * Palette owner for a pathname. Game routes always follow their prefix; home
+ * routes follow the `spellbook_game` cookie so switching games on home stays
+ * on the page and only repaints.
+ */
+export function paletteGameForPathname(pathname: string, cookieValue: unknown): Game {
+	if (isHomePathname(pathname) && isKnownGame(cookieValue)) return cookieValue;
+	return gameFromPathname(pathname);
+}
+
 /** Shared active-game selection. Game-specific pages live under their game prefix. */
 class ActiveGameState {
 	current: Game = $state(DEFAULT_GAME);

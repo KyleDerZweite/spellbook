@@ -251,7 +251,7 @@
 		gap: 0.25rem;
 	}
 	.latest-value strong {
-		font: 400 clamp(2.25rem, 4vw, 3.25rem)/1.2 var(--font-display);
+		font: 600 clamp(2.25rem, 4vw, 3.25rem)/1.2 var(--font-body);
 		font-variant-numeric: tabular-nums;
 		overflow-wrap: anywhere;
 	}

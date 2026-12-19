@@ -65,7 +65,9 @@
 				{#snippet child({ props })}
 					<div {...props} {@attach fitVisualViewport}>
 						<div class="mobile-sheet-heading">
-							<Dialog.Title class="font-display text-section-title">{label}</Dialog.Title>
+							<Dialog.Title class="font-body font-semibold text-section-title">
+								{label}
+							</Dialog.Title>
 							<SheetClose label={language.t('ui.Close.filters')} onclick={() => (open = false)} />
 						</div>
 						<ScrollArea

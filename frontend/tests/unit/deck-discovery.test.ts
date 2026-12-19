@@ -29,6 +29,7 @@ describe('SuperBrew deck discovery URL state', () => {
 
 		expect(state).toEqual({
 			format: '',
+			colors: [],
 			source: '',
 			query: '',
 			maxMissingCost: null,
@@ -57,6 +58,7 @@ describe('SuperBrew deck discovery URL state', () => {
 
 		expect(state).toEqual({
 			format: 'modern',
+			colors: [],
 			source: 'mtggoldfish',
 			query: 'Boros Energy',
 			maxMissingCost: 25.5,
@@ -69,6 +71,7 @@ describe('SuperBrew deck discovery URL state', () => {
 
 		expect(discoveryQueryFromState(state)).toEqual({
 			format: 'modern',
+			colors: undefined,
 			source: 'mtggoldfish',
 			query: 'Boros Energy',
 			maxMissingCost: 25.5,

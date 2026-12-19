@@ -37,10 +37,16 @@ async function demoDeckItems(session: string) {
 	for (const change of Object.values(changes)) {
 		if (!change) continue;
 		const { deck, cards } = change;
+		const codes = new Set<string>();
+		for (const card of cards) {
+			for (const code of change.documents?.[card.catalogCardId]?.color_identity ?? [])
+				codes.add(code);
+		}
 		items.push({
 			...deck,
 			quantity: cards.reduce((total, card) => total + card.quantity, 0),
-			imageUri: cards[0]?.imageUri ?? ''
+			imageUri: cards[0]?.imageUri ?? '',
+			colorIdentity: [...codes]
 		});
 	}
 	return {
@@ -60,6 +66,8 @@ export async function demoDeckLibrary(
 ): Promise<DeckLibraryPage> {
 	const { items, revision } = await demoDeckItems(session);
 	const matching = items.filter((deck) => {
+		if (query.colors?.length && !deck.colorIdentity.some((code) => query.colors.includes(code)))
+			return false;
 		if (query.format && deck.format.toLowerCase() !== query.format.toLowerCase()) return false;
 		if (!deck.name.toLowerCase().includes(query.query.toLowerCase())) return false;
 		return true;

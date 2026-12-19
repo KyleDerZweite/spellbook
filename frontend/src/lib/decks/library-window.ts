@@ -538,6 +538,7 @@ export function deckLibraryParams(
 		offset: String(offset),
 		limit: String(limit)
 	});
+	for (const color of query.colors ?? []) params.append('dirColor', color);
 	if (revision !== undefined) params.set('revision', revision);
 	return params;
 }

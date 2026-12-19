@@ -187,7 +187,8 @@
 		color: inherit;
 		text-align: center;
 		text-decoration: none;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: 1.2rem;
 		font-weight: 400;
 		line-height: 1.3;

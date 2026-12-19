@@ -70,7 +70,8 @@
 	}
 	h2 {
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;
@@ -133,7 +134,8 @@
 		min-height: 2.6rem;
 		overflow: hidden;
 		overflow-wrap: anywhere;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-body);
 		line-height: var(--text-body--line-height);
 		font-weight: 400;

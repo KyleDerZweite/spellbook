@@ -2,8 +2,11 @@
 	import { untrack } from 'svelte';
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import CardstationSlots from '#lib/components/cardstation/CardstationSlots.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import Select from '#lib/components/ui/select/Select.svelte';
 	import {
 		CARDSTATION_PRESETS,
+		cardstationPhaseKey,
 		sendCardstationCommand,
 		type CardstationPreset,
 		type CommandFeedback
@@ -12,6 +15,17 @@
 		CardstationCommandRequest,
 		CardstationDeviceSummary
 	} from '@spellbook/contracts/cardstation-relay.ts';
+	import CircleAlert from '@lucide/svelte/icons/circle-alert';
+	import CircleCheck from '@lucide/svelte/icons/circle-check';
+	import CloudOff from '@lucide/svelte/icons/cloud-off';
+	import Info from '@lucide/svelte/icons/info';
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
+	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+	import Square from '@lucide/svelte/icons/square';
+	import QrCode from '@lucide/svelte/icons/qr-code';
+	import FlaskConical from '@lucide/svelte/icons/flask-conical';
+	import WifiOff from '@lucide/svelte/icons/wifi-off';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -89,6 +103,10 @@
 				: language.t('cardstation.feedback.rejectedNoReason');
 		return language.t(`cardstation.feedback.${feedback.kind}`);
 	});
+	const phaseLabel = (phase: string) => {
+		const key = cardstationPhaseKey(phase);
+		return key ? language.t(key) : phase;
+	};
 	const deviceName = (entry: CardstationDeviceSummary) =>
 		entry.name ?? language.t('cardstation.unnamed');
 	const controls = [
@@ -96,51 +114,85 @@
 		['pause', 'cardstation.pause'],
 		['stop', 'cardstation.stop']
 	] as const;
+	// Exactly one primary action: the command matching the current phase.
+	const primaryCommand = $derived(snapshot?.job?.status === 'running' ? 'pause' : 'start');
+	const controlsReason = $derived(
+		liveClosed
+			? language.t('cardstation.liveClosed')
+			: !online
+				? language.t('cardstation.controlsOffline')
+				: snapshot && !snapshot.controlsEnabled
+					? language.t('cardstation.controlsDisabled')
+					: null
+	);
 </script>
 
 <svelte:head><title>{language.t('cardstation.title')} | Spellbook</title></svelte:head>
 <div class="page-title"><h1>{language.t('cardstation.title')}</h1></div>
-<p class="intro">{language.t('cardstation.description')}</p>
 
 {#if data.loadFailed}
-	<p role="alert">{language.t('cardstation.loadFailed')}</p>
+	<section class="panel feedback-panel" role="alert">
+		<CircleAlert size={20} aria-hidden="true" class="feedback-icon" />
+		<p>{language.t('cardstation.loadFailed')}</p>
+	</section>
 {:else if !device}
-	<section aria-labelledby="cardstation-empty">
+	<section class="surface-glass empty-panel" aria-labelledby="cardstation-empty">
+		<span class="empty-icon" aria-hidden="true"><QrCode size={24} /></span>
 		<h2 id="cardstation-empty">{language.t('cardstation.empty.title')}</h2>
 		<p>{language.t('cardstation.empty.body')}</p>
+		<ol class="empty-steps">
+			<li>{language.t('cardstation.empty.step1')}</li>
+			<li>{language.t('cardstation.empty.step2')}</li>
+			<li>{language.t('cardstation.empty.step3')}</li>
+		</ol>
 	</section>
 {:else}
+	<p class="intro">{language.t('cardstation.description')}</p>
 	{#if devices.length > 1}
-		<label class="field">
-			<span>{language.t('cardstation.device')}</span>
-			<select value={selectedId} onchange={(event) => select(event.currentTarget.value)}>
-				{#each devices as entry (entry.deviceId)}
-					<option value={entry.deviceId}>{deviceName(entry)}</option>
-				{/each}
-			</select>
-		</label>
+		<div class="device-field">
+			<span class="label" id="cardstation-device-label">{language.t('cardstation.device')}</span>
+			<Select
+				label={language.t('cardstation.device')}
+				options={devices.map((entry) => ({
+					value: entry.deviceId,
+					label: deviceName(entry)
+				}))}
+				value={selectedId}
+				onchange={(value) => select(value)}
+			/>
+		</div>
 	{/if}
 
-	<section aria-labelledby="cardstation-status">
-		<h2 id="cardstation-status">
-			{deviceName(device)}
-			<span class="badge" class:online>
+	<section class="panel status-panel" aria-labelledby="cardstation-status">
+		<div class="status-head">
+			<h2 id="cardstation-status">{deviceName(device)}</h2>
+			<span class="status-tag" class:online>
+				<span class="status-dot" aria-hidden="true"></span>
 				{language.t(online ? 'cardstation.online' : 'cardstation.offline')}
 			</span>
 			{#if snapshot?.simulation}
-				<span class="badge">{language.t('cardstation.simulation')}</span>
+				<span class="simulation-note">
+					<FlaskConical size={14} aria-hidden="true" />
+					{language.t('cardstation.simulation')}
+				</span>
 			{/if}
-		</h2>
+		</div>
 		{#if liveClosed}
-			<p role="alert">{language.t('cardstation.liveClosed')}</p>
+			<p class="live-hint" role="alert">
+				<CloudOff size={16} aria-hidden="true" />
+				{language.t('cardstation.liveClosed')}
+			</p>
 		{:else if liveLost}
-			<p role="status">{language.t('cardstation.liveLost')}</p>
+			<p class="live-hint" role="status">
+				<WifiOff size={16} aria-hidden="true" />
+				{language.t('cardstation.liveLost')}
+			</p>
 		{/if}
-		<dl aria-label={language.t('cardstation.status')}>
+		<dl class="status-grid" aria-label={language.t('cardstation.status')}>
 			{#if snapshot}
 				<div>
 					<dt>{language.t('cardstation.phase')}</dt>
-					<dd>{snapshot.phase}</dd>
+					<dd>{phaseLabel(snapshot.phase)}</dd>
 				</div>
 				<div>
 					<dt>{language.t('cardstation.position')}</dt>
@@ -160,7 +212,7 @@
 				</div>
 				<div>
 					<dt>{language.t('cardstation.processed')}</dt>
-					<dd>{language.number(snapshot.job?.processedCount ?? 0)}</dd>
+					<dd class="tabular">{language.number(snapshot.job?.processedCount ?? 0)}</dd>
 				</div>
 			{/if}
 			<div>
@@ -175,22 +227,32 @@
 				</dd>
 			</div>
 		</dl>
-		{#if !snapshot}<p>{language.t('cardstation.noSnapshot')}</p>{/if}
+		{#if !snapshot}<p class="snapshot-note">{language.t('cardstation.noSnapshot')}</p>{/if}
 	</section>
 
-	<section aria-labelledby="cardstation-controls">
+	<section class="panel controls-panel" aria-labelledby="cardstation-controls">
 		<h2 id="cardstation-controls">{language.t('cardstation.controls')}</h2>
-		{#if snapshot && !snapshot.controlsEnabled}
-			<p>{language.t('cardstation.controlsDisabled')}</p>
+		{#if controlsDisabled && controlsReason}
+			<p class="controls-note">
+				<Info size={16} aria-hidden="true" />
+				{controlsReason}
+			</p>
 		{/if}
 		<div class="buttons">
 			{#each controls as [type, label] (type)}
-				<button type="button" disabled={controlsDisabled} onclick={() => send({ type })}>
+				<Button
+					variant={type === primaryCommand ? 'default' : 'secondary'}
+					disabled={controlsDisabled}
+					onclick={() => send({ type })}
+				>
+					{#if type === 'start'}<Play size={16} aria-hidden="true" />
+					{:else if type === 'pause'}<Pause size={16} aria-hidden="true" />
+					{:else}<Square size={16} aria-hidden="true" />{/if}
 					{language.t(pending === type ? 'cardstation.sending' : label)}
-				</button>
+				</Button>
 			{/each}
 		</div>
-		<p>
+		<p class="active-rule">
 			{snapshot?.activeRule
 				? language.t('cardstation.activeRule', { name: snapshot.activeRule.name })
 				: language.t('cardstation.noActiveRule')}
@@ -202,18 +264,34 @@
 				void send({ type: 'set_sort_rule', rule: CARDSTATION_PRESETS[preset] });
 			}}
 		>
-			<label class="field">
-				<span>{language.t('cardstation.rule')}</span>
-				<select bind:value={preset}>
-					<option value="color">{language.t('cardstation.preset.color')}</option>
-					<option value="rarity">{language.t('cardstation.preset.rarity')}</option>
-				</select>
-			</label>
-			<button type="submit" disabled={controlsDisabled}>
+			<div class="preset-field">
+				<span class="label" id="cardstation-rule-label">{language.t('cardstation.rule')}</span>
+				<Select
+					label={language.t('cardstation.rule')}
+					options={[
+						{ value: 'color', label: language.t('cardstation.preset.color') },
+						{ value: 'rarity', label: language.t('cardstation.preset.rarity') }
+					]}
+					value={preset}
+					onchange={(value) => (preset = value as CardstationPreset)}
+				/>
+			</div>
+			<Button type="submit" variant="secondary" disabled={controlsDisabled}>
+				<SlidersHorizontal size={16} aria-hidden="true" />
 				{language.t(pending === 'set_sort_rule' ? 'cardstation.sending' : 'cardstation.applyRule')}
-			</button>
+			</Button>
 		</form>
-		<p role="status" aria-live="polite" class:error={feedback && feedback.kind !== 'accepted'}>
+		<p
+			class="feedback"
+			class:error={feedback && feedback.kind !== 'accepted'}
+			role="status"
+			aria-live="polite"
+		>
+			{#if feedback?.kind === 'accepted'}
+				<CircleCheck size={16} aria-hidden="true" class="feedback-ok" />
+			{:else if feedback}
+				<CircleAlert size={16} aria-hidden="true" />
+			{/if}
 			{feedbackText}
 		</p>
 	</section>
@@ -225,41 +303,140 @@
 	.intro {
 		margin-bottom: 1rem;
 	}
+	.feedback-panel {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 1rem 1.25rem;
+		border-radius: var(--radius-card);
+		color: var(--color-destructive);
+	}
+	.feedback-panel p {
+		color: var(--color-text-primary);
+	}
+	.empty-panel {
+		max-width: 36rem;
+		margin-top: 2rem;
+		padding: 2rem;
+		border-radius: var(--radius-panel);
+	}
+	.empty-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 3rem;
+		height: 3rem;
+		border: 1px solid var(--surface-glass-border);
+		border-radius: var(--radius-card);
+		background: var(--color-surface);
+		color: var(--color-primary);
+	}
+	.empty-panel h2 {
+		margin-top: 1rem;
+		font-size: var(--text-section-title);
+		line-height: var(--text-section-title--line-height);
+	}
+	.empty-panel p {
+		margin-top: 0.4rem;
+		color: var(--color-text-secondary);
+	}
+	.empty-steps {
+		display: grid;
+		gap: 0.4rem;
+		margin: 1.1rem 0 0;
+		padding-left: 1.4rem;
+		color: var(--color-text-secondary);
+		font-size: var(--text-body-compact);
+		line-height: var(--text-body-compact--line-height);
+	}
+	.empty-steps li::marker {
+		color: var(--color-primary);
+		font-weight: 600;
+	}
 	section {
 		margin-block: 1.5rem;
-		padding-block: 1rem;
-		border-top: 1px solid var(--color-text-secondary);
 	}
 	h2 {
+		font-weight: 600;
+	}
+	.status-panel {
+		padding: 1.25rem;
+		border-radius: var(--radius-panel);
+	}
+	.status-head {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		gap: 0.5rem 0.75rem;
+	}
+	.status-tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 24px;
+		padding: 0 0.55rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.3rem;
+		background: var(--color-surface);
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--color-destructive);
+	}
+	.status-tag.online {
+		color: var(--color-success);
+	}
+	.status-dot {
+		width: 0.45rem;
+		height: 0.45rem;
+		border-radius: 999px;
+		background: currentColor;
+	}
+	.simulation-note {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		font-size: 0.75rem;
+		color: var(--color-text-muted);
+	}
+	.live-hint {
+		display: flex;
+		align-items: center;
 		gap: 0.5rem;
+		margin: 0.85rem 0 0;
+		padding: 0.6rem 0.75rem;
+		border: 1px solid color-mix(in srgb, var(--color-warning) 40%, var(--color-border));
+		border-radius: var(--radius-control);
+		background: color-mix(in srgb, var(--color-warning) 10%, var(--color-surface));
+		font-size: var(--text-body-compact);
+	}
+	.status-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 0.75rem;
+		margin: 1rem 0 0;
+	}
+	.status-grid > div {
+		padding: 0.75rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-card);
+		background: var(--color-surface);
+	}
+	.status-grid dt {
+		font-size: var(--text-meta);
+		line-height: var(--text-meta--line-height);
+		color: var(--color-text-muted);
+	}
+	.status-grid dd {
+		margin-top: 0.2rem;
 		font-weight: 600;
 	}
-	.badge {
-		border: 1px solid currentColor;
-		border-radius: 999px;
-		padding-inline: 0.5rem;
-		font-size: 0.75rem;
-		font-weight: 500;
+	.tabular {
+		font-variant-numeric: tabular-nums;
 	}
-	.badge.online {
-		font-weight: 700;
-	}
-	dl {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-		margin-block: 0.75rem;
-	}
-	dt {
-		font-size: 0.75rem;
+	.snapshot-note {
+		margin-top: 0.85rem;
 		color: var(--color-text-secondary);
-	}
-	.field {
-		display: grid;
-		gap: 0.25rem;
+		font-size: var(--text-body-compact);
 	}
 	.buttons {
 		display: flex;
@@ -268,18 +445,42 @@
 		gap: 0.5rem;
 		margin-block: 0.75rem;
 	}
-	select,
-	button {
-		min-height: 44px;
-		max-width: 100%;
-		border: 1px solid var(--color-text-secondary);
-		border-radius: 0.25rem;
-		padding: 0.25rem 0.75rem;
+	.controls-panel {
+		padding: 1.25rem;
+		border-radius: var(--radius-panel);
 	}
-	button:disabled {
-		opacity: 0.5;
+	.device-field {
+		max-width: 20rem;
+		margin-top: 1rem;
 	}
-	.error {
+	.preset-field {
+		min-width: 14rem;
+	}
+	.controls-note {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin-top: 0.6rem;
+		color: var(--color-text-muted);
+		font-size: var(--text-body-compact);
+		line-height: var(--text-body-compact--line-height);
+	}
+	.active-rule {
+		color: var(--color-text-secondary);
+		font-size: var(--text-body-compact);
+	}
+	.feedback {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-height: 1.5rem;
+		font-size: var(--text-body-compact);
+	}
+	.feedback.error {
+		color: var(--color-destructive);
 		font-weight: 600;
+	}
+	.feedback :global(.feedback-ok) {
+		color: var(--color-success);
 	}
 </style>

@@ -5,6 +5,7 @@
 	import { afterNavigate, onNavigate, disableScrollHandling, snapshot } from '$app/navigation';
 	import { hasDeepBrowseAnchor } from '#lib/browsing/pagination.ts';
 	import Nav from './Nav.svelte';
+	import AmbientBackdrop from '#lib/components/theme/AmbientBackdrop.svelte';
 	import Footer from './Footer.svelte';
 	import SearchOverlay from '#lib/components/search/SearchOverlay.svelte';
 	import PowerSearch from '#lib/components/search/PowerSearch.svelte';
@@ -55,6 +56,9 @@
 	<PowerSearch />
 	<Nav />
 	<main id="main-content" tabindex="-1" class="app-main">
+		<div class="ambient-shell" aria-hidden="true">
+			<AmbientBackdrop variant="corner" />
+		</div>
 		<div class="app-content">
 			<AppStatus />
 			{@render children()}
@@ -64,6 +68,16 @@
 </div>
 
 <style>
+	.app-main {
+		isolation: isolate;
+	}
+	.ambient-shell {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+	}
 	@media screen and (max-width: 700px) {
 		.installed {
 			--app-header-height: calc(64px + env(safe-area-inset-top, 0px));
