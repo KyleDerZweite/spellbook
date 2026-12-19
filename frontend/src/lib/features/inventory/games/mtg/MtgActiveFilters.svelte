@@ -163,7 +163,7 @@
 	.active-filters {
 		display: flex;
 		flex-wrap: nowrap;
-		overflow: hidden;
+		overflow-x: auto;
 		align-items: center;
 		gap: 0.5rem;
 		margin-top: 0.5rem;
@@ -219,6 +219,7 @@
 		color: var(--color-text-primary);
 	}
 	.clear-filters {
+		flex: none;
 		min-height: 44px;
 		text-decoration: underline;
 		text-underline-offset: 3px;
