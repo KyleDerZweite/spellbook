@@ -137,7 +137,15 @@
 			</Button>
 		</div>
 		{#if graveyardTop}
-			<p class="pile-top">{graveyardTop.name}</p>
+			<p class="pile-top">
+				{#if graveyardTop.imageUri}<img
+						class="pile-thumb"
+						src={graveyardTop.imageUri}
+						alt=""
+						loading="lazy"
+					/>{/if}
+				<span>{graveyardTop.name}</span>
+			</p>
 		{:else}
 			<p class="zone-empty">{language.t('playtest.zone.empty')}</p>
 		{/if}
@@ -160,7 +168,15 @@
 			</Button>
 		</div>
 		{#if exileTop}
-			<p class="pile-top">{exileTop.name}</p>
+			<p class="pile-top">
+				{#if exileTop.imageUri}<img
+						class="pile-thumb"
+						src={exileTop.imageUri}
+						alt=""
+						loading="lazy"
+					/>{/if}
+				<span>{exileTop.name}</span>
+			</p>
 		{:else}
 			<p class="zone-empty">{language.t('playtest.zone.empty')}</p>
 		{/if}
@@ -256,6 +272,20 @@
 		border: 1px solid var(--color-border);
 		background: var(--color-card);
 		color: var(--color-text-primary);
+	}
+	.pile-top {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+	.pile-thumb {
+		width: 1.8rem;
+		aspect-ratio: 63 / 88;
+		object-fit: cover;
+		border-radius: 0.25rem;
+		border: 1px solid var(--color-border);
+		flex: none;
 	}
 	.zone-empty,
 	.pile-top {

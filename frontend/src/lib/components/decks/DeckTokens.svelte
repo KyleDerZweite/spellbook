@@ -95,7 +95,7 @@
 							/>{:else}<p>
 								{language.t('sentence.Artwork.unavailable.for.p0', { p0: String(face.name) })}
 							</p>{/if}
-					{:else}<details>
+					{:else}<details open>
 							<summary>
 								{face.name}
 							</summary>{#if face.imageUri || face.imageUriSmall}{@const faceUrl =
@@ -189,7 +189,7 @@
 						{/if}
 					</form>
 				{/if}
-				{#if sources(token.sourceEntryIds)}<details class="token-sources">
+				{#if sources(token.sourceEntryIds)}<details class="token-sources" open>
 						<summary>{language.t('ui.Referenced.by')}</summary>
 						<p>{sources(token.sourceEntryIds)}</p>
 					</details>{/if}

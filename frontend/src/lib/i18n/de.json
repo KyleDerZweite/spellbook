@@ -1889,5 +1889,6 @@
 	"cardstation.empty.step2": "Code mit der Spellbook-App scannen.",
 	"cardstation.empty.step3": "Die Cardstation erscheint hier, sobald sie verknüpft ist.",
 	"cardstation.controlsOffline": "Die Cardstation ist offline.",
-	"ui.Export": "Exportieren"
+	"ui.Export": "Exportieren",
+	"dashboard.viewInInventory": "Im Bestand ansehen"
 }

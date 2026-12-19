@@ -26,7 +26,7 @@
 			valuationError={controller.savedDecks.valuationError?.message}
 			onInspect={controller.inspect}
 		/>
-		{#if selectedDeck.description}<details class="deck-notes">
+		{#if selectedDeck.description}<details class="deck-notes" open>
 				<summary>{language.t('ui.Deck.notes')}</summary>
 				<p class="muted">{selectedDeck.description}</p>
 			</details>{/if}

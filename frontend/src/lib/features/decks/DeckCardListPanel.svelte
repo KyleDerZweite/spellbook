@@ -98,11 +98,7 @@
 		{#if !visibleCards.length && deckCards.length}<p class="empty-state">
 				{language.t('ui.No.deck.cards.match.this.filter')}
 			</p>{/if}
-		<details
-			id="format-checks"
-			class="legality"
-			open={controller.savedDecks.warnings.length > 0 || !!controller.savedDecks.legalityError}
-		>
+		<details id="format-checks" class="legality" open>
 			<summary>
 				{controller.savedDecks.warnings.length && selectedDeck.format
 					? language.t('deck.legality.notLegalCount', {

@@ -111,6 +111,16 @@
 	.card-tile.tapped {
 		transform: rotate(90deg);
 	}
+	.card-tile:hover,
+	.card-tile:focus-visible {
+		transform: translateY(-0.35rem) scale(1.04);
+		box-shadow: 0 10px 22px rgb(0 0 0 / 0.3);
+		z-index: 1;
+	}
+	.card-tile.tapped:hover,
+	.card-tile.tapped:focus-visible {
+		transform: rotate(90deg) scale(1.04);
+	}
 	.card-fallback {
 		display: grid;
 		place-items: center;

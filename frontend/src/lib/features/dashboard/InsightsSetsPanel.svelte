@@ -40,7 +40,12 @@
 							onerror={() => (failedIcons = [...failedIcons, item.label])}
 						/>{:else}<span>{item.label.toUpperCase()}</span>{/if}
 				</span>
-				<span class="set-name">{setName(item.label)}</span>
+				<a
+					class="set-name"
+					href={`/mtg/inventory?set=${encodeURIComponent(item.label.toLowerCase())}`}
+				>
+					{setName(item.label)}
+				</a>
 				<div
 					class="track"
 					role="img"
@@ -121,8 +126,17 @@
 		align-items: center;
 		min-height: 32px;
 	}
-	.set-row span {
+	.set-row span,
+	.set-row a {
 		overflow-wrap: anywhere;
+	}
+	.set-name {
+		color: var(--color-text-primary);
+		text-decoration: none;
+	}
+	.set-name:hover {
+		color: var(--color-primary);
+		text-decoration: underline;
 	}
 	.set-row strong {
 		font-weight: 500;
