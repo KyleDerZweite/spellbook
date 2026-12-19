@@ -44,7 +44,6 @@ PRINTING = "11111111-1111-4111-8111-111111111111"
         "/api/mobile/v1/mtg/inventory",
         "/api/mobile/v1/mtg/inventory/value",
         "/api/mobile/v1/mtg/decks",
-        "/api/mobile/v1/mtg/scan/sessions",
         "/api/web/v1/commands",
         "/api/web/v1/auth/login",
         "/api/web/v1/auth/register",

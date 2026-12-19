@@ -27,7 +27,7 @@ describe('same-origin streaming API proxy', () => {
 			const send = vi
 				.fn<typeof fetch>()
 				.mockResolvedValue(new Response(new Uint8Array(8), { headers }));
-			const response = await proxyApi(event('/api/v1/mtg/scan/artifacts/image'), undefined, send);
+			const response = await proxyApi(event('/api/v1/mtg/physical-boxes'), undefined, send);
 			expect(response.headers.get('content-length')).toBe(encoding ? null : '8');
 			expect(response.headers.has('content-encoding')).toBe(false);
 			expect(new Uint8Array(await response.arrayBuffer())).toHaveLength(8);

@@ -150,7 +150,7 @@ test('built PWA worker preserves the public-only cache and explicit update bound
 		'/api/v1/auth/qr/requests/code',
 		'/api/v1/account/events',
 		'/api/v1/mtg/catalog/search',
-		'/api/v1/mtg/scan/artifacts/photo.png',
+		'/api/v1/mtg/physical-boxes',
 		'/auth/login',
 		'/app',
 		'/showcase/sol-ring.webp'

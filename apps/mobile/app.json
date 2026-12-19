@@ -27,17 +27,9 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow Spellbook to scan QR codes and photograph cards.",
+          "cameraPermission": "Allow Spellbook to scan QR codes.",
           "microphonePermission": false,
           "recordAudioAndroid": false
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "cameraPermission": "Allow Spellbook to photograph cards for Scan.",
-          "photosPermission": "Allow Spellbook to choose card photos for Scan.",
-          "microphonePermission": false
         }
       ]
     ]

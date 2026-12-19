@@ -60,26 +60,15 @@ test('standalone Compose defaults to postgres, db-apply, api, state-worker and f
 	}
 });
 
-test('catalog and scan are opt-in profiles', () => {
-	const model = config([
-		'-p',
-		'spellbook-selfhost',
-		'--profile',
-		'catalog',
-		'--profile',
-		'scan',
-		'config'
-	]);
+test('catalog is an opt-in profile', () => {
+	const model = config(['-p', 'spellbook-selfhost', '--profile', 'catalog', 'config']);
 	assert.deepEqual(Object.keys(model.services).sort(), [
 		'api',
 		'catalog',
 		'db-apply',
 		'frontend',
 		'postgres',
-		'scan',
 		'state-worker'
 	]);
 	assert.deepEqual(model.services.catalog.profiles, ['catalog']);
-	assert.deepEqual(model.services.scan.profiles, ['scan']);
-	assert.equal(model.services.scan.ports, undefined);
 });

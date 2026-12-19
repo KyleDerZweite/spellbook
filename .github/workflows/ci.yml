@@ -104,12 +104,11 @@ jobs:
       - name: Build images
         if: steps.changes.outputs.run == 'true'
         run: |
-          for image in api state catalog scan frontend; do
+          for image in api state catalog frontend; do
             case "$image" in
               api) file=backend/api/Dockerfile ;;
               state) file=backend/workers/state/Dockerfile ;;
               catalog) file=backend/workers/catalog/Dockerfile ;;
-              scan) file=backend/workers/scan/Dockerfile ;;
               frontend) file=frontend/Dockerfile ;;
             esac
             docker build --file "$file" --tag "spellbook-$image:ci" .

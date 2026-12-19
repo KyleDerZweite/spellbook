@@ -275,12 +275,12 @@ def test_commit_supported_defaults_are_normalized(condition: str, finish: str) -
                     "text": "1 Opt",
                     "defaultFinish": f" {finish} ",
                     "defaultCondition": f" {condition} ",
-                    "source": " scan_review ",
+                    "source": " mobile ",
                 },
             )
         assert prepare.await_args is not None
         intent = prepare.await_args.args[1]
-        assert intent.source == "scan_review"
+        assert intent.source == "mobile"
         assert intent.import_input == {"text": "1 Opt", "finish": finish, "condition": condition}
 
     asyncio.run(scenario())

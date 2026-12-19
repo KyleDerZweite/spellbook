@@ -99,7 +99,7 @@ export interface InventoryReadApplication {
 	): Promise<InventoryLocation | RevisionChanged>;
 }
 
-export type InventorySource = 'mobile' | 'web' | 'import' | 'scan' | 'scan_review';
+export type InventorySource = 'mobile' | 'web' | 'import';
 export interface InventoryAcknowledgement {
 	requestId: string;
 	inventoryId: string | null;

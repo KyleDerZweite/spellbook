@@ -8,7 +8,6 @@ export type CardstationCommand = Schema<'CardstationCommandRequest'>;
 export type CardstationCommandResult = Schema<'CardstationCommandResult'>;
 
 export const CARDSTATION_SLOT_COUNT = 8;
-export const CARDSTATION_REFRESH_MS = 3000;
 
 /** Always eight positions in order; positions the device did not report stay empty. */
 export function normalizeSlots(slots: readonly CardstationSlot[] | undefined) {

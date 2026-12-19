@@ -61,7 +61,6 @@ updates:
       - '/backend/api'
       - '/backend/workers/state'
       - '/backend/workers/catalog'
-      - '/backend/workers/scan'
       - '/frontend'
     ignore:
       - dependency-name: 'python'

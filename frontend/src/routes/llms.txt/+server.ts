@@ -6,9 +6,9 @@ export const GET: RequestHandler = ({ url }) => {
 	const origin = url.origin;
 	const overview = `# Spellbook
 
-> Spellbook manages Magic: The Gathering inventories and decklists, with public catalog search and authenticated card-image upload and review.
+> Spellbook manages Magic: The Gathering inventories and decklists, with public catalog search and account-owned Inventory, Decks and Physical Boxes.
 
-Catalog browsing is public. Inventory, decks, scan sessions, and account settings belong to the signed-in account. Scan candidates enter inventory only after explicit review and confirmation. The application and API origin is ${origin}.
+Catalog browsing is public. Inventory, decks, and account settings belong to the signed-in account. The application and API origin is ${origin}.
 `;
 	const accountGuide = demoMode
 		? `
@@ -84,7 +84,6 @@ Spellbook serves a read-only Streamable HTTP MCP endpoint at [MCP endpoint](${or
 - [Catalog search](${origin}/mtg/search): Browse canonical cards and their printings without an account.
 - [Inventory](${origin}/mtg/inventory): Manage the signed-in account's owned physical cards.
 - [Decks](${origin}/mtg/decks): Manage decklists and compare requirements with owned cards.
-- [Scan review](${origin}/mtg/scan): Upload card images, review candidates, and explicitly confirm inventory additions.
 - [OpenAPI](${origin}/openapi.json): Methods, request schemas, and responses for /api/v1/mtg/ operations.
 `,
 		{

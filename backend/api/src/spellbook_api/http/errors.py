@@ -27,7 +27,6 @@ from spellbook_core.mtg.errors import (
     PhysicalBoxNotFoundError,
 )
 from spellbook_core.mtg.profile import SummaryRangeError
-from spellbook_core.mtg.scan import ScanError
 from spellbook_core.mtg.valuation import InventoryPriceNotFound, PriceReadUnavailable
 from spellbook_core.qr import QrAuthError
 from starlette.exceptions import HTTPException
@@ -76,8 +75,6 @@ def error_response(cause: Exception) -> Response:
         cause = HttpError(503, dict(kind="PriceReadUnavailable", message=str(cause)))
     elif isinstance(cause, InventoryPriceNotFound):
         cause = HttpError(404, str(cause))
-    elif isinstance(cause, ScanError):
-        cause = HttpError(cause.status, dict(kind=cause.kind, message=str(cause)))
     elif isinstance(cause, DeckLibraryRevisionChanged):
         cause = HttpError(409, dict(kind="RevisionChanged", message=str(cause)))
     elif isinstance(cause, DeckNotFoundError):
@@ -175,7 +172,6 @@ def install_error_handlers(http: FastAPI) -> None:
         PhysicalBoxNotFoundError,
         InventoryCountError,
         SummaryRangeError,
-        ScanError,
         QrAuthError,
         DeviceSessionError,
         ProfileError,

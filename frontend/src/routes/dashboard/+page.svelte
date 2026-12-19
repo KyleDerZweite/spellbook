@@ -34,7 +34,7 @@
 
 	onMount(() => {
 		subscription = workspaceSavedState.subscribe({
-			topics: ['inventory', 'decks', 'scan', 'values'],
+			topics: ['inventory', 'decks', 'values'],
 			clear: () => {
 				dashboard = null;
 				loadError = '';

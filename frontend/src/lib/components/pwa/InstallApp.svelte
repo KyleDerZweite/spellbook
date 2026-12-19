@@ -84,7 +84,7 @@
 				)}
 			</p>
 		</details>
-		<p>{language.t('ui.Spellbook.needs.an.internet.connection.for.account.data.and.scanning')}</p>
+		<p>{language.t('ui.Spellbook.needs.an.internet.connection.for.account.data')}</p>
 		<p role="status">{message}</p>
 	{/if}
 	{#if !pwaState.standalone || testFlightUrl || appStoreUrl}

@@ -71,7 +71,6 @@ export interface DashboardSummary {
 	conditions: DashboardDistribution[];
 	recentEntries: DashboardRecentEntry[];
 	decks: DashboardDeck[];
-	pendingScanReviews: number | null;
 	inventoryValue: CurrentInventoryValue | null;
 	inventoryValueHistory: InventoryValueHistory | null;
 	valuationError: { kind: 'PriceReadUnavailable'; message: string } | null;

@@ -8,7 +8,6 @@ account-owned state and published public catalog data.
 Browser / PWA -> SvelteKit SSR/forms & same-origin proxy -> Python API -> PostgreSQL 18
 Mobile / API  -> Python API (linked-device bearer token)               -> PostgreSQL 18
 Scryfall      -> Catalog worker -> staging tables -> atomic generation swap
-Scan bytes    -> Python API -> Scan worker (in-memory only) -> recognition metadata
 State worker  -> daily ValueHistory checkpoints & invalidation jobs
 ```
 
@@ -21,7 +20,6 @@ State worker  -> daily ValueHistory checkpoints & invalidation jobs
 | Domain core  | `backend/core/`           | Python `spellbook_core` package (subdomain DAG)     |
 | Workers      | `backend/workers/catalog` | Scryfall catalog ingestion and atomic publication   |
 |              | `backend/workers/state`   | Saved-state invalidation and value checkpoints      |
-|              | `backend/workers/scan`    | Card image recognition and upload processing        |
 | Mobile       | `apps/mobile/`            | Expo / React Native companion (iOS and Android)     |
 | API contract | `contracts/`              | OpenAPI specification and generated client types    |
 | Schema       | `backend/schema/`         | Declarative PostgreSQL 18 SQL schema                |

@@ -38,8 +38,7 @@ rely on it.
 | Website, API, PostgreSQL              | Working                                                                    |
 | Mobile app (Expo, iOS & Android)      | Working MVP on `main` ([`apps/mobile/`](apps/mobile/README.md))            |
 | Physical Boxes & quantity allocations | Implemented                                                                |
-| Scan (image upload)                   | Upload and manual Printing selection kept, UI entry paused                 |
-| Cardstation (physical sorter)         | Local device software in separate repo; two-way Spellbook integration next |
+| Cardstation (physical sorter)         | Separate repo; relay remote control shipped, job workflows next            |
 
 ## Quick Start
 
@@ -56,8 +55,8 @@ just test-db    # disposable PostgreSQL 18 database suites
 ```
 
 `just dev` stores its state in gitignored `.local/dev/` and selects free loopback ports. Optional
-flags: `--catalog`, `--scan` and `--demo`. Stop it with `just dev-stop`; reset the schema explicitly
-with `just db-reset`. See `just --list` for all recipes.
+flags: `--catalog` and `--demo`. Stop it with `just dev-stop`; reset the schema explicitly with
+`just db-reset`. See `just --list` for all recipes.
 
 ### Container self-hosting
 
@@ -77,22 +76,21 @@ You need Podman and podman-compose. No `.env` file is needed.
    podman-compose -f compose.yml --profile catalog run --rm catalog
    ```
 
-4. Optional: enable the Scan worker profile with `--profile scan`. Stop the stack with
-   `podman-compose -f compose.yml down`. Your data stays.
+4. Stop the stack with `podman-compose -f compose.yml down`. Your data stays.
 
 Ports, storage and recovery: [Deployment](docs/DEPLOYMENT.md).
 
 ## Architecture
 
-| Part         | Technology                    | Where                                     |
-| ------------ | ----------------------------- | ----------------------------------------- |
-| Website      | SvelteKit                     | [`frontend/`](frontend)                   |
-| API          | Python, FastAPI               | [`backend/api/`](backend/api/README.md)   |
-| Domain logic | Python                        | [`backend/core/`](backend/core/README.md) |
-| Workers      | Python (Catalog, State, Scan) | [`backend/workers/`](backend/workers)     |
-| Mobile app   | Expo, React Native            | [`apps/mobile/`](apps/mobile/README.md)   |
-| Data         | PostgreSQL                    | [`backend/schema/`](backend/schema/)      |
-| API contract | OpenAPI                       | [`contracts/`](contracts/README.md)       |
+| Part         | Technology              | Where                                     |
+| ------------ | ----------------------- | ----------------------------------------- |
+| Website      | SvelteKit               | [`frontend/`](frontend)                   |
+| API          | Python, FastAPI         | [`backend/api/`](backend/api/README.md)   |
+| Domain logic | Python                  | [`backend/core/`](backend/core/README.md) |
+| Workers      | Python (Catalog, State) | [`backend/workers/`](backend/workers)     |
+| Mobile app   | Expo, React Native      | [`apps/mobile/`](apps/mobile/README.md)   |
+| Data         | PostgreSQL              | [`backend/schema/`](backend/schema/)      |
+| API contract | OpenAPI                 | [`contracts/`](contracts/README.md)       |
 
 ## Where to read next
 

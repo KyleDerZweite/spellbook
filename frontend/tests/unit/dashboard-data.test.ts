@@ -15,7 +15,7 @@ const user: AuthUser = {
 beforeEach(() => vi.clearAllMocks());
 describe('dashboard web adaptation', () => {
 	it('preserves the authenticated actor and backend summary', async () => {
-		const summary = { totals: { total: 3 }, pendingScanReviews: null };
+		const summary = { totals: { total: 3 } };
 		mocks.get.mockResolvedValue(summary);
 		expect(await getDashboard(user)).toBe(summary);
 		expect(mocks.get).toHaveBeenCalledWith(user);

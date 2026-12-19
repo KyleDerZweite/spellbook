@@ -18,9 +18,9 @@ read with `Cache-Control: no-store`. The runtime constructs its Core owner from 
 and SessionAuth; invalid explicit Bearer credentials return 401.
 
 The candidate assembles Auth/QR, Account/Profile/Dashboard, four canonical Catalog adapters, sixteen
-Inventory/Groups/import adapters, five Valuation adapters, seven Scan adapters and SavedState. It is
-the normal API in the unmerged candidate, including nineteen Deck routes and all nine closed web
-commands. Root scripts, Compose and the explicit Python migrator use installed packages. The
+Inventory/Groups/import adapters, five Valuation adapters and SavedState. It is the normal API in
+the unmerged candidate, including nineteen Deck routes and all nine closed web commands. Root
+scripts, Compose and the explicit Python migrator use installed packages. The
 [migration contract](https://github.com/KyleDerZweite/spellbook/blob/3eb6084016650ecc5408d84f6c59b7b17360fe4f/docs/architecture/python-backend-migration.md)
 owns functional acceptance and remaining integration work. There are no schedulers or ingestion jobs
 in this process.
@@ -33,12 +33,12 @@ owns finite connection acquisition, and the local `../core` package owns typed a
 behavior. Core pins Psycopg 3 separately. Pydantic validates trusted startup origins, native
 Path/Query inputs, bounded JSON objects and the nine strict command models. Body dependencies
 preserve authority and throttle ordering before decoding. Ruff owns lint/format; strict Mypy checks
-source and tests. Pytest and httpx2 provide component/host tests and Starlette TestClient transport.
-Hatchling embeds the canonical schema and unchanged SQL/journal/snapshot assets in both
-distributions, including a wheel rebuilt from the sdist. `python-multipart==0.0.32` remains for
-account form parsing. `httpx2` is the runtime dependency for the transient Scan worker handoff.
-`wsproto` gives the h11-based Uvicorn server WebSocket support for the outbound Cardstation relay
-socket. The regenerated API lock freezes their transitive dependencies.
+source and tests. Pytest and httpx2 (dev dependency) provide component/host tests and Starlette
+TestClient transport. Hatchling embeds the canonical schema and unchanged SQL/journal/snapshot
+assets in both distributions, including a wheel rebuilt from the sdist. `python-multipart==0.0.32`
+remains for account form parsing. `wsproto` gives the h11-based Uvicorn server WebSocket support for
+the outbound Cardstation relay socket. The regenerated API lock freezes their transitive
+dependencies.
 
 ## Run locally
 
@@ -94,17 +94,17 @@ require the assigned disposable target and do not run during ordinary unit tests
 and `create_inventory_values` supply the real Dashboard dependency. `VALUE_HISTORY_TIMEZONE`
 defaults to `Europe/Berlin`, is validated before resources are constructed and configures private
 history reads. `GET /api/v1/mtg/dashboard` authenticates and computes account-scoped totals,
-distributions, recent entries, Deck availability and optional Scan counts in one read-only
-repeatable-read transaction. Current value and thirty-day history reuse that transaction and its
-PostgreSQL clock. The response also includes actual active-Catalog distributions and bounded
-missing/alternate requirement previews from the same account snapshot. Unknown Catalog identities
-keep their owned quantities; unavailable Catalog reads return a null breakdown. Savepoints isolate
-optional Catalog/Scan/valuation failures; aggregate overflow retains the existing 503 summary error.
-The opt-in `backend/core/tests/test_dashboard_catalog_postgres.py` cases cover active-generation
-partitions, weighted counts, unmatched identities, requirement bounds and account isolation on an
-exclusively assigned disposable target. The opt-in `backend/core/tests/test_dashboard_postgres.py`
-case covers real aggregates, exact-first Deck allocation, current/history reads and account
-isolation; Root owns its assigned database execution.
+distributions, recent entries and Deck availability in one read-only repeatable-read transaction.
+Current value and thirty-day history reuse that transaction and its PostgreSQL clock. The response
+also includes actual active-Catalog distributions and bounded missing/alternate requirement previews
+from the same account snapshot. Unknown Catalog identities keep their owned quantities; unavailable
+Catalog reads return a null breakdown. Savepoints isolate optional Catalog/valuation failures;
+aggregate overflow retains the existing 503 summary error. The opt-in
+`backend/core/tests/test_dashboard_catalog_postgres.py` cases cover active-generation partitions,
+weighted counts, unmatched identities, requirement bounds and account isolation on an exclusively
+assigned disposable target. The opt-in `backend/core/tests/test_dashboard_postgres.py` case covers
+real aggregates, exact-first Deck allocation, current/history reads and account isolation; Root owns
+its assigned database execution.
 
 ## Routing and request validation
 
@@ -113,14 +113,14 @@ precedes Inventory so literal value reads do not match the Inventory entry param
 paths are canonical; unknown paths and trailing slashes return 404 without redirects. HEAD and
 OPTIONS are unregistered and return 405 on known paths, with native Allow headers. Pydantic
 validates transport values; request failures return safe 400 JSON without raw validation inputs.
-Body dependencies authenticate before decoding; Auth forms count attempts first and Scan checks
-upload authority first. The 1 MiB default JSON limit, smaller QR limits and 12 MiB
-host/form/Multipart cap remain. Starlette/python-multipart parses forms with finite part counts; a
-small completion guard rejects incomplete uploads and closes files. Cookie cleanup precedes
-replacement cookies, and cache/Robots policy applies to errors. Uvicorn uses its standard h11
-protocol with no Node method, path, number or Fetch MIME emulation. The checked-in OpenAPI artifact
-is published without generating a competing schema. The project is pre-release; current-version
-receipt replay matters, but historical wire/stored-data compatibility is not promised.
+Body dependencies authenticate before decoding; Auth forms count attempts first. The 1 MiB default
+JSON limit, smaller QR limits and 12 MiB host/form/Multipart cap remain. Starlette/python-multipart
+parses forms with finite part counts; a small completion guard rejects incomplete uploads and closes
+files. Cookie cleanup precedes replacement cookies, and cache/Robots policy applies to errors.
+Uvicorn uses its standard h11 protocol with no Node method, path, number or Fetch MIME emulation.
+The checked-in OpenAPI artifact is published without generating a competing schema. The project is
+pre-release; current-version receipt replay matters, but historical wire/stored-data compatibility
+is not promised.
 
 ## Resource limits
 
@@ -145,11 +145,10 @@ rejection and file closure remain covered.
 
 ## Shutdown
 
-Shutdown closes admission and SSE before Uvicorn drain, then settles listener/Core work, closes the
-Scan worker adapter, settles native work, joins the dedicated executor and closes the request pool
-last. All host shutdown phases share the 15-second deadline, including partial startup cleanup. A
-deadline failure is not permission to force termination. Cancellation never establishes that a
-mutation did not commit.
+Shutdown closes admission and SSE before Uvicorn drain, then settles listener/Core work, settles
+native work, joins the dedicated executor and closes the request pool last. All host shutdown phases
+share the 15-second deadline, including partial startup cleanup. A deadline failure is not
+permission to force termination. Cancellation never establishes that a mutation did not commit.
 
 ## Build
 
@@ -205,15 +204,6 @@ owner; `--fixtures-dir` remains available. The external wheel test checks all th
 `--help` commands and entrypoint mappings, exact fixture hashes, actual fixture discovery and
 complete streaming bundle validation after rebuilding from the sdist. It performs no database
 operation.
-
-## Scan worker handoff
-
-With `DATABASE_URL`, the host constructs `HttpScanWorker` and Core `create_scan`, then registers
-`create_scan_routes` once. `SCAN_WORKER_URL` defaults to `http://scan-worker:8080`. No storage
-adapter or S3 configuration exists. Images are bounded raw request bytes passed to the worker, never
-files. No-DB Discovery startup constructs no worker adapter. Request settlement precedes worker
-close and pool close. Tests exercise real HTTP transport and timeout. Production PostgreSQL, proxy
-and independently installed worker acceptance remain separate evidence.
 
 ## Scheduled work
 

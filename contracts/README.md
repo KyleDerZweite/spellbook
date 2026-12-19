@@ -26,8 +26,7 @@ unknown paths and trailing slashes return 404 without redirects. Scalar query pa
 last supplied value; declared list filters retain all values. Request validation returns safe 400
 JSON errors rather than FastAPI 422 details. Previous API paths are removed without compatibility
 shims. without aliases, redirects or fallback dispatch; older clients must update. Browser Auth
-pages retain their separate API form bridges. The Scan worker's internal methods and generated
-documentation remain outside the public API contract.
+pages retain their separate API form bridges.
 
 ## Wire fixtures
 

@@ -144,7 +144,6 @@ assert entrypoints['spellbook-demo-replace-inventory'] == (
 )
 assert entrypoints['spellbook-demo-account'] == 'spellbook_api.operators.demo_account:main'
 import python_multipart, httpx2
-from spellbook_api.scan_worker import HttpScanWorker
 for package in (spellbook_api, spellbook_core):
     assert '/site-packages/' in package.__file__
 assert find_spec('spellbook_api.http.compatibility') is None

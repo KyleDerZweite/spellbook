@@ -31,7 +31,6 @@ jobs:
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_test
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_test
-      SCAN_WORKER_URL: http://127.0.0.1:5227
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -65,15 +64,6 @@ jobs:
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_operators_demo
         run: ../../.venv/bin/python -m pytest ../core/tests/test_operators_postgres.py
-      - name: Start the actual Scan worker scaffold
-        run: |
-          uv run --package spellbook-scan-worker --no-sync uvicorn scan_worker.main:app --host 127.0.0.1 --port 5227 > ../.scan-worker-test.log 2>&1 &
-          echo "$!" > ../.scan-worker-test.pid
-          for attempt in {1..50}; do
-            if curl --fail --silent http://127.0.0.1:5227/health > /dev/null; then exit 0; fi
-            sleep 0.2
-          done
-          exit 1
       - run: pnpm --dir .. db:apply
       - run: pnpm --dir .. build
         env:
@@ -85,9 +75,4 @@ jobs:
         working-directory: backend/api
         run: ../../.venv/bin/python -m pytest tests/test_demo_read_only.py
       - run: pnpm test:http
-      - run: pnpm test:scan
       - run: pnpm test:sync
-      - name: Stop the owned Scan worker
-        if: always()
-        run: |
-          if test -f ../.scan-worker-test.pid; then kill "$(cat ../.scan-worker-test.pid)"; fi

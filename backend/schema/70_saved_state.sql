@@ -1,4 +1,4 @@
--- Declarative Spellbook schema: 80_saved_state.sql
+-- Declarative Spellbook schema: 70_saved_state.sql
 
 CREATE FUNCTION public.spellbook_public_values_notify() RETURNS trigger
     LANGUAGE plpgsql
@@ -65,8 +65,5 @@ CREATE TRIGGER saved_state_profile AFTER INSERT OR DELETE OR UPDATE ON public.us
 
 CREATE TRIGGER saved_state_public_prices AFTER INSERT OR DELETE OR UPDATE ON public.price_state FOR EACH ROW EXECUTE FUNCTION public.spellbook_public_values_notify();
 
-CREATE TRIGGER saved_state_scan_artifacts AFTER INSERT OR DELETE OR UPDATE ON public.scan_artifacts FOR EACH ROW EXECUTE FUNCTION public.spellbook_saved_state_notify('scan');
 
-CREATE TRIGGER saved_state_scan_review AFTER INSERT OR DELETE OR UPDATE ON public.scan_review_items FOR EACH ROW EXECUTE FUNCTION public.spellbook_saved_state_notify('scan');
 
-CREATE TRIGGER saved_state_scan_sessions AFTER INSERT OR DELETE OR UPDATE ON public.scan_sessions FOR EACH ROW EXECUTE FUNCTION public.spellbook_saved_state_notify('scan');

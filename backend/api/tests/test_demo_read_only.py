@@ -67,15 +67,13 @@ def demo_database() -> Iterator[tuple[str, psycopg.Connection[Any]]]:
             connection.execute("DELETE FROM user_profiles WHERE username = 'demo'")
 
 
-def test_demo_writes_do_not_reach_storage_or_scan_worker(
+def test_demo_writes_do_not_reach_storage(
     monkeypatch: pytest.MonkeyPatch, demo_database: tuple[str, psycopg.Connection[Any]]
 ) -> None:
     database, connection = demo_database
     lifetime = create_application(
         Configuration(ORIGIN, database_url=database, demo_login_enabled=True)
     )
-    worker = AsyncMock()
-    monkeypatch.setattr(lifetime.http.state.resources.scan_worker, "process", worker)
     api = "/api/v1"
     credentials = f"{api}/auth"
     mtg = f"{api}/mtg"
@@ -100,10 +98,6 @@ def test_demo_writes_do_not_reach_storage_or_scan_worker(
         deck = client.post(f"{mtg}/decks", headers=bearer, json={"name": "Prepared deck"})
         assert deck.status_code == 200, deck.text
         deck_id = deck.json()[-1]["id"]
-        scan = client.post(f"{mtg}/scan/sessions", headers=bearer)
-        assert scan.status_code == 200, scan.text
-        scan_id = scan.json()["session"]["id"]
-
         connection.execute(
             "UPDATE local_credentials SET password_hash=%s WHERE account_id=%s",
             (hash_password("demo"), account_id),
@@ -139,30 +133,15 @@ def test_demo_writes_do_not_reach_storage_or_scan_worker(
                 method == "POST" and (template in READ_POSTS or template in SESSION_POSTS)
             ):
                 continue
-            concrete = (
-                template.replace("{sessionId}", scan_id)
-                .replace("{deckId}", deck_id)
-                .replace("{code}", code)
-            )
+            concrete = template.replace("{deckId}", deck_id).replace("{code}", code)
             path = re.sub(r"\{[^}]+\}", PLACEHOLDER, concrete)
             for headers in (demo_bearer, demo_cookie):
-                body_headers = {"Content-Type": "image/png"} if path.endswith("/frames") else {}
-                response = client.request(
-                    method, path, headers={**headers, **body_headers}, content=b"invalid body"
-                )
+                response = client.request(method, path, headers=headers, content=b"invalid body")
                 assert response.status_code == 403, (method, path, response.text)
                 assert response.json() == ERROR, (method, path, response.text)
 
         assert (
             client.post(f"{mtg}/decks", headers=demo_bearer, json={"name": "Must not save"}).json()
-            == ERROR
-        )
-        assert (
-            client.post(
-                f"{mtg}/scan/sessions/{scan_id}/frames",
-                headers={**demo_bearer, "Content-Type": "image/png"},
-                content=b"\x89PNG\r\n\x1a\nfixture",
-            ).json()
             == ERROR
         )
         legacy = client.post(
@@ -176,7 +155,6 @@ def test_demo_writes_do_not_reach_storage_or_scan_worker(
             f"{mtg}/decks",
             f"{mtg}/inventory",
             f"{mtg}/physical-boxes",
-            f"{mtg}/scan/sessions/{scan_id}/result",
             f"{qr}/requests/{code}",
         ):
             response = client.get(endpoint, headers=demo_bearer)
@@ -190,6 +168,5 @@ def test_demo_writes_do_not_reach_storage_or_scan_worker(
             assert response.status_code == expected, (endpoint, response.text)
 
         assert snapshot(connection) == before
-        worker.assert_not_awaited()
         assert client.post(f"{credentials}/logout", headers=demo_bearer).status_code == 204
         assert client.get(f"{credentials}/session", headers=demo_bearer).status_code == 401

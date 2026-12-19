@@ -1,1 +1,0 @@
-"""Spellbook scan worker package."""

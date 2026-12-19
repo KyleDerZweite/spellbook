@@ -248,7 +248,7 @@ it('guards deferred body publication, registration disposal and pre-write reads 
 	workspace.stop();
 });
 
-it('retains a freshly hydrated selected Scan context when its subscription mounts before layout activation', async () => {
+it('retains a freshly hydrated selected Deck context when its subscription mounts before layout activation', async () => {
 	const listeners = new Map<string, (event: { data: string }) => void>();
 	const workspace = new WorkspaceSavedState({
 		source: () => ({
@@ -268,7 +268,7 @@ it('retains a freshly hydrated selected Scan context when its subscription mount
 	let recentSessions = ['fresh-owned-session'];
 	const readTargets: Array<string | null> = [];
 	const subscription = workspace.subscribe({
-		topics: ['scan'],
+		topics: ['decks'],
 		clear() {
 			selectedSession = null;
 			recentSessions = [];
@@ -294,7 +294,7 @@ it('retains a freshly hydrated selected Scan context when its subscription mount
 	expect(selectedSession).toBeNull();
 });
 
-it.each(['profile', 'inventory', 'decks', 'scan'] as const)(
+it.each(['profile', 'inventory', 'decks', 'values'] as const)(
 	'preserves a fresh pre-start %s subscriber through reset, but clears it on account replacement',
 	async (topic) => {
 		const sources: Array<Map<string, (event: { data: string }) => void>> = [];

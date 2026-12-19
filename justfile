@@ -30,7 +30,6 @@ check:
 	cd backend/core && uv run --package spellbook-core --no-sync ruff check && uv run --package spellbook-core --no-sync ruff format --check
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync ruff check && uv run --package spellbook-state-worker --no-sync ruff format --check
 	cd backend/workers/catalog && uv run --package spellbook-worker --no-sync ruff check && uv run --package spellbook-worker --no-sync ruff format --check
-	cd backend/workers/scan && uv run --package spellbook-scan-worker --no-sync ruff check && uv run --package spellbook-scan-worker --no-sync ruff format --check
 	pnpm lint
 	pnpm check:boundaries
 	pnpm --dir frontend check
@@ -44,7 +43,6 @@ test:
 	cd backend/api && uv run --package spellbook-api --no-sync pytest -q
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync pytest -q
 	cd backend/workers/catalog && uv run --package spellbook-worker --no-sync pytest -q
-	cd backend/workers/scan && uv run --package spellbook-scan-worker --no-sync pytest -q
 
 test-db:
 	node scripts/dev/main.mjs test-db

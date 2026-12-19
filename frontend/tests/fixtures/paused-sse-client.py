@@ -48,7 +48,7 @@ with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as client:
         body = buffer[:size]
         total += size
         protected_after_terminal = protected_after_terminal or (terminal and (b"event: invalidate" in body or b"event: reset" in body))
-        post_revocation_topic = post_revocation_topic or b'"scan"' in body
+        post_revocation_topic = post_revocation_topic or b'"inventory"' in body
         terminal = terminal or b"auth-expired" in body
         buffer = buffer[size + 2:]
     print(json.dumps({"bytes": total, "authExpired": terminal, "protectedAfterTerminal": protected_after_terminal, "postRevocationTopic": post_revocation_topic}), flush=True)

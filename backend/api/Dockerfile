@@ -10,7 +10,6 @@ COPY backend/core/pyproject.toml backend/core/pyproject.toml
 COPY backend/api/pyproject.toml backend/api/pyproject.toml
 COPY backend/workers/state/pyproject.toml backend/workers/state/pyproject.toml
 COPY backend/workers/catalog/pyproject.toml backend/workers/catalog/pyproject.toml
-COPY backend/workers/scan/pyproject.toml backend/workers/scan/pyproject.toml
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --package spellbook-api --no-dev --no-install-workspace --python 3.14.11
 COPY backend/core/src backend/core/src

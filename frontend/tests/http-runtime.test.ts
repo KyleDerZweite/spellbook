@@ -57,7 +57,6 @@ test('web environment excludes database, worker, storage and inherited proxy aut
 			DATABASE_URL: 'private',
 			TEST_DATABASE_URL: 'private',
 			PGHOST: 'private',
-			SCAN_WORKER_URL: 'private',
 			S3_SECRET_ACCESS_KEY: 'private',
 			AWS_SECRET_ACCESS_KEY: 'private',
 			API_TRUSTED_PROXY_ADDRESSES: '*',
@@ -75,7 +74,7 @@ test('web environment excludes database, worker, storage and inherited proxy aut
 	);
 });
 
-test('web environment defaults to a Scan-sized transport body limit', () => {
+test('web environment defaults to the configured transport body limit', () => {
 	assert.deepEqual(webTestEnvironment({}), { BODY_SIZE_LIMIT: '12M' });
 	assert.deepEqual(webTestEnvironment({ BODY_SIZE_LIMIT: '' }), { BODY_SIZE_LIMIT: '12M' });
 });
@@ -132,7 +131,6 @@ test('application owns separate API/web children and gives only API private conf
 		DATABASE_URL: process.env.DATABASE_URL,
 		TEST_DATABASE_URL: process.env.TEST_DATABASE_URL,
 		S3_SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
-		SCAN_WORKER_URL: process.env.SCAN_WORKER_URL,
 		BODY_SIZE_LIMIT: process.env.BODY_SIZE_LIMIT
 	};
 	try {
@@ -152,8 +150,7 @@ test('application owns separate API/web children and gives only API private conf
 			trustedProxies: '127.0.0.1,::1',
 			hasDatabase: true,
 			hasTestDatabase: true,
-			hasStorageSecret: true,
-			hasWorker: true
+			hasStorageSecret: true
 		});
 		assert.deepEqual(web, {
 			pid: application.web.pid,
@@ -163,8 +160,7 @@ test('application owns separate API/web children and gives only API private conf
 			bodySizeLimit: '12M',
 			hasDatabase: false,
 			hasTestDatabase: false,
-			hasStorageSecret: false,
-			hasWorker: false
+			hasStorageSecret: false
 		});
 		await stopHttpApplication(application);
 		for (const child of [application.api, application.web]) {

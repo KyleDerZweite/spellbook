@@ -12,8 +12,7 @@ declare global {
 			kind?:
 				| import('@spellbook/contracts/decks.ts').DeckFailure['kind']
 				| 'RevisionChanged'
-				| import('@spellbook/contracts/inventory.ts').InventoryFailure['kind']
-				| import('@spellbook/contracts/scan.ts').ScanFailure['kind'];
+				| import('@spellbook/contracts/inventory.ts').InventoryFailure['kind'];
 			entryId?: Extract<
 				import('@spellbook/contracts/inventory.ts').InventoryFailure,
 				{ kind: 'NotesConflict' }

@@ -43,12 +43,6 @@ services:
       db-apply:
         condition: service_completed_successfully
     restart: 'no'
-  scan:
-    build:
-      context: .
-      dockerfile: backend/workers/scan/Dockerfile
-    profiles: [scan]
-    restart: unless-stopped
   api:
     build:
       context: .
@@ -62,7 +56,6 @@ services:
       DEMO_MODE: 'false'
       VALUE_HISTORY_TIMEZONE: ${LOCAL_VALUE_HISTORY_TIMEZONE:-Europe/Berlin}
       DATABASE_URL: postgres://${LOCAL_POSTGRES_USER:-spellbook}:@postgres:5432/${LOCAL_POSTGRES_DB:-spellbook}
-      SCAN_WORKER_URL: http://scan:8080
     depends_on:
       db-apply:
         condition: service_completed_successfully

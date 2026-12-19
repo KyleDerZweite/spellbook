@@ -108,12 +108,12 @@ def test_notifications_are_coalesced_private_and_public_values_are_strict() -> N
             assert await frame(one) == {"event": "reset", "data": {}}
             await frame(two)
             for _ in range(100):
-                for topic in ("profile", "inventory", "decks", "scan"):
+                for topic in ("profile", "inventory", "decks", "values"):
                     notify(sync, "one", topic)
             await until(lambda: sync.diagnostics()["queuedEvents"] == 1)
             assert await frame(one) == {
                 "event": "invalidate",
-                "data": {"topics": ["profile", "inventory", "decks", "scan"]},
+                "data": {"topics": ["profile", "inventory", "decks", "values"]},
             }
             for payload in (
                 "[]",

@@ -61,7 +61,6 @@ jobs:
           - { name: api, file: backend/api/Dockerfile }
           - { name: state-worker, file: backend/workers/state/Dockerfile }
           - { name: worker, file: backend/workers/catalog/Dockerfile }
-          - { name: scan-worker, file: backend/workers/scan/Dockerfile }
           - { name: frontend, file: frontend/Dockerfile }
     env:
       SHA: ${{ github.sha }}
@@ -94,7 +93,7 @@ jobs:
       - name: Require published images for the release tag
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          for name in api state-worker worker scan-worker frontend; do
+          for name in api state-worker worker frontend; do
             docker manifest inspect "ghcr.io/$GITHUB_REPOSITORY-$name:$GITHUB_REF_NAME" > /dev/null
           done
       - name: Create release
@@ -107,7 +106,7 @@ jobs:
             --generate-notes "${prerelease[@]}"
       - name: Point release at the tagged images
         run: |
-          for name in api state-worker worker scan-worker frontend; do
+          for name in api state-worker worker frontend; do
             image="ghcr.io/$GITHUB_REPOSITORY-$name"
             docker buildx imagetools create --tag "$image:sha-$GITHUB_SHA" --tag "$image:release" "$image:$GITHUB_REF_NAME"
           done

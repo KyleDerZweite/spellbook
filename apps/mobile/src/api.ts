@@ -1,5 +1,4 @@
 import { fetch } from 'expo/fetch';
-import type { File } from 'expo-file-system';
 import type { components, paths } from './api.generated';
 
 export type Schema<K extends keyof components['schemas']> = components['schemas'][K];
@@ -32,9 +31,7 @@ type Options<M extends Method, P extends Route<M>, O = Operation<M, P>> = {
 	(O extends { parameters: { query?: infer Query } } ? { query?: Query } : { query?: never }) &
 	(O extends { requestBody: { content: { 'application/json': infer Body } } }
 		? { body: Body; contentType?: never }
-		: P extends '/api/v1/mtg/scan/sessions/{sessionId}/frames'
-			? { body: File; contentType: 'image/jpeg' }
-			: { body?: never; contentType?: never });
+		: { body?: never; contentType?: never });
 
 export class HttpError extends Error {
 	constructor(
@@ -75,14 +72,13 @@ export function createApi(
 		}
 		const headers = new Headers({ Accept: 'application/json' });
 		if (token) headers.set('Authorization', `Bearer ${token}`);
-		if (options.body !== undefined)
-			headers.set('Content-Type', options.contentType ?? 'application/json');
+		if (options.body !== undefined) headers.set('Content-Type', 'application/json');
 		let response;
 		try {
 			response = await fetch(`${origin}${pathname}${query.size ? `?${query}` : ''}`, {
 				method: method.toUpperCase(),
 				headers,
-				body: options.contentType ? (options.body as File) : JSON.stringify(options.body),
+				body: JSON.stringify(options.body),
 				credentials: 'omit',
 				redirect: 'error',
 				signal

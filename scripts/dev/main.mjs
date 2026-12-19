@@ -127,7 +127,9 @@ async function choosePort(preferred, used) {
 
 function pgStatus() {
 	if (!existsSync(postgresData)) return false;
-	const result = spawnSync('pg_ctl', ['-D', postgresData, 'status'], { stdio: 'ignore' });
+	const result = spawnSync('pg_ctl', ['-D', postgresData, 'status'], {
+		stdio: 'ignore'
+	});
 	return result.status === 0;
 }
 
@@ -369,10 +371,9 @@ async function waitHttp(role, url, pid, timeoutMs = 30000) {
 }
 
 function parseOptions(args) {
-	const options = { catalog: false, scan: false, demo: false };
+	const options = { catalog: false, demo: false };
 	for (const arg of args) {
 		if (arg === '--catalog') options.catalog = true;
-		else if (arg === '--scan') options.scan = true;
 		else if (arg === '--demo') options.demo = true;
 		else throw new Error(`Unknown development option: ${arg}`);
 	}
@@ -392,9 +393,7 @@ async function startStack({ backendOnly, args }) {
 	const webPort =
 		pids.frontend && groupAlive(pids.frontend) ? ports.web : await choosePort(3000, used);
 	used.add(webPort);
-	const scanPort = pids.scan && groupAlive(pids.scan) ? ports.scan : await choosePort(8080, used);
-	used.add(scanPort);
-	const nextPorts = { ...ports, postgres: pg.port, api: apiPort, web: webPort, scan: scanPort };
+	const nextPorts = { ...ports, postgres: pg.port, api: apiPort, web: webPort };
 	writePorts(nextPorts);
 
 	const database = options.demo ? 'spellbook_dev_demo' : 'spellbook_dev';
@@ -416,7 +415,6 @@ async function startStack({ backendOnly, args }) {
 			API_PORT: String(apiPort),
 			API_TRUSTED_PROXY_ADDRESSES: '127.0.0.1,::1',
 			DATABASE_URL: databaseUrl,
-			SCAN_WORKER_URL: `http://127.0.0.1:${scanPort}`,
 			DEMO_MODE: options.demo ? 'true' : 'false',
 			DEMO_LOGIN_ENABLED: options.demo ? 'true' : 'false',
 			VALUE_HISTORY_TIMEZONE: process.env.VALUE_HISTORY_TIMEZONE || 'Europe/Berlin'
@@ -481,27 +479,6 @@ async function startStack({ backendOnly, args }) {
 			}
 		);
 	}
-	if (options.scan && (!pids.scan || !groupAlive(pids.scan))) {
-		const scanEnv = syncIsolatedPackages('scan', 'spellbook-scan-worker');
-		startBackground(
-			'scan',
-			pids,
-			'uv',
-			[
-				'run',
-				'--package',
-				'spellbook-scan-worker',
-				'--no-sync',
-				'uvicorn',
-				'scan_worker.main:app',
-				'--host',
-				'127.0.0.1',
-				'--port',
-				String(scanPort)
-			],
-			scanEnv
-		);
-	}
 	if (!backendOnly && (!pids.frontend || !groupAlive(pids.frontend))) {
 		startBackground(
 			'frontend',
@@ -543,7 +520,7 @@ async function startStack({ backendOnly, args }) {
 
 async function stopStack() {
 	const pids = readPids();
-	for (const role of ['frontend', 'api', 'state', 'catalog', 'scan']) {
+	for (const role of ['frontend', 'api', 'state', 'catalog']) {
 		if (pids[role]) stopProcessGroup(role, pids[role]);
 	}
 	rmSync(pidsFile, { force: true });
@@ -608,73 +585,17 @@ function testEnvironment(baseUrl, extra = {}) {
 
 async function runFrontendTests(baseUrl) {
 	const usedPorts = new Set();
-	const scanPort = await choosePort(5227, usedPorts);
-	usedPorts.add(scanPort);
 	const httpPort = await choosePort(5191, usedPorts);
 	usedPorts.add(httpPort);
 	const apiPort = await choosePort(5193, usedPorts);
-	const scanEnv = syncIsolatedPackages('scan', 'spellbook-scan-worker');
-	mkdirSync(logsDir, { recursive: true });
-	const scanLogPath = join(logsDir, 'test-scan.log');
-	const scanFd = openSync(scanLogPath, 'w');
-	const scanWorker = spawn(
-		'uv',
-		[
-			'run',
-			'--package',
-			'spellbook-scan-worker',
-			'--no-sync',
-			'uvicorn',
-			'scan_worker.main:app',
-			'--host',
-			'127.0.0.1',
-			'--port',
-			String(scanPort)
-		],
-		{ cwd: root, env: scanEnv, stdio: ['ignore', scanFd, scanFd] }
-	);
-	closeSync(scanFd);
-	try {
-		const env = testEnvironment(baseUrl, {
-			APP_ORIGIN: `http://127.0.0.1:${httpPort}`,
-			TEST_HTTP_PORT: String(httpPort),
-			TEST_API_PORT: String(apiPort),
-			SCAN_WORKER_URL: `http://127.0.0.1:${scanPort}`
-		});
-		const deadline = Date.now() + 20000;
-		let ready = false;
-		while (Date.now() < deadline) {
-			if (scanWorker.exitCode !== null) throw new Error('Scan worker exited before tests.');
-			try {
-				const response = await fetch(`http://127.0.0.1:${scanPort}/health`, {
-					signal: AbortSignal.timeout(1000)
-				});
-				if (response.status === 200) {
-					ready = true;
-					break;
-				}
-			} catch {
-				/* Retry. */
-			}
-			await sleep(200);
-		}
-		if (!ready) throw new Error('Scan worker did not become ready for frontend tests.');
-		run('pnpm', ['--dir', 'frontend', 'build'], { env });
-		run('pnpm', ['--dir', 'frontend', 'test:http'], { env });
-		run('pnpm', ['--dir', 'frontend', 'test:scan'], { env });
-		run('pnpm', ['--dir', 'frontend', 'test:sync'], { env });
-	} finally {
-		if (scanWorker.exitCode === null) {
-			scanWorker.kill('SIGTERM');
-			await new Promise((done) => {
-				const timer = setTimeout(done, 10000);
-				scanWorker.once('exit', () => {
-					clearTimeout(timer);
-					done();
-				});
-			});
-		}
-	}
+	const env = testEnvironment(baseUrl, {
+		APP_ORIGIN: `http://127.0.0.1:${httpPort}`,
+		TEST_HTTP_PORT: String(httpPort),
+		TEST_API_PORT: String(apiPort)
+	});
+	run('pnpm', ['--dir', 'frontend', 'build'], { env });
+	run('pnpm', ['--dir', 'frontend', 'test:http'], { env });
+	run('pnpm', ['--dir', 'frontend', 'test:sync'], { env });
 }
 
 async function testDatabase() {
@@ -765,11 +686,6 @@ async function testDatabase() {
 		run('uv', ['run', '--package', 'spellbook-worker', '--no-sync', 'pytest', '-q'], {
 			cwd: join(root, 'backend/workers/catalog'),
 			env: { ...catalogEnv, ...baseEnv }
-		});
-		const scanEnv = syncIsolatedPackages('scan', 'spellbook-scan-worker');
-		run('uv', ['run', '--package', 'spellbook-scan-worker', '--no-sync', 'pytest', '-q'], {
-			cwd: join(root, 'backend/workers/scan'),
-			env: { ...scanEnv, ...baseEnv }
 		});
 		resetSchema(baseUrl);
 		await runFrontendTests(baseUrl);

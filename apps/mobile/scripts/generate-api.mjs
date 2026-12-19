@@ -20,16 +20,13 @@ const routes = {
 	'/api/v1/mtg/inventory/groups': ['get'],
 	'/api/v1/mtg/physical-boxes': ['get'],
 	'/api/v1/mtg/cardstation/devices': ['get'],
-	'/api/v1/mtg/cardstation/devices/{deviceId}/state': ['get'],
 	'/api/v1/mtg/cardstation/devices/{deviceId}/commands': ['post'],
 	'/api/v1/mtg/deck-library': ['get'],
 	'/api/v1/mtg/decks': ['post'],
 	'/api/v1/mtg/decks/choices': ['get'],
 	'/api/v1/mtg/decks/{deckId}': ['get', 'patch', 'delete'],
 	'/api/v1/mtg/decks/{deckId}/cards': ['post'],
-	'/api/v1/mtg/deck-cards/{entryId}': ['patch', 'delete'],
-	'/api/v1/mtg/scan/sessions': ['post'],
-	'/api/v1/mtg/scan/sessions/{sessionId}/frames': ['post']
+	'/api/v1/mtg/deck-cards/{entryId}': ['patch', 'delete']
 };
 
 const paths = {};

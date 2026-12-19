@@ -53,28 +53,24 @@ FORM_MEDIA = {
     "text/plain",
     "application/x-sveltekit-formdata",
 }
-SCAN_FRAME_UPLOAD = "POST /api/v1/mtg/scan/sessions/{sessionId}/frames"
 
 
 def require_form_origin(request: Request, public_origin: str, route_path: str = "") -> None:
-    """Guard browser form mutations and raw Scan image uploads, with narrow native exceptions."""
+    """Guard browser form mutations with narrow native exceptions."""
     if request.method not in {"POST", "PUT", "PATCH", "DELETE"}:
         return
     route = f"{request.method} {route_path}"
     media = trim((header(request, "content-type") or "").split(";")[0]).lower()
-    if media and media not in FORM_MEDIA and route != SCAN_FRAME_UPLOAD:
+    if media and media not in FORM_MEDIA:
         return
     origin = header(request, "origin")
     if origin == public_origin:
         return
     if origin is None and get_bearer_token(request):
-        if route == SCAN_FRAME_UPLOAD:
-            return
         bodyless = {
             "DELETE /api/v1/mtg/decks/{deckId}",
             "DELETE /api/v1/mtg/deck-cards/{entryId}",
             "DELETE /api/v1/mtg/inventory/{entryId}",
-            "POST /api/v1/mtg/scan/sessions",
             "POST /api/v1/auth/logout",
             "DELETE /api/v1/account/devices/{deviceId}",
             "DELETE /api/v1/account/oauth/grants/{grantId}",

@@ -9,7 +9,6 @@ SOURCE_ROOTS = (
     ("backend/api/src", "api"),
     ("backend/core/src", "core"),
     ("backend/workers/catalog/src", "worker"),
-    ("backend/workers/scan/src", "worker"),
     ("backend/workers/state/src", "worker"),
 )
 
@@ -25,7 +24,6 @@ MTG_MODULES = {
     "inventory_query",
     "inventory_read",
     "inventory_value",
-    "scan",
     "valuation",
     "valuation_query",
     "value_history",
@@ -50,7 +48,6 @@ MTG_SUBDOMAINS = {
         "demo_prices",
     },
     "decks": {"decks", "reference_decks"},
-    "scan": {"scan"},
     "application": {"dashboard"},
 }
 
@@ -60,8 +57,7 @@ MTG_ALLOWED_DEPENDENCIES = {
     "inventory": frozenset({"shared", "catalog"}),
     "valuation": frozenset({"shared", "catalog"}),
     "decks": frozenset({"shared", "catalog", "inventory", "valuation"}),
-    "scan": frozenset({"shared", "catalog", "inventory"}),
-    "application": frozenset({"shared", "catalog", "inventory", "valuation", "decks", "scan"}),
+    "application": frozenset({"shared", "catalog", "inventory", "valuation", "decks"}),
 }
 
 _MTG_SUBDOMAIN_BY_MODULE = {
@@ -126,7 +122,6 @@ def forbidden(
             "routes_dashboard",
             "routes_decks",
             "routes_inventory",
-            "routes_scan",
             "routes_valuation",
             "routes_web",
             "routes_commands",
@@ -134,7 +129,7 @@ def forbidden(
     ):
         return "mtg-namespace"
     api = parts[0] == "spellbook_api" or parts[:2] == ["backend", "api"]
-    worker = parts[0] in {"worker", "scan_worker", "spellbook_state"} or parts[:2] == [
+    worker = parts[0] in {"worker", "spellbook_state"} or parts[:2] == [
         "backend",
         "workers",
     ]
