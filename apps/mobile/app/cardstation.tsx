@@ -1,23 +1,24 @@
 import { Stack, useRouter } from 'expo-router';
 import { useIsFocused } from 'expo-router/react-navigation';
 import { QrCode } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
-	CARDSTATION_REFRESH_MS,
 	SORT_RULE_PRESETS,
 	activePreset,
-	commandFailure,
 	commandOutcome,
 	controlsBlocked,
 	deviceLabel,
 	normalizeSlots,
+	phaseMessage,
 	slotOffset,
 	type CardstationCommand,
 	type CardstationDevice,
 	type CommandOutcome,
 	type SortRulePreset
 } from '../src/cardstation';
+import { commandFailure, createCardstationClient } from '../src/cardstation-client';
+import { useCardstationLive } from '../src/cardstation-live';
 import { errorMessage } from '../src/i18n';
 import { useResource } from '../src/resource';
 import { useApp } from '../src/session';
@@ -29,53 +30,28 @@ const RADIUS = (RING - TILE) / 2;
 
 /** Live state and remote controls for the account's linked Cardstations. */
 export default function CardstationScreen() {
-	const { api, session, colors, t } = useApp();
+	const { api, stream, session, colors, t } = useApp();
 	const router = useRouter();
 	const focused = useIsFocused();
 	const canPair = !!session && !session.readOnlyDemo && !session.device;
+	// TODO(#205): revisit pairing and phone workflows once the client responsibility split is accepted.
 	const pair = useCallback(() => router.push('/approve-qr'), [router]);
 
-	const load = useCallback(
-		(signal: AbortSignal) => api('get', '/api/v1/mtg/cardstation/devices', { signal }),
-		[api]
-	);
+	const client = useMemo(() => createCardstationClient(api, stream), [api, stream]);
+	const load = useCallback((signal: AbortSignal) => client.list(signal), [client]);
 	const { state, refresh } = useResource(load);
-	const devices = state.status === 'ready' ? state.data.devices : [];
+	const devices = state.status === 'ready' ? state.data : [];
 	const [selectedId, setSelectedId] = useState<string>();
 	const listed = devices.find((item) => item.deviceId === selectedId) ?? devices[0];
-	const [live, setLive] = useState<CardstationDevice>();
-	const device = live?.deviceId === listed?.deviceId ? live : listed;
 	const deviceId = listed?.deviceId;
+	const live = useCardstationLive(client, deviceId, focused);
+	const device = live.device?.deviceId === deviceId ? live.device : listed;
+	const stale = live.status === 'retrying' || live.status === 'closed';
 
-	const [tick, setTick] = useState(0);
-	const [pollFailed, setPollFailed] = useState(false);
-	useEffect(() => {
-		setPollFailed(false);
-		if (!focused || !deviceId) return;
-		const controller = new AbortController();
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		const poll = async () => {
-			try {
-				const summary = await api('get', '/api/v1/mtg/cardstation/devices/{deviceId}/state', {
-					path: { deviceId },
-					signal: controller.signal
-				});
-				if (controller.signal.aborted) return;
-				setLive(summary);
-				setPollFailed(false);
-			} catch {
-				if (!controller.signal.aborted) setPollFailed(true);
-			}
-			if (!controller.signal.aborted) {
-				timer = setTimeout(() => void poll(), CARDSTATION_REFRESH_MS);
-			}
-		};
-		void poll();
-		return () => {
-			if (timer) clearTimeout(timer);
-			controller.abort();
-		};
-	}, [api, deviceId, focused, tick]);
+	const refreshAll = useCallback(() => {
+		refresh();
+		live.reconnect();
+	}, [live.reconnect, refresh]);
 
 	const [pending, setPending] = useState(false);
 	const [outcome, setOutcome] = useState<CommandOutcome>();
@@ -92,18 +68,12 @@ export default function CardstationScreen() {
 		setPending(true);
 		setOutcome(undefined);
 		try {
-			const result = await api('post', '/api/v1/mtg/cardstation/devices/{deviceId}/commands', {
-				path: { deviceId: targetId },
-				body: command
-			});
+			const result = await client.sendCommand(targetId, command);
 			if (seq === commandSeq.current) setOutcome(commandOutcome(result));
 		} catch (error) {
 			if (seq === commandSeq.current) setOutcome(commandFailure(error));
 		} finally {
-			if (seq === commandSeq.current) {
-				setPending(false);
-				setTick((value) => value + 1);
-			}
+			if (seq === commandSeq.current) setPending(false);
 		}
 	};
 
@@ -124,16 +94,13 @@ export default function CardstationScreen() {
 				refreshControl={
 					<RefreshControl
 						refreshing={state.status === 'loading'}
-						onRefresh={() => {
-							refresh();
-							setTick((value) => value + 1);
-						}}
+						onRefresh={refreshAll}
 					/>
 				}
 			>
 				<Copy kind="muted">{t('cardstationHelp')}</Copy>
 				{state.status === 'error' ? (
-					<Problem error={state.error} retry={refresh} />
+					<Problem error={state.error} retry={refreshAll} />
 				) : state.status === 'loading' && !device ? (
 					<Loading />
 				) : !device ? (
@@ -158,12 +125,12 @@ export default function CardstationScreen() {
 								onSelect={setSelectedId}
 							/>
 						)}
-						<DeviceStatus device={device} />
+						<DeviceStatus device={device} liveStatus={live.status} />
 						{device.snapshot && <SlotRing device={device} />}
 						<Controls
 							device={device}
 							pending={pending}
-							stale={pollFailed}
+							stale={stale}
 							readOnly={!!session?.readOnlyDemo}
 							outcome={outcome}
 							send={send}
@@ -184,11 +151,18 @@ function Badge({ label, tone }: { label: string; tone: 'accent' | 'muted' | 'dan
 	);
 }
 
-function DeviceStatus({ device }: { device: CardstationDevice }) {
+function DeviceStatus({
+	device,
+	liveStatus
+}: {
+	device: CardstationDevice;
+	liveStatus: 'connecting' | 'live' | 'retrying' | 'closed';
+}) {
 	const { t, preferences } = useApp();
 	const snapshot = device.snapshot;
 	const job = snapshot?.job;
 	const online = device.connectionState === 'online';
+	const phase = snapshot ? phaseMessage(snapshot.phase) : undefined;
 	return (
 		<Panel>
 			<Copy kind="heading">{deviceLabel(device)}</Copy>
@@ -199,10 +173,13 @@ function DeviceStatus({ device }: { device: CardstationDevice }) {
 				/>
 				{snapshot?.simulation && <Badge label={t('simulation')} tone="muted" />}
 			</Row>
+			{liveStatus === 'retrying' && <Copy kind="danger">{t('cardstationLiveLost')}</Copy>}
+			{liveStatus === 'closed' && <Copy kind="danger">{t('cardstationLiveClosed')}</Copy>}
+			{liveStatus === 'connecting' && <Copy kind="muted">{t('cardstationLiveConnecting')}</Copy>}
 			{snapshot ? (
 				<>
 					<Copy kind="muted">
-						{t('phase')}: {snapshot.phase} · {t('position')}:{' '}
+						{t('phase')}: {phase ? t(phase) : snapshot.phase} · {t('position')}:{' '}
 						{t(snapshot.positionKnown ? 'positionKnown' : 'positionUnknown')}
 					</Copy>
 					<Copy kind="muted">
@@ -226,6 +203,7 @@ function DeviceStatus({ device }: { device: CardstationDevice }) {
 
 function SlotRing({ device }: { device: CardstationDevice }) {
 	const { colors, t } = useApp();
+	const rejectSlot = device.snapshot?.activeRule?.fallbackSlot;
 	return (
 		<Panel>
 			<Copy kind="heading">{t('slots')}</Copy>
@@ -242,7 +220,8 @@ function SlotRing({ device }: { device: CardstationDevice }) {
 					const box = report?.boxName ?? t('unlinkedBox');
 					const flags = [
 						report && !report.available ? t('unavailable') : null,
-						report?.stale ? t('stale') : null
+						report?.stale ? t('stale') : null,
+						slot === rejectSlot ? t('rejectSlot') : null
 					].filter(Boolean);
 					const faded = !report || !report.available || report.stale;
 					return (

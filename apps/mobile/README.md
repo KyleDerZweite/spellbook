@@ -98,6 +98,15 @@ Decks and Printings. Tap the handle again or drag it downward to collapse the pa
 another printing closes the panel and updates the image, set information and copied text. The Copy
 and Close actions stay in the top navigation bar.
 
+Cardstation in Settings shows the account's linked devices, live device state, eight slots and
+remote controls. Live state uses the account-scoped SSE stream with a 45-second heartbeat watchdog,
+exponential reconnect backoff and manual pull-to-refresh. If live updates are interrupted or closed,
+remote controls are disabled until live state returns. The WebSocket at
+`/api/v1/mtg/cardstation/ws` is for the linked Cardstation device session only; the app uses the
+account REST and SSE routes. Pairing opens the existing QR approval screen. Job preparation,
+Physical Box allocation and quantity reconciliation remain deferred until the contracts in #196,
+#197, #199, #200 and #205 are decided.
+
 ## Dependencies and data
 
 Expo Router provides native stacks and bottom tabs. The Expo SDK, React Native and their routing
