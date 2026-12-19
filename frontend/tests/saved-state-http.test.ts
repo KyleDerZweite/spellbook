@@ -415,8 +415,8 @@ test('real two-process saved Profile streaming and session lifecycle', async (t)
 		await t.test('paused TCP consumer does not block healthy fanout or revocation', async () => {
 			const credentials = await (
 				await request(primary, '/api/v1/auth/login', undefined, {
-					username: a.username,
-					password: a.password
+					username: b.username,
+					password: b.password
 				})
 			).json();
 
@@ -472,7 +472,7 @@ test('real two-process saved Profile streaming and session lifecycle', async (t)
 
 				await pool.query('SELECT pg_notify($1,$2)', [
 					'spellbook_saved_state',
-					JSON.stringify({ accountId: a.user.accountId, topic: 'inventory' })
+					JSON.stringify({ accountId: b.user.accountId, topic: 'inventory' })
 				]);
 				const closed = new Promise<void>((resolve, reject) =>
 					probe.once('exit', (code) =>
