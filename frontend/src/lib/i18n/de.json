@@ -1888,5 +1888,6 @@
 	"cardstation.empty.step1": "Cardstation öffnen und den Pairing-Code anzeigen.",
 	"cardstation.empty.step2": "Code mit der Spellbook-App scannen.",
 	"cardstation.empty.step3": "Die Cardstation erscheint hier, sobald sie verknüpft ist.",
-	"cardstation.controlsOffline": "Die Cardstation ist offline."
+	"cardstation.controlsOffline": "Die Cardstation ist offline.",
+	"ui.Export": "Exportieren"
 }
