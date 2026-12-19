@@ -145,12 +145,6 @@ def create_cardstation_routes(auth: LocalAuth, relay: CardstationRelay, origin: 
             }
         )
 
-    async def device_state(
-        deviceId: UUIDPath, actor: Annotated[Actor, Depends(authenticated)]
-    ) -> Response:
-        key, device = await owned(actor, deviceId)
-        return json_response(relay.summary(key, device))
-
     async def device_events(
         deviceId: UUIDPath, request: Request, actor: Annotated[Actor, Depends(authenticated)]
     ) -> Response:
@@ -187,9 +181,6 @@ def create_cardstation_routes(auth: LocalAuth, relay: CardstationRelay, origin: 
             raise HttpError(409, {"kind": cause.kind, "message": str(cause)}) from None
 
     router.add_api_route(BASE + "/devices", list_devices, methods=["GET"], response_model=None)
-    router.add_api_route(
-        BASE + "/devices/{deviceId}/state", device_state, methods=["GET"], response_model=None
-    )
     router.add_api_route(
         BASE + "/devices/{deviceId}/events", device_events, methods=["GET"], response_model=None
     )

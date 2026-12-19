@@ -7,5 +7,4 @@ members = [
     "backend/api",
     "backend/workers/state",
     "backend/workers/catalog",
-    "backend/workers/scan",
 ]

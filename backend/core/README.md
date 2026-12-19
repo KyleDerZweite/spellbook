@@ -14,9 +14,9 @@
 Catalog, Inventory and Deck matches. It borrows the caller-owned pool and revalidates issued
 SessionAuth Actors for private scope.
 
-`spellbook_core.mtg` owns MTG Catalog/Inventory/Deck/Valuation/Dashboard/Scan behavior and their
-DTOs. Shared `spellbook_core` owns typed session authority, database and migration infrastructure,
-local credentials/sessions, passwords, QR authorization, SavedState and account preferences. MTG
+`spellbook_core.mtg` owns MTG Catalog/Inventory/Deck/Valuation/Dashboard behavior and their DTOs.
+Shared `spellbook_core` owns typed session authority, database and migration infrastructure, local
+credentials/sessions, passwords, QR authorization, SavedState and account preferences. MTG
 application modules retain the original receipt, transaction, read and valuation behavior.
 `create_local_auth(pool, passwords, demo_mode=False, registration_enabled=True, demo_login_enabled=False)`
 extends `SessionAuth` without changing its trusted Actor methods.
@@ -36,8 +36,8 @@ repeatable-read snapshot, passing its transaction and PostgreSQL clock to
 quantity-weighted active-Catalog color, identity, rarity and exclusive primary-type distributions,
 with unmatched Printings in Unknown and real Set names. At most eight missing and eight alternate
 Canonical Card requirements reuse the Deck reader's exact-first allocation function and retain
-actual stored object identities. Catalog, Scan and price failures use savepoint recovery while
-summary overflow remains a typed failure. Password hashing and verification share the lifetime-owned
+actual stored object identities. Catalog and price failures use savepoint recovery while summary
+overflow remains a typed failure. Password hashing and verification share the lifetime-owned
 executor and use the existing Node-compatible scrypt encoding. Core's `hash_password(password)` is
 synchronous for operator consumers; async callers use `PasswordVerifier.hash`. QR uses existing
 migration 0024 and preserves requester-channel separation, terminal retries, live-session fencing

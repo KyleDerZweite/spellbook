@@ -12,7 +12,7 @@ from .errors import ActorError
 from .models import Actor, SessionInfo
 
 SAVED_STATE_CHANNEL = "spellbook_saved_state"
-SAVED_STATE_TOPICS = ("profile", "inventory", "decks", "scan", "values")
+SAVED_STATE_TOPICS = ("profile", "inventory", "decks", "values")
 SAVED_STATE_SETUP_SECONDS = 5.0
 SAVED_STATE_REVALIDATE_SECONDS = 10.0
 SAVED_STATE_SLOW_SECONDS = 30.0

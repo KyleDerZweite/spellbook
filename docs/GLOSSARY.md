@@ -1,7 +1,7 @@
 # Domain Glossary
 
 Spellbook describes MTG catalog identities, owned cards, deck requirements, physical storage, and
-scan review in one shared vocabulary.
+Cardstation sorting in one shared vocabulary.
 
 ## Profile and Identity
 
@@ -33,7 +33,7 @@ entries. _Avoid_: Collection as a separate domain object, deck.
 
 **Inventory group**: A named selection of inventory entries within one inventory. An entry can
 belong to multiple groups, and all its copies share that membership. _Avoid_: Deck, physical
-location, scan batch, owned quantity.
+location, sorting job, owned quantity.
 
 **Box (virtual Inventory group)**: A named selection of whole entries with overlapping membership.
 It does not allocate copies to a physical location and must not be confused with a Physical box.
@@ -135,31 +135,13 @@ entries of one deck. _Avoid_: Not legal, unowned printing.
 commitment, retaining ambiguous, unresolved, and malformed lines for review. _Avoid_: Saved deck,
 completed import.
 
-## Scan and Cardstation
-
-**Scan session**: An account-owned grouping of scan artifacts and their review lifecycle. _Avoid_:
-Physical sorting job, ownership record.
-
-**Scan artifact**: A stored recognition-metadata record and candidate list within a scan session.
-The original uploaded image is processed only in memory and is not retained. _Avoid_: Physical copy,
-inventory entry, saved image.
-
-**Recognition candidate**: A proposed printing match for a captured card, with optional evidence
-such as a score or recognized text. It is not confirmation of ownership or physical placement.
-_Avoid_: Confirmed import, physical copy identifier.
-
-**Scan review item**: A reviewed printing selection associated with a scan artifact, including
-quantity, finish, and condition. _Avoid_: Recognition candidate, inventory entry.
-
-**Confirmed import**: Explicit acceptance of reviewed scan selections for addition to owned
-inventory. This confirmation does not establish a physical location. _Avoid_: Recognition result,
-deck import, output placement.
+## Cardstation and Sorter
 
 **Sorter**: A physical machine that routes presented MTG cards into configured output destinations.
-_Avoid_: Backend, scan worker, Inventory.
+Cardstation owns card capture, recognition and motion decisions. _Avoid_: Backend, Inventory.
 
 **Offline sorting**: Cardstation's anonymous local sorting mode for mixed stacks without persisted
-card-level results or account inventory changes. _Avoid_: Scan session, new-ownership import.
+card-level results or account inventory changes. _Avoid_: Inventory intake, new-ownership import.
 
 **Inventory intake**: Deferred authenticated Cardstation mode for a stack declared to contain only
 new physical cards. Reviewed accepted copies add to owned Inventory. _Avoid_: Re-sorting, physical

@@ -16,7 +16,7 @@ describe('PWA public cache boundary', () => {
 			'api/v1/account/profile',
 			'api/v1/account/events',
 			'api/v1/mtg/catalog/search',
-			'api/v1/mtg/scan/artifacts/photo.png',
+			'api/v1/mtg/physical-boxes',
 			'api/auth/qr/requests/code',
 			'api/account/profile',
 			'showcase/sol-ring.webp',

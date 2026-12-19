@@ -60,7 +60,6 @@ describe('framework form Origin protection', () => {
 		expect(mocks.validateSession).not.toHaveBeenCalled();
 	});
 	it.each([
-		['/api/v1/mtg/scan/sessions/id/frames', 'multipart/form-data; boundary=review'],
 		['/api/v1/auth/logout', null],
 		['/api/v1/mtg/inventory/id', 'application/json']
 	])(
@@ -95,7 +94,7 @@ describe('page routing', () => {
 		expect(mocks.validateSession).not.toHaveBeenCalled();
 	});
 	it.each(
-		['/search', '/inventory', '/decks', '/scan', '/collections'].flatMap((path) => [
+		['/search', '/inventory', '/decks', '/boxes', '/collections'].flatMap((path) => [
 			path,
 			path + '/',
 			path + '/entry?q=Opt'
@@ -111,7 +110,7 @@ describe('page routing', () => {
 			expect.objectContaining({ transformPageChunk: expect.any(Function) })
 		);
 	});
-	it.each(['/mtg/inventory', '/mtg/decks', '/mtg/scan'])(
+	it.each(['/mtg/inventory', '/mtg/decks', '/mtg/cardstation'])(
 		'keeps the sign-in redirect for %s',
 		async (path) => {
 			const resolve = vi.fn();

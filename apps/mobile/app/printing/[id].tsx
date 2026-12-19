@@ -207,7 +207,7 @@ function AddToDeck({ printing }: { printing: Card }) {
 }
 
 function Printings({ card, select }: { card: Card; select: (printing: Card) => void }) {
-	const { guestApi, t } = useApp();
+	const { guestApi } = useApp();
 	const [offset, setOffset] = useState(0);
 	const size = 25;
 	const load = useCallback(

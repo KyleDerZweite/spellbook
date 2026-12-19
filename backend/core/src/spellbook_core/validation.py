@@ -17,11 +17,11 @@ MISSING = Missing.VALUE
 CardFinish = Literal["nonfoil", "foil"]
 CardCondition = Literal["NM", "LP", "MP", "HP", "DMG"]
 DeckRole = Literal["main", "sideboard", "commander", "companion"]
-InventorySource = Literal["mobile", "web", "import", "scan", "scan_review"]
+InventorySource = Literal["mobile", "web", "import"]
 VALID_FINISHES: tuple[CardFinish, ...] = ("nonfoil", "foil")
 VALID_CONDITIONS: tuple[CardCondition, ...] = ("NM", "LP", "MP", "HP", "DMG")
 DECK_ROLES: tuple[DeckRole, ...] = ("main", "sideboard", "commander", "companion")
-INVENTORY_SOURCES: tuple[InventorySource, ...] = ("mobile", "web", "import", "scan", "scan_review")
+INVENTORY_SOURCES: tuple[InventorySource, ...] = ("mobile", "web", "import")
 DECK_SOURCES = ("mobile", "web", "import")
 # ECMAScript WhiteSpace + LineTerminator. Python strip includes extra control characters.
 _JS_WHITESPACE = "\u0009\u000a\u000b\u000c\u000d\u0020\u00a0\u1680" + (

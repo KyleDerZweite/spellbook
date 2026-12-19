@@ -23,7 +23,6 @@ const PROTECTED_PATH_PREFIXES = [
 	'/dashboard',
 	'/mtg/inventory',
 	'/mtg/decks',
-	'/mtg/scan',
 	'/mtg/cardstation',
 	'/settings',
 	'/app/connect'

@@ -30,13 +30,12 @@ def test_summary_range_is_never_rounded(value: object) -> None:
 
 
 @pytest.mark.parametrize(
-    "scan_failure,value_failure,catalog_failure",
-    [(False, False, False), (True, False, False), (False, True, False), (False, False, True)],
+    "value_failure,catalog_failure",
+    [(False, False), (True, False), (False, True)],
 )
 def test_snapshot_account_distributions_allocation_and_optional_failures(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
-    scan_failure: bool,
     value_failure: bool,
     catalog_failure: bool,
 ) -> None:
@@ -107,11 +106,6 @@ def test_snapshot_account_distributions_allocation_and_optional_failures(
             elif "SELECT d.id,d.name,d.format" in query:
                 assert params == (ACTOR.account_id,)
                 result.fetchall.return_value = [("deck", "Deck", "Commander", [])]
-            elif "FROM scan_sessions" in query:
-                assert params == (ACTOR.account_id,)
-                if scan_failure:
-                    raise RuntimeError("optional scan storage unavailable")
-                result.fetchone.return_value = ("2",)
             else:
                 assert "SAVEPOINT" in query
             return result
@@ -190,8 +184,6 @@ def test_snapshot_account_distributions_allocation_and_optional_failures(
                 commanders=[],
             )
         ]
-        assert result["pendingScanReviews"] == (None if scan_failure else 2)
-        assert ("ROLLBACK TO SAVEPOINT scan_summary" in commands) is scan_failure
         assert ("ROLLBACK TO SAVEPOINT inventory_value_summary" in commands) is value_failure
         assert result["inventoryValue"] == (None if value_failure else {"current": True})
         assert result["inventoryValueHistory"] == (None if value_failure else {"history": True})
@@ -208,7 +200,7 @@ def test_snapshot_account_distributions_allocation_and_optional_failures(
             tx, ACTOR.account_id, {"days": 30}, NOW
         )
         warnings = [r.getMessage() for r in caplog.records if r.name.endswith(".dashboard")]
-        assert len(warnings) == sum((scan_failure, value_failure, catalog_failure))
+        assert len(warnings) == sum((value_failure, catalog_failure))
 
     asyncio.run(scenario())
 

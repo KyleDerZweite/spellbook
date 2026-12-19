@@ -42,7 +42,6 @@ describe('public agent discovery', () => {
 						'/mtg/search',
 						'/mtg/inventory',
 						'/mtg/decks',
-						'/mtg/scan',
 						'/mcp',
 						'/.well-known/oauth-protected-resource',
 						'/.well-known/oauth-authorization-server',

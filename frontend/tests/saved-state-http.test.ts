@@ -398,48 +398,6 @@ test('real two-process saved Profile streaming and session lifecycle', async (t)
 				);
 				assert.equal(added.status, 200);
 				const entryId = (await added.json()).changes[0].entryId;
-				let scanId: string | undefined,
-					scanCount = 0,
-					scanStatus = '';
-				const scanResource = workspace.subscribe({
-					topics: ['scan'],
-					clear() {
-						scanId = undefined;
-						scanCount = 0;
-						scanStatus = '';
-					},
-					refresh: async (lease) => {
-						const id = scanId;
-						const list = await request(primary, '/api/v1/mtg/scan/sessions', a.token);
-						assert.equal(list.status, 200);
-						const value = await list.json();
-						if (lease.current()) scanCount = value.sessions.length;
-						if (id) {
-							const response = await request(
-								primary,
-								`/api/v1/mtg/scan/sessions/${id}/result`,
-								a.token
-							);
-							assert.equal(response.status, 200);
-							const result = await response.json();
-							if (lease.current() && scanId === id) scanStatus = result.lastResult?.status ?? '';
-						}
-					}
-				});
-				const scanAt = performance.now();
-				const created = await request(secondary, '/api/v1/mtg/scan/sessions', a.token, {});
-				assert.equal(created.status, 200);
-				scanId = (await created.json()).session.id;
-				scanResource.invalidate();
-				await wait(() => scanCount === 1);
-				const uploaded = await fetch(secondary + `/api/v1/mtg/scan/sessions/${scanId}/frames`, {
-					method: 'POST',
-					headers: { authorization: `Bearer ${a.token}`, 'content-type': 'image/png' },
-					body: Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10])
-				});
-				assert.equal(uploaded.status, 200);
-				await wait(() => scanStatus === 'no_match');
-				assert.ok(performance.now() - scanAt < 2000);
 				const before = reads;
 				const handle = workspace.beginWrite(['inventory']);
 				owned.clear();
@@ -514,7 +472,7 @@ test('real two-process saved Profile streaming and session lifecycle', async (t)
 
 				await pool.query('SELECT pg_notify($1,$2)', [
 					'spellbook_saved_state',
-					JSON.stringify({ accountId: a.user.accountId, topic: 'scan' })
+					JSON.stringify({ accountId: a.user.accountId, topic: 'inventory' })
 				]);
 				const closed = new Promise<void>((resolve, reject) =>
 					probe.once('exit', (code) =>

@@ -13,7 +13,6 @@ from spellbook_core.mtg.inventory import Inventory
 from spellbook_core.mtg.physical_boxes import PhysicalBoxes
 from spellbook_core.mtg.power_search import PowerSearch
 from spellbook_core.mtg.reference_decks import ReferenceDecks
-from spellbook_core.mtg.scan import Scan
 from spellbook_core.mtg.valuation import Valuation
 from spellbook_core.profile import Profile
 from starlette.responses import Response
@@ -32,7 +31,6 @@ from spellbook_api.http.mtg import (
     routes_physical_boxes,
     routes_power_search,
     routes_reference_decks,
-    routes_scan,
     routes_valuation,
 )
 from spellbook_api.http.mtg.cardstation_relay import CardstationRelay
@@ -57,7 +55,6 @@ def create_http_application(
     profile: Profile | None = None,
     valuation: Valuation | None = None,
     dashboard: Dashboard | None = None,
-    scan: Scan | None = None,
     decks: Decks | None = None,
     physical_boxes: PhysicalBoxes | None = None,
     reference_decks: ReferenceDecks | None = None,
@@ -122,12 +119,6 @@ def create_http_application(
             routes_physical_boxes.create_physical_box_routes(
                 auth, physical_boxes, configuration.public_origin
             )
-        )
-    if scan is not None:
-        if auth is None:
-            raise ValueError("Scan routes require Auth")
-        http.include_router(
-            routes_scan.create_scan_routes(auth, scan, configuration.public_origin)
         )
     if decks is not None:
         if auth is None or inventory is None:

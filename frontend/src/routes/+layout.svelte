@@ -65,14 +65,13 @@
 	if (page.url.pathname === '/mtg/search') search.hydrate(parseSearchUrl(page.url));
 
 	const demoUnavailable = $derived(
-		page.url.pathname.startsWith('/mtg/scan') ||
-			[
-				'/settings/password',
-				'/settings/profile-card',
-				'/app/connect',
-				'/auth/approve',
-				'/mtg/decks/import'
-			].includes(page.url.pathname)
+		[
+			'/settings/password',
+			'/settings/profile-card',
+			'/app/connect',
+			'/auth/approve',
+			'/mtg/decks/import'
+		].includes(page.url.pathname)
 	);
 
 	let activation = $state('initial');

@@ -133,7 +133,7 @@ def test_socket_rejects_missing_tokens_browser_and_other_device_sessions(
     assert closed.value.code == code
 
 
-def test_snapshot_reaches_list_and_state_and_disconnect_goes_offline() -> None:
+def test_snapshot_reaches_list_and_disconnect_goes_offline() -> None:
     h = Harness()
     with TestClient(h.app) as client:
         before = client.get(BASE + "/devices", headers=BEARER).json()["devices"]
@@ -146,14 +146,14 @@ def test_snapshot_reaches_list_and_state_and_disconnect_goes_offline() -> None:
             socket.send_json({"type": "snapshot", "snapshot": SNAPSHOT})
             socket.send_json({"type": "ping"})
             socket.receive_json()
-            state = client.get(f"{BASE}/devices/{DEVICE_ID}/state", headers=BEARER)
-            assert state.headers["cache-control"] == "private, no-store"
-            body = state.json()
+            listed = client.get(BASE + "/devices", headers=BEARER)
+            assert listed.headers["cache-control"] == "private, no-store"
+            body = listed.json()["devices"][0]
             assert body["connectionState"] == "online"
             assert body["connectedAt"] is not None
             assert body["snapshot"] == SNAPSHOT
             assert body["lastSeenAt"] > SEEN
-        after = client.get(f"{BASE}/devices/{DEVICE_ID}/state", headers=BEARER).json()
+        after = client.get(BASE + "/devices", headers=BEARER).json()["devices"][0]
     assert after["connectionState"] == "offline"
     assert after["connectedAt"] is None
     assert after["snapshot"] == SNAPSHOT
@@ -264,7 +264,7 @@ def test_offline_timeout_and_mid_command_disconnect_are_409() -> None:
     assert (dropped.status_code, dropped.json()["kind"]) == (409, "DeviceOffline")
 
 
-@pytest.mark.parametrize("suffix", ["/state", "/events", "/commands"])
+@pytest.mark.parametrize("suffix", ["/events", "/commands"])
 @pytest.mark.parametrize("device_id", [SCANNER_ID, DEVICE_ID])
 def test_other_device_types_and_foreign_accounts_are_404(suffix: str, device_id: str) -> None:
     h = Harness()
@@ -293,8 +293,8 @@ def test_reconnect_replaces_the_previous_socket() -> None:
         assert replaced.value.code == 4409
         second.send_json({"type": "ping"})
         assert second.receive_json() == {"type": "pong"}
-        state = client.get(f"{BASE}/devices/{DEVICE_ID}/state", headers=BEARER).json()
-        assert state["connectionState"] == "online"
+        listed = client.get(BASE + "/devices", headers=BEARER).json()["devices"][0]
+        assert listed["connectionState"] == "online"
 
 
 class FakeSocket:
@@ -389,8 +389,8 @@ def test_revoked_device_socket_cannot_publish_snapshot() -> None:
                 socket.receive_text()
             assert exc.value.code == 4401
         h.auth.validate_session.side_effect = lambda token: {TOKEN: ACTOR}.get(token)
-        state = client.get(f"{BASE}/devices/{DEVICE_ID}/state", headers=BEARER).json()
-        assert state["snapshot"] is None
+        listed = client.get(BASE + "/devices", headers=BEARER).json()["devices"][0]
+        assert listed["snapshot"] is None
 
 
 def test_multibyte_message_over_64kib_bytes_is_rejected() -> None:

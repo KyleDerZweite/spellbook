@@ -13,7 +13,6 @@ from spellbook_api.application import ApplicationResources, create_application
 from spellbook_api.http.mtg.routes_catalog import create_catalog_routes
 from spellbook_api.http.mtg.routes_decks import create_deck_routes
 from spellbook_api.http.mtg.routes_inventory import create_inventory_routes
-from spellbook_api.http.mtg.routes_scan import create_scan_routes
 from spellbook_api.http.mtg.routes_valuation import create_valuation_routes
 from spellbook_api.http.types import Configuration
 
@@ -45,15 +44,12 @@ def test_production_assembly_registers_and_dispatches_all_integrated_factories(
         (create_deck_routes(resources.auth, resources.decks, ORIGIN), 22),
         (create_catalog_routes(resources.catalog), 4),
         (create_valuation_routes(resources.auth, resources.valuation, ORIGIN), 5),
-        (create_scan_routes(resources.auth, resources.scan, ORIGIN), 6),
     ):
         assert len(operations(routes)) == expected
         assert operations(routes) <= installed
     assert ("GET", "/api/v1/mtg/dashboard") in installed
     assert ("POST", "/api/v1/mtg/commands") in installed
     assert resources.decks.valuation is resources.valuation
-    assert resources.scan._inventory is resources.inventory
-    assert resources.scan._worker is resources.scan_worker
     assert resources.dashboard._values is resources.inventory_values
     assert resources.inventory_values.valuation is resources.valuation
     assert resources.inventory_values.timezone == resources.valuation.timezone == "UTC"
@@ -68,12 +64,10 @@ def test_production_assembly_registers_and_dispatches_all_integrated_factories(
     )
     prices = AsyncMock(return_value={"prices": True})
     dashboard = AsyncMock(return_value={"summary": True})
-    scans = AsyncMock(return_value=[])
     monkeypatch.setattr(resources.catalog, "search_catalog_request", catalog)
     monkeypatch.setattr(resources.inventory, "page", groups)
     monkeypatch.setattr(resources.valuation, "printing_references", prices)
     monkeypatch.setattr(resources.dashboard, "get", dashboard)
-    monkeypatch.setattr(resources.scan, "list_sessions", scans)
     client = TestClient(lifetime.http)
     try:
         assert client.get("/api/v1/mtg/catalog/search?q=Test").json() == {"catalog": True}
@@ -92,10 +86,6 @@ def test_production_assembly_registers_and_dispatches_all_integrated_factories(
         assert response.headers["cache-control"] == "no-store"
         assert response.headers["x-robots-tag"] == "noindex, nofollow"
         dashboard.assert_awaited_once_with(ACTOR)
-        response = client.get("/api/v1/mtg/scan/sessions", headers=headers)
-        assert response.status_code == 200 and response.json() == {"sessions": []}
-        assert response.headers["cache-control"] == "no-store"
-        scans.assert_awaited_once_with(ACTOR)
         for path in (
             "/api/v1/mtg/category-definitions",
             "/api/v1/mtg/deck-library/categories",
@@ -151,32 +141,6 @@ def test_dashboard_range_error_matches_specialized_openapi_schema() -> None:
     assert set(body) == set(definition["required"]) == set(definition["properties"])
     for name, property_schema in definition["properties"].items():
         assert body[name] == property_schema["const"]
-
-
-def test_scan_environment_does_not_require_s3_and_discovery_constructs_no_worker(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from spellbook_api import application
-
-    config = Configuration.from_environment(
-        {
-            "APP_ORIGIN": ORIGIN,
-            "SCAN_WORKER_URL": "http://retained-worker:8087",
-        }
-    )
-    assert config.scan_worker_url == "http://retained-worker:8087"
-    defaults = Configuration(ORIGIN)
-    assert defaults.scan_worker_url == "http://scan-worker:8080"
-
-    def forbidden(*args: object, **kwargs: object) -> None:
-        pytest.fail("Discovery must not construct Scan IO adapters")
-
-    monkeypatch.setattr(application, "HttpScanWorker", forbidden)
-    lifetime = create_application(config)
-    with TestClient(lifetime.http) as client:
-        assert client.get("/openapi.json").status_code == 200
-        assert client.get("/api/v1/mtg/scan/sessions").status_code == 404
-    asyncio.run(lifetime.close())
 
 
 def test_complete_registry_matches_only_openapi_and_discovery() -> None:

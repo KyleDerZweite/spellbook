@@ -1,7 +1,6 @@
 import { Stack, useRouter } from 'expo-router';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
-import { ScanRecovery } from '../src/scan-recovery';
 import { AppProvider, useApp } from '../src/session';
 import { Button, Loading, Screen } from '../src/ui';
 import { UpdateBanner } from '../src/update-check';
@@ -40,29 +39,26 @@ function Navigation() {
 			}}
 		>
 			<StatusBar style={isDark ? 'light' : 'dark'} />
-			<ScanRecovery>
-				<Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-					<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-					<Stack.Screen
-						name="printing/[id]"
-						options={{
-							presentation: 'fullScreenModal',
-							headerBackVisible: false,
-							headerShadowVisible: false,
-							title: t('printing')
-						}}
-					/>
-					<Stack.Protected guard={!session && !suspended}>
-						<Stack.Screen name="sign-in" options={{ ...modalOptions, title: t('signIn') }} />
-					</Stack.Protected>
-					<Stack.Protected guard={!!session}>
-						<Stack.Screen name="deck/[id]" options={{ title: t('decks') }} />
-						<Stack.Screen name="scan" options={{ title: t('scan') }} />
-						<Stack.Screen name="approve-qr" options={{ title: t('approveQr') }} />
-						<Stack.Screen name="cardstation" options={{ title: t('cardstation') }} />
-					</Stack.Protected>
-				</Stack>
-			</ScanRecovery>
+			<Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+				<Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+				<Stack.Screen
+					name="printing/[id]"
+					options={{
+						presentation: 'fullScreenModal',
+						headerBackVisible: false,
+						headerShadowVisible: false,
+						title: t('printing')
+					}}
+				/>
+				<Stack.Protected guard={!session && !suspended}>
+					<Stack.Screen name="sign-in" options={{ ...modalOptions, title: t('signIn') }} />
+				</Stack.Protected>
+				<Stack.Protected guard={!!session}>
+					<Stack.Screen name="deck/[id]" options={{ title: t('decks') }} />
+					<Stack.Screen name="approve-qr" options={{ title: t('approveQr') }} />
+					<Stack.Screen name="cardstation" options={{ title: t('cardstation') }} />
+				</Stack.Protected>
+			</Stack>
 			<UpdateBanner />
 		</ThemeProvider>
 	);

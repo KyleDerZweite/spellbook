@@ -52,7 +52,6 @@ class DashboardSummary(TypedDict):
     conditions: list[Distribution]
     recentEntries: list[dict[str, object]]
     decks: list[dict[str, object]]
-    pendingScanReviews: int | None
     inventoryValue: Document | None
     inventoryValueHistory: Document | None
     valuationError: dict[str, str] | None
@@ -396,25 +395,6 @@ class Dashboard:
                 }
                 for deck in deck_rows
             ]
-            pending: int | None
-            await tx.execute("SAVEPOINT scan_summary")
-            try:
-                scan = await (
-                    await tx.execute(
-                        "SELECT count(*)::text FROM scan_sessions WHERE account_id=%s "
-                        "AND game='mtg' AND status='pending_review'",
-                        args,
-                    )
-                ).fetchone()
-                assert scan is not None
-                pending = summary_number(scan[0])
-            except SummaryRangeError:
-                raise
-            except Exception:
-                _LOG.warning("Dashboard scan_summary unavailable", exc_info=True)
-                await tx.execute("ROLLBACK TO SAVEPOINT scan_summary")
-                pending = None
-            await tx.execute("RELEASE SAVEPOINT scan_summary")
             current: Document | None = None
             history: Document | None = None
             valuation_error: dict[str, str] | None = None
@@ -440,7 +420,6 @@ class Dashboard:
                 "conditions": conditions,
                 "recentEntries": entries,
                 "decks": decks,
-                "pendingScanReviews": pending,
                 "inventoryValue": current,
                 "inventoryValueHistory": history,
                 "valuationError": valuation_error,

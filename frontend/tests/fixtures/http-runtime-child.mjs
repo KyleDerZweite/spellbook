@@ -15,8 +15,7 @@ const server = createServer((_, response) => {
 			trustedProxies: process.env.API_TRUSTED_PROXY_ADDRESSES,
 			hasDatabase: 'DATABASE_URL' in process.env,
 			hasTestDatabase: 'TEST_DATABASE_URL' in process.env,
-			hasStorageSecret: 'S3_SECRET_ACCESS_KEY' in process.env,
-			hasWorker: 'SCAN_WORKER_URL' in process.env
+			hasStorageSecret: 'S3_SECRET_ACCESS_KEY' in process.env
 		})
 	);
 });

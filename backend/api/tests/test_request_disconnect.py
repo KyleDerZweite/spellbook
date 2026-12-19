@@ -11,14 +11,12 @@ import uvicorn
 from fastapi import FastAPI
 from spellbook_core.mtg.decks import Decks
 from spellbook_core.mtg.inventory import Inventory
-from spellbook_core.mtg.scan import Scan
 from starlette.types import Message, Scope
 from test_auth_account import ACTOR, ORIGIN, TOKEN, Dependencies
 
 from spellbook_api.http.admission import RequestAdmission
 from spellbook_api.http.mtg.routes_commands import create_command_routes
 from spellbook_api.http.mtg.routes_decks import create_deck_routes
-from spellbook_api.http.mtg.routes_scan import create_scan_routes
 from spellbook_api.http.policy import configure_http
 from spellbook_api.http.routes_auth import create_auth_routes
 
@@ -28,22 +26,18 @@ ENTRY = "11111111-1111-4111-8111-111111111111"
 @pytest.fixture
 def target() -> tuple[FastAPI, dict[str, AsyncMock], RequestAdmission]:
     d = Dependencies()
-    scan = create_autospec(Scan, instance=True)
     decks = create_autospec(Decks, instance=True)
     inventory = create_autospec(Inventory, instance=True)
     admission = RequestAdmission()
     http = FastAPI(openapi_url=None)
     configure_http(http, ORIGIN, d.auth, admission)
     for router in (
-        create_scan_routes(d.auth, scan, ORIGIN),
         create_deck_routes(d.auth, decks, ORIGIN),
         create_auth_routes(d.auth, ORIGIN),
         create_command_routes(d.auth, inventory, decks, ORIGIN),
     ):
         http.include_router(router)
     operations = {
-        "scan-create": scan.create_session,
-        "scan-list": scan.list_sessions,
         "deck-delete": decks.delete_deck,
         "card-delete": decks.remove_deck_card,
         "logout": d.auth.revoke_session,
@@ -72,11 +66,9 @@ def scope(method: str, path: str, headers: list[tuple[bytes, bytes]]) -> Scope:
 @pytest.mark.parametrize(
     "method,path,operation",
     [
-        ("POST", "/api/v1/mtg/scan/sessions", "scan-create"),
         ("DELETE", "/api/v1/mtg/decks/" + ENTRY, "deck-delete"),
         ("DELETE", "/api/v1/mtg/deck-cards/" + ENTRY + "?requestId=original", "card-delete"),
         ("POST", "/api/v1/auth/logout", "logout"),
-        ("GET", "/api/v1/mtg/scan/sessions", "scan-list"),
     ],
 )
 def test_disconnect_settles_bodyless_use_case_without_competing_readers(
@@ -213,7 +205,7 @@ def test_native_tcp_bodyless_disconnect_cancels_the_running_use_case(
             finally:
                 settled.set()
 
-        operations["scan-create"].side_effect = work
+        operations["logout"].side_effect = work
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             listener.listen()
@@ -228,7 +220,7 @@ def test_native_tcp_bodyless_disconnect_cancels_the_running_use_case(
                     _, writer = await asyncio.open_connection("127.0.0.1", port)
                     writer.write(
                         (
-                            "POST /api/v1/mtg/scan/sessions HTTP/1.1\r\n"
+                            "POST /api/v1/auth/logout HTTP/1.1\r\n"
                             "Host: localhost\r\nContent-Length: 0\r\n"
                             "Authorization: Bearer " + TOKEN + "\r\n\r\n"
                         ).encode()

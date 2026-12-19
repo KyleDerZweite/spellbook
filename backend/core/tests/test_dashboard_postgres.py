@@ -81,11 +81,6 @@ def test_dashboard_real_aggregates_deck_allocation_and_account_isolation() -> No
                     "'https://example.test/commander.jpg',1,'commander')",
                     (uuid4(), deck, account, commander, str(uuid4())),
                 )
-                await tx.execute(
-                    "INSERT INTO scan_sessions(id,account_id,game,status) "
-                    "VALUES(%s,%s,'mtg','pending_review')",
-                    (uuid4(), account),
-                )
             values = create_inventory_values(pool, create_valuation(pool, auth))
             dashboard = create_dashboard(pool, auth, values)
             summary = await dashboard.get(actor)
@@ -115,7 +110,6 @@ def test_dashboard_real_aggregates_deck_allocation_and_account_isolation() -> No
             assert (
                 next(row for row in summary["decks"] if row["name"] == "Empty")["commanders"] == []
             )
-            assert summary["pendingScanReviews"] == 1
             assert summary["valuationError"] is None
             assert summary["inventoryValue"] is not None
             assert summary["inventoryValue"]["estimate"]["totalQuantity"] == 5
@@ -130,7 +124,6 @@ def test_dashboard_real_aggregates_deck_allocation_and_account_isolation() -> No
                 total=0, names=0, printings=0, sets=0, foils=0, decks=0
             )
             assert foreign["decks"] == foreign["recentEntries"] == foreign["sets"] == []
-            assert foreign["pendingScanReviews"] == 0
             assert all(row["share"] == row["quantity"] == 0 for row in foreign["conditions"])
 
     asyncio.run(scenario())

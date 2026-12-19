@@ -47,7 +47,7 @@ def database() -> Iterator[tuple[str, Client]]:
             "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace"
             " WHERE n.nspname='public') AS functions"
         ).fetchone()
-        assert schema_counts == {"tables": 46, "functions": 33}, (
+        assert schema_counts == {"tables": 43, "functions": 33}, (
             "Requires the complete declarative schema"
         )
         try:
@@ -422,7 +422,7 @@ def test_replacement_refuses_edits_dependencies_missing_catalog_and_rolls_back_s
         replace_demo_inventory(url, precon, legacy, apply=True)
     client.execute("DELETE FROM inventory_groups WHERE id=%s", (group,))
     request = str(uuid4())
-    for source, status in (("web", "pending"), ("scan_review", "applied")):
+    for source, status in (("web", "pending"), ("mobile", "applied")):
         client.execute(
             """INSERT INTO inventory_mutation_requests(account_id,request_id,source,status)
                VALUES(%s,%s,%s,%s) ON CONFLICT(account_id,request_id)

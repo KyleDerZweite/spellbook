@@ -16,7 +16,7 @@ export const VALID_FINISHES = ['nonfoil', 'foil'] as const;
 export const INVENTORY_OPERATION_TYPES = ['add', 'set', 'decrement', 'remove'] as const;
 export const DECK_OPERATION_TYPES = ['add', 'set', 'decrement', 'remove', 'move'] as const;
 export const DECK_ROLES = ['main', 'sideboard', 'commander', 'companion'] as const;
-export const INVENTORY_SOURCES = ['mobile', 'web', 'import', 'scan', 'scan_review'] as const;
+export const INVENTORY_SOURCES = ['mobile', 'web', 'import'] as const;
 export const DECK_SOURCES = ['mobile', 'web', 'import'] as const;
 
 export type InventoryOperationType = (typeof INVENTORY_OPERATION_TYPES)[number];

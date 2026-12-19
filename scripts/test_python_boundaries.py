@@ -59,7 +59,6 @@ class BoundaryTests(unittest.TestCase):
     def test_worker_packages_reject_http(self) -> None:
         for package in (
             "backend/workers/catalog",
-            "backend/workers/scan",
             "backend/workers/state",
         ):
             with self.subTest(package=package):
@@ -80,7 +79,6 @@ class BoundaryTests(unittest.TestCase):
                 "import psycopg\nfrom . import numbers",
             ),
             ("backend/workers/state/src/state/main.py", "import spellbook_core"),
-            ("backend/workers/scan/src/scan_worker/main.py", "import fastapi"),
         ):
             with self.subTest(file=file):
                 self.check(file, code, None)
@@ -102,16 +100,8 @@ class BoundaryTests(unittest.TestCase):
                 "from spellbook_core.mtg.inventory import Inventory",
             ),
             (
-                "backend/core/src/spellbook_core/mtg/scan/application.py",
-                "from spellbook_core.mtg.valuation import Valuation",
-            ),
-            (
                 "backend/core/src/spellbook_core/mtg/models.py",
                 "from spellbook_core.mtg.catalog import Catalog",
-            ),
-            (
-                "backend/core/src/spellbook_core/mtg/inventory/read.py",
-                "import importlib\nimportlib.import_module('spellbook_core.mtg.scan.application')",
             ),
         ):
             with self.subTest(file=file, code=code):
@@ -132,19 +122,13 @@ class BoundaryTests(unittest.TestCase):
                 "from spellbook_core.mtg.valuation import Valuation",
             ),
             (
-                "backend/core/src/spellbook_core/mtg/scan/application.py",
-                "from spellbook_core.mtg.catalog import Catalog\n"
-                "from spellbook_core.mtg.inventory import Inventory",
-            ),
-            (
                 "backend/core/src/spellbook_core/mtg/decks/rules/legality.py",
                 "from .commander import _card_key",
             ),
             (
                 "backend/core/src/spellbook_core/mtg/dashboard.py",
                 "from spellbook_core.mtg.decks import Decks\n"
-                "from spellbook_core.mtg.inventory_value import InventoryValues\n"
-                "from spellbook_core.mtg.scan import Scan",
+                "from spellbook_core.mtg.inventory_value import InventoryValues",
             ),
         ):
             with self.subTest(file=file, code=code):
@@ -158,7 +142,7 @@ class BoundaryTests(unittest.TestCase):
         for code in (
             "from spellbook_core.inventory import Inventory",
             "from spellbook_core import catalog",
-            "import spellbook_core.scan.application",
+            "import spellbook_core.valuation",
             "from spellbook_api.http import routes_decks",
         ):
             with self.subTest(code=code):

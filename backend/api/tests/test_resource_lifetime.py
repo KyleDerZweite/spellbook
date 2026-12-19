@@ -138,61 +138,6 @@ def test_configuration_repr_redacts_database_url() -> None:
     assert DSN not in repr(Configuration(ORIGIN, database_url=DSN))
 
 
-@pytest.mark.parametrize("failure", [None, "worker"])
-def test_scan_worker_closes_after_request_cleanup_and_before_pool_even_on_failure(
-    monkeypatch: pytest.MonkeyPatch, failure: str | None
-) -> None:
-    async def scenario() -> None:
-        resources = ApplicationResources(Configuration(ORIGIN, database_url=DSN))
-        started, cleaning, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
-        observed: list[str] = []
-        actual_worker_close = resources.scan_worker.close
-        actual_pool_close = resources.pool.close
-
-        async def request() -> None:
-            async with resources.admission.request():
-                started.set()
-                try:
-                    await asyncio.Future[None]()
-                finally:
-                    cleaning.set()
-                    await release.wait()
-                    observed.append("request")
-
-        async def worker_close() -> None:
-            assert resources.admission.active == 0
-            await actual_worker_close()
-            observed.append("worker")
-            if failure == "worker":
-                raise RuntimeError("worker close failure")
-
-        async def pool_close(timeout: float = 5.0) -> None:
-            observed.append("pool")
-            await actual_pool_close(timeout)
-
-        monkeypatch.setattr(resources.scan_worker, "close", worker_close)
-        monkeypatch.setattr(resources.pool, "close", pool_close)
-        pending = asyncio.create_task(request())
-        await asyncio.wait_for(started.wait(), 2)
-        close = asyncio.create_task(resources.close())
-        try:
-            await asyncio.wait_for(cleaning.wait(), 2)
-            assert observed == [] and not close.done()
-        finally:
-            release.set()
-        if failure:
-            with pytest.raises(RuntimeError, match=f"{failure} close failure"):
-                await close
-        else:
-            await close
-            await resources.close()
-        await asyncio.gather(pending, return_exceptions=True)
-        assert observed == ["request", "worker", "pool"]
-        assert resources.pool.closed and resources.scan_worker._client.is_closed
-
-    asyncio.run(scenario())
-
-
 def test_password_settlement_failure_still_joins_executor_and_closes_pool(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -18,7 +18,6 @@ from spellbook_core.mtg.inventory_value import create_inventory_values
 from spellbook_core.mtg.physical_boxes import PhysicalBoxes
 from spellbook_core.mtg.power_search import create_power_search
 from spellbook_core.mtg.reference_decks import create_reference_decks
-from spellbook_core.mtg.scan import create_scan
 from spellbook_core.mtg.valuation import create_valuation
 from spellbook_core.passwords import create_password_verifier
 from spellbook_core.profile import create_profile
@@ -31,7 +30,6 @@ from spellbook_api.http.routes_saved_state import create_saved_state_routes
 from spellbook_api.http.types import ApplicationLifetime, Configuration
 from spellbook_api.listener import SavedStateListener
 from spellbook_api.oauth.service import create_oauth_service
-from spellbook_api.scan_worker import HttpScanWorker
 
 
 async def _close_discovery() -> None:
@@ -82,10 +80,6 @@ class ApplicationResources:
         self.inventory = create_inventory(self.pool, self.catalog, self.auth)
         self.physical_boxes = PhysicalBoxes(self.pool, self.auth)
         self.decks = create_decks(self.pool, self.catalog, self.auth, self.valuation)
-        self.scan_worker = HttpScanWorker(configuration.scan_worker_url)
-        self.scan = create_scan(
-            self.pool, self.catalog, self.auth, self.inventory, self.scan_worker
-        )
         self.saved_state = create_saved_state(
             self.auth,
             ensure_listener=self.listener.ensure_listener,
@@ -136,15 +130,12 @@ class ApplicationResources:
                     await self.saved_state.close()
                 finally:
                     try:
-                        await self.scan_worker.close()
-                    finally:
                         try:
-                            try:
-                                await self.passwords.settle()
-                            finally:
-                                self.executor.shutdown(wait=True)
+                            await self.passwords.settle()
                         finally:
-                            await self.pool.close()
+                            self.executor.shutdown(wait=True)
+                    finally:
+                        await self.pool.close()
 
     async def close(self) -> None:
         if self._close_task is None:
@@ -184,7 +175,6 @@ def create_application(configuration: Configuration) -> ApplicationLifetime:
             physical_boxes=resources.physical_boxes,
             valuation=resources.valuation,
             dashboard=resources.dashboard,
-            scan=resources.scan,
             decks=resources.decks,
             saved_routes=resources.saved_routes,
             cardstation=resources.cardstation,

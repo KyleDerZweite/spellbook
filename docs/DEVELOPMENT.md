@@ -25,7 +25,7 @@ Containerless local development runs directly on the host with worktree-local st
 | `just test-db`     | Run disposable PostgreSQL 18 database suites across backend and HTTP |
 | `just build`       | Build workspace artifacts                                            |
 
-`just dev` accepts `--catalog`, `--scan`, and `--demo`. It never auto-resets a changed schema; run
+`just dev` accepts `--catalog` and `--demo`. It never auto-resets a changed schema; run
 `just db-reset` explicitly after schema changes.
 
 ## Test Isolation

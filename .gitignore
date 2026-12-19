@@ -74,9 +74,6 @@ letsencrypt/
 # Data directories
 /.local/
 /data/*
-!/data/phone-scan-examples/
-/data/phone-scan-examples/*
-!/data/phone-scan-examples/README.md
 /uploads/
 /backups/
 scryfall/

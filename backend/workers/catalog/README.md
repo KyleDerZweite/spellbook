@@ -9,8 +9,8 @@
 
 Independent ingestion package with its own lock, environment, image and process. The import and
 executable entrypoint remains `worker.main`. The unmerged candidate now activates Python API, State,
-Catalog and Scan in normal Compose and launchers after the one-shot Python migrator. Production
-operations remain separately authorized.
+Catalog in normal Compose and launchers after the one-shot Python migrator. Production operations
+remain separately authorized.
 
 ## Run and build
 

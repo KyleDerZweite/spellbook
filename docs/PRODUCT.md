@@ -9,16 +9,15 @@ any commit without compatibility shims or migration history.
 
 ## Current Scope
 
-| Area                 | State                                                                   |
-| -------------------- | ----------------------------------------------------------------------- |
-| Website & API        | Working (SvelteKit + Python FastAPI + PostgreSQL 18)                    |
-| Mobile app           | Working MVP on `main` (Expo, iOS & Android in `apps/mobile/`)           |
-| Catalog              | Scryfall bulk ingestion (English & German Printings), atomic publishing |
-| Inventory & Boxes    | Virtual groups, Physical Boxes, quantity allocations, import preview    |
-| Decks & Availability | Exact-first then alternate Printing matching, Deck Tokens, playtest exp |
-| Valuation & History  | Reference prices, coverage indicators, daily aggregate value snapshots  |
-| Scan (image upload)  | API/worker scaffold kept (in-memory only); UI entry paused              |
-| Cardstation (sorter) | Separate local device repo; two-way Spellbook integration next          |
+| Area                 | State                                                                     |
+| -------------------- | ------------------------------------------------------------------------- |
+| Website & API        | Working (SvelteKit + Python FastAPI + PostgreSQL 18)                      |
+| Mobile app           | Working MVP on `main` (Expo, iOS & Android in `apps/mobile/`)             |
+| Catalog              | Scryfall bulk ingestion (English & German Printings), atomic publishing   |
+| Inventory & Boxes    | Virtual groups, Physical Boxes, quantity allocations, import preview      |
+| Decks & Availability | Exact-first then alternate Printing matching, Deck Tokens, playtest exp   |
+| Valuation & History  | Reference prices, coverage indicators, daily aggregate value snapshots    |
+| Cardstation (sorter) | Separate local device repo; Cardstation owns scanning and offline sorting |
 
 ## Core Capabilities
 
@@ -42,8 +41,6 @@ any commit without compatibility shims or migration history.
   (`games/mtg/`) keep shell and domain logic cleanly separated.
 - **No acquisition cost ledger:** Personal history tracks market reference values only, never
   purchase cost, profit, or sale proceeds.
-- **No retained scan images:** Uploaded scan images are processed in memory and discarded; only
-  recognition metadata and candidates are stored.
 - **Online-first sync:** Connected clients receive account-scoped invalidations via SSE within
   roughly two seconds under normal conditions. Offline writes and push notifications to closed apps
   are out of scope.
@@ -56,6 +53,5 @@ any commit without compatibility shims or migration history.
   work
 - [#355](https://github.com/KyleDerZweite/spellbook/issues/355) — Cardstation two-way control from
   web and mobile
-- [#499](https://github.com/KyleDerZweite/spellbook/issues/499) — Local OCR prototype and benchmark
-  for phone card recognition
-- [#516](https://github.com/KyleDerZweite/spellbook/issues/516) — Android APK release / update check
+- [#558](https://github.com/KyleDerZweite/spellbook/issues/558) — Future ideas: parked concepts and
+  experiments

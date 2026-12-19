@@ -59,7 +59,7 @@ CREATE TABLE public.inventory_mutation_requests (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     request_hash text,
     acknowledgement jsonb,
-    CONSTRAINT inventory_mutation_requests_source_check CHECK ((source = ANY (ARRAY['mobile'::text, 'web'::text, 'import'::text, 'scan'::text, 'scan_review'::text]))),
+    CONSTRAINT inventory_mutation_requests_source_check CHECK ((source = ANY (ARRAY['mobile'::text, 'web'::text, 'import'::text]))),
     CONSTRAINT inventory_mutation_requests_status_check CHECK ((status = ANY (ARRAY['applied'::text, 'pending'::text, 'rejected'::text])))
 );
 

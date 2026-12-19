@@ -17,8 +17,6 @@ Optional profiles:
 # Import the full Scryfall catalog (English and German Printings)
 podman-compose -f compose.yml --profile catalog run --rm catalog
 
-# Enable the Scan worker
-podman-compose -f compose.yml --profile scan up -d scan
 ```
 
 Stop the stack without removing data:

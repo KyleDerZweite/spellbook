@@ -44,7 +44,6 @@ function summary(): DashboardSummary {
 			}
 		],
 		decks: [],
-		pendingScanReviews: null,
 		inventoryValue: null,
 		inventoryValueHistory: null,
 		valuationError: null

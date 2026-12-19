@@ -27,7 +27,6 @@ class Configuration:
     demo_login_enabled: bool = False
     trusted_proxy_addresses: tuple[str, ...] = ()
     value_history_timezone: str = "Europe/Berlin"
-    scan_worker_url: str = "http://scan-worker:8080"
 
     def __post_init__(self) -> None:
         try:
@@ -101,7 +100,6 @@ class Configuration:
             demo_mode=env.get("DEMO_MODE") == "true",
             registration_enabled=registration == "true",
             demo_login_enabled=demo_login == "true",
-            scan_worker_url=env.get("SCAN_WORKER_URL", "http://scan-worker:8080"),
             value_history_timezone=env.get("VALUE_HISTORY_TIMEZONE", "Europe/Berlin"),
             trusted_proxy_addresses=tuple(
                 part.strip()
