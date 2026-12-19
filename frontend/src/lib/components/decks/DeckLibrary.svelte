@@ -71,6 +71,7 @@
 		selectedDeckIds = toggleDeckSelectionEntry(selectedDeckIds, id, MAX_MISSING_EXPORT_DECKS);
 	}
 	let selectedFormat = $state(untrack(() => page.query.format));
+	let selectedColors = $state<string[]>(untrack(() => [...(page.query.colors ?? [])]));
 	let selectedSort = $state(untrack(() => page.query.sort));
 	async function sortBy(sort: DeckLibraryPage['query']['sort']) {
 		selectedSort = sort;
@@ -281,6 +282,7 @@
 			heights.clear();
 			library.seed(account, seed);
 			selectedFormat = seed.query.format;
+			selectedColors = [...(seed.query.colors ?? [])];
 			selectedSort = seed.query.sort;
 			positioned = false;
 			if (enhanced) schedule();
@@ -659,6 +661,7 @@
 		{analysisUnavailable}
 		{selectingForExport}
 		bind:selectedFormat
+		bind:selectedColors
 		{selectedSort}
 		bind:filterOpen
 		onFilter={filter}

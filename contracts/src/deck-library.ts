@@ -5,6 +5,8 @@ export type DeckLibrarySort = 'updated:desc' | 'name:asc' | 'name:desc';
 export type DeckLibraryQuery = {
 	query: string;
 	format: string;
+	/** WUBRG/C color-identity codes; a deck matches when its identity overlaps (OR). */
+	colors: string[];
 	sort: DeckLibrarySort;
 	ownership?: 'all' | 'complete' | 'in-progress';
 };
@@ -67,10 +69,23 @@ export function normalizeDeckLibraryQuery(input: unknown = {}): DeckLibraryQuery
 	const ownership = value.ownership ?? 'all';
 	if (!['all', 'complete', 'in-progress'].includes(String(ownership)))
 		throw new Error('Invalid ownership');
+	const rawColors = value.colors ?? [];
+	if (
+		!Array.isArray(rawColors) ||
+		rawColors.length > 6 ||
+		rawColors.some(
+			(color) => typeof color !== 'string' || !['W', 'U', 'B', 'R', 'G', 'C'].includes(color.toUpperCase())
+		)
+	)
+		throw new Error('Invalid colors');
+	const colors = ['W', 'U', 'B', 'R', 'G', 'C'].filter((code) =>
+		rawColors.some((color) => String(color).toUpperCase() === code)
+	);
 	return {
 		...(ownership === 'all' ? {} : { ownership: ownership as 'complete' | 'in-progress' }),
 		query: text('query', 200),
 		format: text('format', 100),
+		colors,
 		sort
 	};
 }
@@ -82,6 +97,7 @@ export function deckLibraryQueryFromParams(params: URLSearchParams): DeckLibrary
 	return normalizeDeckLibraryQuery({
 		query: params.get('dirQ') ?? '',
 		format: params.get('dirFormat') ?? '',
+		colors: params.getAll('dirColor'),
 		sort: params.get('dirSort') ?? 'updated:desc',
 		ownership: params.get('dirOwnership') ?? 'all'
 	});

@@ -57,6 +57,8 @@ export type DeckDiscoveryInventoryMode = 'all' | 'free';
 
 export interface DeckDiscoveryQuery {
 	format?: LegalityFormat | '';
+	/** WUBRG/C color-identity codes; a deck matches when its identity overlaps (OR). */
+	colors?: string[];
 	source?: string;
 	query?: string;
 	maxMissingCost?: number | null;

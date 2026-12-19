@@ -25,6 +25,7 @@ def rank_discovery_candidates(
     max_missing_cost: float | None = None,
     min_ownership: float | None = None,
     sort: DeckDiscoverySort = "missing_cost:asc",
+    colors: Sequence[str] | None = None,
 ) -> list[DeckDiscoveryItem]:
     """Compute ownership, missing-card value estimates, filter, and sort Reference decks."""
     max_cost_scaled = (
@@ -33,6 +34,8 @@ def rank_discovery_candidates(
     items: list[DeckDiscoveryItem] = []
 
     for candidate in candidates:
+        if colors and not set(candidate.get("colorIdentity", [])) & set(colors):
+            continue
         required_by_oracle: dict[str, int] = {}
         for oracle_id, quantity in candidate["cards"]:
             required_by_oracle[oracle_id] = required_by_oracle.get(oracle_id, 0) + quantity

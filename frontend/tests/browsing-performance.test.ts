@@ -49,6 +49,7 @@ interface Sample {
 const query: InventoryQuery = {
 	q: '',
 	sets: [],
+		colors: [],
 	finish: 'all',
 	condition: 'all',
 	sort: 'name',

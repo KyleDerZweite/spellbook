@@ -3,6 +3,7 @@
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import Button from '#lib/components/ui/button/Button.svelte';
 	import Select from '#lib/components/ui/select/Select.svelte';
+	import ColorFilter from '#lib/components/cards/ColorFilter.svelte';
 	import { discoveryHref, type DiscoveryUrlState } from '#lib/decks/discovery-query.ts';
 	import type {
 		DeckDiscoveryInventoryMode,
@@ -15,6 +16,7 @@
 		availableFormats,
 		activeFilters,
 		searchQuery = $bindable(''),
+		selectedColors = $bindable<string[]>([]),
 		selectedFormat = $bindable(''),
 		budgetInput = $bindable(''),
 		minOwnershipInput = $bindable(''),
@@ -27,6 +29,7 @@
 		availableFormats: readonly string[];
 		activeFilters: boolean;
 		searchQuery: string;
+		selectedColors: string[];
 		selectedFormat: string;
 		budgetInput: string;
 		minOwnershipInput: string;
@@ -101,6 +104,17 @@
 			bind:value={searchQuery}
 			oninput={scheduleFilter}
 		/>
+	</div>
+
+	<div class="control-field color-field">
+		<span class="label" id="disc-color-label">{language.t('ui.Colors')}</span>
+		<ColorFilter
+			bind:values={selectedColors}
+			onchange={() => onNavigateFilters({ colors: selectedColors, page: 1 })}
+		/>
+		{#each selectedColors as color (color)}
+			<input type="hidden" name="discColor" value={color} />
+		{/each}
 	</div>
 
 	<div class="control-field format-field">
@@ -241,6 +255,9 @@
 	.format-field {
 		grid-column: span 2;
 	}
+	.color-field {
+		grid-column: span 2;
+	}
 	.format-chips {
 		display: flex;
 		flex-wrap: wrap;
@@ -266,6 +283,7 @@
 	@media (max-width: 760px) {
 		.search-field,
 		.format-field,
+		.color-field,
 		.mode-field {
 			grid-column: auto;
 		}

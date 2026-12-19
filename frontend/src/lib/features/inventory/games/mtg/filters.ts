@@ -28,6 +28,7 @@ export function mtgFiltersFromQuery(query: InventoryQuery): MtgFilters {
 	return {
 		search: query.q,
 		sets: [...query.sets],
+		colors: [...(query.colors ?? [])],
 		finish: query.finish,
 		condition: query.condition,
 		order: {
@@ -42,6 +43,7 @@ export function mtgFiltersFromUrl(params: URLSearchParams): MtgFilters {
 	return {
 		search: params.get('q') ?? '',
 		sets: [...new Set(params.getAll('set').map((value) => value.toLowerCase()))].sort(),
+		colors: params.getAll('color').map((value) => value.toUpperCase()),
 		finish: (params.get('finish') ?? 'all') as MtgFilters['finish'],
 		condition: (params.get('condition') ?? 'all') as MtgFilters['condition'],
 		order: mtgOrderFromParams(params)
@@ -57,6 +59,7 @@ export function mtgQueryFromFilters(
 		...baseQuery,
 		q: filters.search.trim(),
 		sets: filters.sets,
+		colors: filters.colors,
 		finish: filters.finish,
 		condition: filters.condition,
 		sort: filters.order.base,
@@ -105,16 +108,21 @@ export const mtgFilterCodec: InventoryFilterCodec<MtgFilters, InventoryQuery> = 
 		...filters,
 		search: '',
 		sets: [],
+		colors: [],
 		finish: 'all',
 		condition: 'all'
 	}),
 	hasFilters: (filters) =>
 		filters.search.trim() !== '' ||
 		filters.sets.length > 0 ||
+		filters.colors.length > 0 ||
 		filters.finish !== 'all' ||
 		filters.condition !== 'all',
 	hasGameFilters: (filters) =>
-		filters.sets.length > 0 || filters.finish !== 'all' || filters.condition !== 'all',
+		filters.sets.length > 0 ||
+		filters.colors.length > 0 ||
+		filters.finish !== 'all' ||
+		filters.condition !== 'all',
 	queryHref: mtgQueryHref,
 	searchText: (query) => query.q,
 	metadataHref: mtgMetadataHref

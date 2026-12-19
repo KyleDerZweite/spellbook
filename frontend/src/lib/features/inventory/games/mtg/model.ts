@@ -30,6 +30,7 @@ export interface MtgFacets {
 export interface MtgFilters {
 	search: string;
 	sets: string[];
+	colors: string[];
 	finish: InventoryQuery['finish'];
 	condition: InventoryQuery['condition'];
 	order: InventoryOrder;

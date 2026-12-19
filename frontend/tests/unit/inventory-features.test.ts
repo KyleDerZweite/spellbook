@@ -226,6 +226,7 @@ describe('MTG inventory module adapter and filter contract', () => {
 		const baseQuery: InventoryQuery = {
 			q: '',
 			sets: [],
+		colors: [],
 			finish: 'all',
 			condition: 'all',
 			sort: 'name',
@@ -245,6 +246,7 @@ describe('MTG inventory module adapter and filter contract', () => {
 		expect(filters).toEqual({
 			search: ' Elves ',
 			sets: ['dom', 'lea'],
+			colors: [],
 			finish: 'foil',
 			condition: 'LP',
 			order: {
@@ -275,6 +277,7 @@ describe('MTG inventory module adapter and filter contract', () => {
 		expect(mtgFilterCodec.clearFilters(filters)).toMatchObject({
 			search: '',
 			sets: [],
+		colors: [],
 			finish: 'all',
 			condition: 'all'
 		});

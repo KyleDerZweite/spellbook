@@ -19,6 +19,7 @@ class InventoryQuery(TypedDict):
     view: str
     q: str
     sets: list[str]
+    colors: list[str]
     group: str | None
     offset: int
     limit: int
@@ -43,6 +44,7 @@ _DEFAULTS: InventoryQuery = {
     "view": "cards",
     "q": "",
     "sets": [],
+    "colors": [],
     "group": None,
     "offset": 0,
     "limit": 50,
@@ -94,12 +96,25 @@ def normalize_inventory_query(value: object) -> InventoryQuery:
         raise ValidationError("offset must be a nonnegative integer")
     if not _integer(limit, 1, 500):
         raise ValidationError("limit must be between 1 and 500")
+    colors = value.get("colors") if value.get("colors") is not None else []
+    if (
+        not isinstance(colors, list)
+        or len(colors) > 6
+        or any(
+            not isinstance(c, str) or c.upper() not in ("W", "U", "B", "R", "G", "C")
+            for c in colors
+        )
+    ):
+        raise ValidationError("Invalid colors")
     group = value.get("group")
     if group is not None and (not isinstance(group, str) or not _UUID.fullmatch(group)):
         raise ValidationError("group must be a UUID")
     result.update(
         q=js_trim(q),
         sets=sorted({s.lower() for s in sets}),
+        colors=[
+            c for c in ("W", "U", "B", "R", "G", "C") if c in {str(x).upper() for x in colors}
+        ],
         group=group.lower() if group is not None else None,
         offset=int(cast(int, offset)),
         limit=int(cast(int, limit)),
@@ -140,6 +155,19 @@ def selection(
         if selected != "all":
             where.append(f"c.{field}=%s")
             values.append(selected)
+    if query["colors"]:
+        bits = {"W": 1, "U": 2, "B": 4, "R": 8, "G": 16}
+        mask = sum(bits.get(c.upper(), 0) for c in query["colors"])
+        colorless = "C" in query["colors"]
+        where.append(
+            "EXISTS(SELECT 1 FROM catalog_state cs JOIN catalog_printings p "
+            "ON p.generation_id=cs.active_generation "
+            "AND pg_input_is_valid(c.catalog_card_id,'uuid') "
+            "AND p.id=c.catalog_card_id::uuid "
+            "WHERE cs.id=1 AND ((p.color_identity_mask & %s) > 0 "
+            "OR (%s AND p.color_identity_mask = 0)))"
+        )
+        values.extend([mask, colorless])
     if query["group"]:
         where.append(
             "EXISTS(SELECT 1 FROM inventory_group_memberships m "

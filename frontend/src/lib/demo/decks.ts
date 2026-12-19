@@ -66,6 +66,8 @@ export async function demoDeckLibrary(
 ): Promise<DeckLibraryPage> {
 	const { items, revision } = await demoDeckItems(session);
 	const matching = items.filter((deck) => {
+		if (query.colors?.length && !deck.colorIdentity.some((code) => query.colors.includes(code)))
+			return false;
 		if (query.format && deck.format.toLowerCase() !== query.format.toLowerCase()) return false;
 		if (!deck.name.toLowerCase().includes(query.query.toLowerCase())) return false;
 		return true;

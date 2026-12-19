@@ -6,6 +6,7 @@ import type { InventoryPage, InventoryQuery } from '@spellbook/contracts/invento
 const query: InventoryQuery = {
 	q: '',
 	sets: [],
+		colors: [],
 	finish: 'all',
 	condition: 'all',
 	sort: 'name',

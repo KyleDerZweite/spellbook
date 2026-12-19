@@ -4,6 +4,7 @@
 	import { tick } from 'svelte';
 	import FilterPopover from '#lib/components/ui/popover/FilterPopover.svelte';
 	import Select from '#lib/components/ui/select/Select.svelte';
+	import ColorFilter from '#lib/components/cards/ColorFilter.svelte';
 	import { mobileSheet } from '#lib/components/ui/dialog/mobile-sheet.ts';
 	import { inventoryConditions } from '#lib/mtg/inventory-view.ts';
 	import type { MtgFacets, MtgFilters } from './model.ts';
@@ -70,7 +71,10 @@
 		)
 	);
 	const hasColumnFilters = $derived(
-		filters.sets.length > 0 || filters.finish !== 'all' || filters.condition !== 'all'
+		filters.sets.length > 0 ||
+			filters.colors.length > 0 ||
+			filters.finish !== 'all' ||
+			filters.condition !== 'all'
 	);
 	function toggleSet(code: string) {
 		filters.sets = filters.sets.includes(code)
@@ -115,6 +119,10 @@
 	onCloseAutoFocus={closeFilter}
 >
 	<div class="filter-fields">
+		<div>
+			<span class="label" id="inventory-color-label">{language.t('ui.Colors')}</span>
+			<ColorFilter bind:values={filters.colors} />
+		</div>
 		<div class="set-filter-heading">
 			<label class="label" for="inventory-set-search">{language.t('ui.Sets')}</label><button
 				type="button"

@@ -54,6 +54,7 @@ class DeckDiscovery(DeckDiscoveryCopy):
         actor: Actor,
         *,
         format: str | None = None,
+        colors: list[str] | None = None,
         source: str | None = None,
         query: str | None = None,
         max_missing_cost: float | None = None,
@@ -73,6 +74,15 @@ class DeckDiscovery(DeckDiscoveryCopy):
             raise ValidationError("inventoryMode must be 'all' or 'free'")
         if sort not in ALLOWED_DISCOVERY_SORTS:
             raise ValidationError("Unsupported discovery sort")
+        if colors is not None:
+            if len(colors) > 6 or any(
+                not isinstance(c, str) or c.upper() not in ("W", "U", "B", "R", "G", "C")
+                for c in colors
+            ):
+                raise ValidationError("Invalid colors")
+            colors = [
+                c for c in ("W", "U", "B", "R", "G", "C") if c in {x.upper() for x in colors}
+            ]
 
         if max_missing_cost is not None:
             if (
@@ -336,6 +346,7 @@ class DeckDiscovery(DeckDiscoveryCopy):
             max_missing_cost=max_missing_cost,
             min_ownership=min_ownership,
             sort=cast(DeckDiscoverySort, sort),
+            colors=colors,
         )
         total = len(ranked)
         page = ranked[offset : offset + limit]

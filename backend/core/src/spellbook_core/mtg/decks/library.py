@@ -51,6 +51,7 @@ def parse_library_input(value: object = None) -> Document:
     allowed = {
         "query",
         "format",
+        "colors",
         "sort",
         "ownership",
         "offset",
@@ -68,6 +69,19 @@ def parse_library_input(value: object = None) -> Document:
     sort = "updated:desc" if value.get("sort") is None else value["sort"]
     if sort not in ("updated:desc", "name:asc", "name:desc"):
         raise ValidationError("Invalid Deck Library sort")
+    raw_colors = value.get("colors") if value.get("colors") is not None else []
+    if (
+        not isinstance(raw_colors, list)
+        or len(raw_colors) > 6
+        or any(
+            not isinstance(c, str) or c.upper() not in ("W", "U", "B", "R", "G", "C")
+            for c in raw_colors
+        )
+    ):
+        raise ValidationError("Invalid colors")
+    query["colors"] = [
+        c for c in ("W", "U", "B", "R", "G", "C") if c in {str(x).upper() for x in raw_colors}
+    ]
     query["sort"] = sort
     ownership = value.get("ownership", "all")
     if ownership not in ("all", "complete", "in-progress"):
@@ -108,6 +122,20 @@ def matching(account: str, query: Document) -> tuple[str, tuple[object, ...]]:
     if query["format"]:
         sql += " AND d.format=%s"
         params.append(query["format"])
+    if query.get("colors"):
+        bits = {"W": 1, "U": 2, "B": 4, "R": 8, "G": 16}
+        mask = sum(bits.get(c.upper(), 0) for c in query["colors"])
+        colorless = "C" in query["colors"]
+        sql += (
+            " AND EXISTS(SELECT 1 FROM deck_cards e "
+            "JOIN catalog_printings p ON pg_input_is_valid(e.catalog_card_id,'uuid') "
+            "AND p.id=e.catalog_card_id::uuid "
+            "JOIN catalog_state cs ON cs.id=1 AND p.generation_id=cs.active_generation "
+            "WHERE e.deck_id=d.id AND e.account_id=d.account_id "
+            "GROUP BY e.deck_id HAVING (COALESCE(bit_or(p.color_identity_mask),0) & %s) > 0 "
+            "OR (%s AND COALESCE(bit_or(p.color_identity_mask),0) = 0))"
+        )
+        params.extend([mask, colorless])
     if query.get("ownership", "all") != "all":
         # Canonical quantities establish completeness; exact-first allocation below owns segments.
         complete = """NOT EXISTS (SELECT 1 FROM deck_cards e WHERE e.deck_id=d.id

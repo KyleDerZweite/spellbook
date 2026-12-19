@@ -37,6 +37,7 @@
 	} = $props();
 
 	let searchQuery = $state('');
+	let selectedColors = $state<string[]>([]);
 	let selectedFormat = $state('');
 	let budgetInput = $state('');
 	let minOwnershipInput = $state('');
@@ -47,6 +48,7 @@
 
 	$effect(() => {
 		searchQuery = urlState.query;
+		selectedColors = [...urlState.colors];
 		selectedFormat = urlState.format;
 		budgetInput = urlState.maxMissingCost === null ? '' : String(urlState.maxMissingCost);
 		minOwnershipInput = urlState.minOwnership === null ? '' : String(urlState.minOwnership);
@@ -89,6 +91,7 @@
 
 	function navigateFilters(overrides: Partial<DiscoveryUrlState> = {}) {
 		const next: Partial<DiscoveryUrlState> = {
+			colors: selectedColors,
 			format: selectedFormat as DiscoveryUrlState['format'],
 			source: urlState.source,
 			query: searchQuery.trim(),
@@ -155,6 +158,7 @@
 		{availableFormats}
 		{activeFilters}
 		bind:searchQuery
+		bind:selectedColors
 		bind:selectedFormat
 		bind:budgetInput
 		bind:minOwnershipInput
