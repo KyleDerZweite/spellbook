@@ -19,7 +19,7 @@
 	onclick={() => onSelect?.(card)}
 >
 	<!-- Card image -->
-	<div class="relative overflow-hidden" style="aspect-ratio: 5 / 7; border-radius: 9px;">
+	<div class="relative overflow-hidden" style="aspect-ratio: 63 / 88; border-radius: 12px;">
 		<img
 			src={cardImageSrc(card.image_uri || card.image_uri_small)}
 			{@attach cachedCardImage(card.image_uri || card.image_uri_small)}

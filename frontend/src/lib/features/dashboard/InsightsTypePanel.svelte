@@ -4,6 +4,7 @@
 	import type { DashboardCatalogBreakdown } from '@spellbook/contracts/dashboard.ts';
 	import ProportionChart from '#lib/components/charts/ProportionChart.svelte';
 	import { cardTypeSymbol } from '#lib/mtg/type-symbol.ts';
+	import { CARD_TYPES } from '#lib/search/filter-options.ts';
 	import { formatShare } from './format.ts';
 	import {
 		mtgCategoryMessageKey,
@@ -56,7 +57,12 @@
 									style:color={item.color}
 									aria-hidden="true"
 								></i>{:else}<i class="type-swatch" style:background={item.color} aria-hidden="true"
-								></i>{/if}{categoryLabel('type', item.label)}
+								></i>{/if}{#if CARD_TYPES.some((type) => type.id === item.label)}<a
+									class="type-link"
+									href={`/mtg/inventory?type=${encodeURIComponent(item.label)}`}
+								>
+									{categoryLabel('type', item.label)}
+								</a>{:else}{categoryLabel('type', item.label)}{/if}
 						</dt>
 						<dd>
 							<span class="sr-only">
@@ -94,13 +100,22 @@
 		align-items: center;
 		gap: 8px;
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;
 	}
 	p {
 		color: var(--color-text-muted);
+	}
+	.type-link {
+		color: inherit;
+		text-decoration: none;
+	}
+	.type-link:hover {
+		color: var(--color-primary);
+		text-decoration: underline;
 	}
 	strong,
 	dd {

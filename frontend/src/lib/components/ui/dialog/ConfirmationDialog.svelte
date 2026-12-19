@@ -79,7 +79,8 @@
 		outline: none;
 	}
 	:global(.confirm-title) {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		margin-bottom: 0.75rem;

@@ -3,6 +3,10 @@ import type { ImportPreview } from './decks.ts';
 export interface InventoryQuery {
 	q: string;
 	sets: string[];
+	/** WUBRG/C color-identity codes; a card matches when its identity overlaps (OR). */
+	colors: string[];
+	rarities: string[];
+	types: string[];
 	finish: 'all' | 'foil' | 'nonfoil';
 	condition: 'all' | 'NM' | 'LP' | 'MP' | 'HP' | 'DMG';
 	sort: 'name' | 'set' | 'newest';

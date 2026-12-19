@@ -13,6 +13,17 @@
 	let colorRoot: HTMLDivElement | undefined = $state();
 	let pinned = $state(false);
 	const active = $derived(colors.find((item) => item.label === inspected));
+	const COLOR_CODES: Record<string, string> = {
+		White: 'W',
+		Blue: 'U',
+		Black: 'B',
+		Red: 'R',
+		Green: 'G',
+		Colorless: 'C'
+	};
+	const activeHref = $derived(
+		active && COLOR_CODES[active.label] ? `/mtg/inventory?color=${COLOR_CODES[active.label]}` : null
+	);
 	const percent = (value: number, total: number) => formatShare(value, total, language.locale);
 	const categoryLabel = (kind: 'type' | 'color', id: string) =>
 		language.t(mtgCategoryMessageKey(kind, id));
@@ -98,7 +109,12 @@
 						language.locale
 					)}
 					{language.t('ui.copies')}
-					{percent(active.quantity, dashboard.totals.total)}{:else}<span class="sr-only">
+					{percent(active.quantity, dashboard.totals.total)}
+					{#if activeHref}
+						<a class="inventory-link" href={activeHref}>
+							{language.t('dashboard.viewInInventory')} <span aria-hidden="true">→</span>
+						</a>
+					{/if}{:else}<span class="sr-only">
 						{language.t('ui.Select.a.color.to.inspect')}
 					</span>{/if}
 			</p>
@@ -130,7 +146,8 @@
 		align-items: center;
 		gap: 8px;
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;
@@ -198,6 +215,16 @@
 		font-size: var(--text-meta);
 		line-height: var(--text-meta--line-height);
 		font-weight: 400;
+	}
+	.inventory-link {
+		margin-left: 0.5rem;
+		color: var(--color-primary);
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.inventory-link:hover {
+		text-decoration: underline;
 	}
 	.inspection {
 		min-height: 16px;

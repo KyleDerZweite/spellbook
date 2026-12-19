@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { useLanguage } from '#lib/i18n/context.ts';
 	const language = useLanguage();
+	import { page } from '$app/state';
 	import ActionMenu from '#lib/components/ui/menu/ActionMenu.svelte';
-	import { activeGameState, AVAILABLE_GAMES, PLANNED_GAMES } from '#lib/state/activeGame.svelte.ts';
+	import { activeGameState, ALL_GAMES, isHomePathname } from '#lib/state/activeGame.svelte.ts';
 	import type { Game } from '#lib/search/types.ts';
 	import CircleDot from '@lucide/svelte/icons/circle-dot';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -15,42 +16,87 @@
 		digimon: 'games.digimon'
 	} as const satisfies Record<Game, string>;
 
+	const selectedGame = $derived(activeGameState.paletteGame);
+	const isHome = $derived(isHomePathname(page.url.pathname));
+
+	// On home routes the switcher stays on the page and only repaints the
+	// palette (persisted via the game cookie for the next load/navigation).
+	// Navbar links read the same state, so Search follows the chosen game.
+	function selectGame(game: Game): void {
+		activeGameState.setPaletteGame(game);
+	}
+
 	const triggerLabel = $derived(
-		`${language.t('games.select')}: ${language.t(NAME_KEYS[activeGameState.current])}`
+		`${language.t('games.select')}: ${language.t(NAME_KEYS[selectedGame])}`
 	);
 
-	const items = $derived([
-		...AVAILABLE_GAMES.map((game) => ({
-			label: language.t(NAME_KEYS[game]),
-			href: `/${game}/search`,
-			icon: game === 'mtg' ? mtgIcon : undefined
-		})),
-		...PLANNED_GAMES.map((game) => ({
-			label: `${language.t(NAME_KEYS[game])} · ${language.t('games.comingSoon')}`,
-			href: `/${game}/search`,
-			icon: game === 'pokemon' ? pokemonIcon : game === 'yugioh' ? yugiohIcon : digimonIcon
+	const items = $derived(
+		ALL_GAMES.map((game) => ({
+			label:
+				game === 'mtg'
+					? language.t(NAME_KEYS[game])
+					: `${language.t(NAME_KEYS[game])} · ${language.t('games.comingSoon')}`,
+			...(isHome ? { onSelect: () => selectGame(game) } : { href: `/${game}/search` }),
+			icon:
+				game === 'mtg'
+					? mtgIcon
+					: game === 'pokemon'
+						? pokemonIcon
+						: game === 'yugioh'
+							? yugiohIcon
+							: digimonIcon
 		}))
-	]);
+	);
 </script>
 
 <ActionMenu label={triggerLabel} {items} iconOnly sheetOnMobile>
 	{#snippet trigger()}
-		<i class="ms ms-planeswalker game-symbol" aria-hidden="true"></i>
+		{#if selectedGame === 'mtg'}
+			{@render mtgIcon()}
+		{:else if selectedGame === 'pokemon'}
+			{@render pokemonIcon(20)}
+		{:else if selectedGame === 'yugioh'}
+			{@render yugiohIcon(20)}
+		{:else}
+			{@render digimonIcon(20)}
+		{/if}
 	{/snippet}
 </ActionMenu>
 
-{#snippet mtgIcon()}<i class="ms ms-planeswalker game-symbol-menu" aria-hidden="true"></i>{/snippet}
-{#snippet pokemonIcon()}<CircleDot size={16} aria-hidden="true" class="shrink-0" />{/snippet}
-{#snippet yugiohIcon()}<Eye size={16} aria-hidden="true" class="shrink-0" />{/snippet}
-{#snippet digimonIcon()}<Hexagon size={16} aria-hidden="true" class="shrink-0" />{/snippet}
+{#snippet mtgIcon(size = 16)}
+	<span class="game-icon" data-palette="mtg">
+		<i class="ms ms-planeswalker game-symbol" style="font-size: {size * 1.2}px;" aria-hidden="true"
+		></i>
+	</span>
+{/snippet}
+{#snippet pokemonIcon(size = 16)}
+	<span class="game-icon" data-palette="pokemon">
+		<CircleDot {size} aria-hidden="true" class="shrink-0" />
+	</span>
+{/snippet}
+{#snippet yugiohIcon(size = 16)}
+	<span class="game-icon" data-palette="yugioh">
+		<Eye {size} aria-hidden="true" class="shrink-0" />
+	</span>
+{/snippet}
+{#snippet digimonIcon(size = 16)}
+	<span class="game-icon" data-palette="digimon">
+		<Hexagon {size} aria-hidden="true" class="shrink-0" />
+	</span>
+{/snippet}
 
 <style>
-	.game-symbol {
-		font-size: 1.2rem;
-		color: var(--color-warning);
+	/* Each game icon carries its own palette: palettes.css defines
+	   --color-primary per data-palette, in both themes. */
+	.game-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		color: var(--color-primary);
+		line-height: 1;
 	}
-	.game-symbol-menu {
-		font-size: 1rem;
-		color: var(--color-warning);
+	.game-symbol {
+		line-height: 1;
 	}
 </style>

@@ -54,7 +54,7 @@
 		font-family: var(--font-display);
 		font-size: var(--text-page-title);
 		line-height: var(--text-page-title--line-height);
-		font-weight: 650;
+		font-weight: 400;
 		letter-spacing: -0.045em;
 		margin: 0 0 0.75rem;
 	}

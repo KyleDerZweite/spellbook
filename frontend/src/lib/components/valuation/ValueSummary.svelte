@@ -117,7 +117,8 @@
 		margin-top: 0.5rem;
 	}
 	.value-amount {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-weight: 400;
 		font-size: clamp(2rem, 3vw, 3rem);
 		line-height: 1.2;
@@ -137,7 +138,8 @@
 		align-items: center;
 	}
 	.compact h2 {
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;

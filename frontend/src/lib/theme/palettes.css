@@ -1,0 +1,134 @@
+/*
+ * Game palettes: the second theme axis beside dark/light.
+ *
+ * A palette replaces only the signal accent (`--color-primary` family, ring,
+ * accent) and the five-slot semantic ramp (`--color-game-1` … `--color-game-5`).
+ * Surfaces, typography, spacing, radii and status colors never change, so the
+ * app keeps one structure across every game.
+ *
+ * This file is the single source of truth for every palette, MTG included.
+ * `app.css` keeps no accent or ramp hexes; the server always sets
+ * `data-palette` on `<html>`, so these variables are always defined.
+ *
+ * The ramp carries meaning, not decoration:
+ * MTG card colors, Pokémon types, Yu-Gi-Oh card types, Digimon attributes.
+ * It is never shown by color alone: every slot pairs with its fixed shape
+ * glyph (see GAME_SLOT_SHAPES in palette.ts). The signal accent must stay
+ * visually distinct from every ramp slot of its own palette.
+ */
+
+[data-palette='mtg'] {
+	--color-primary: #5b9cff;
+	--color-primary-hover: #7aaeff;
+	--color-primary-foreground: #07101f;
+	--color-accent: #6ea8fe;
+	--color-accent-foreground: #07101f;
+	--color-ring: #7aaeff;
+	--color-game-1: #f0e6cd;
+	--color-game-2: #7aa8dd;
+	--color-game-3: #b3a4c9;
+	--color-game-4: #d96a4a;
+	--color-game-5: #2f9e5f;
+}
+
+.light [data-palette='mtg'],
+.light[data-palette='mtg'] {
+	--color-primary: #2563eb;
+	--color-primary-hover: #1d4ed8;
+	--color-primary-foreground: #ffffff;
+	--color-accent: #2563eb;
+	--color-accent-foreground: #ffffff;
+	--color-ring: #2563eb;
+	--color-game-1: #8d7643;
+	--color-game-2: #2f66b0;
+	--color-game-3: #5b4a6b;
+	--color-game-4: #b44a1f;
+	--color-game-5: #4d7c0f;
+}
+
+[data-palette='pokemon'] {
+	--color-primary: #dd4a3a;
+	--color-primary-hover: #e86a58;
+	--color-primary-foreground: #1b0d05;
+	--color-accent: #e86a58;
+	--color-accent-foreground: #1b0d05;
+	--color-ring: #e86a58;
+	--color-game-1: #f59e42;
+	--color-game-2: #58a6e8;
+	--color-game-3: #5fbf72;
+	--color-game-4: #e8c23c;
+	--color-game-5: #d07bd8;
+}
+
+.light [data-palette='pokemon'],
+.light[data-palette='pokemon'] {
+	--color-primary: #991b1b;
+	--color-primary-hover: #7f1d1d;
+	--color-primary-foreground: #ffffff;
+	--color-accent: #a31616;
+	--color-accent-foreground: #ffffff;
+	--color-ring: #991b1b;
+	--color-game-1: #b45309;
+	--color-game-2: #1d6fb8;
+	--color-game-3: #1f7a3d;
+	--color-game-4: #8a6a00;
+	--color-game-5: #9b3f9e;
+}
+
+[data-palette='yugioh'] {
+	--color-primary: #a78bfa;
+	--color-primary-hover: #c4b5fd;
+	--color-primary-foreground: #140a2b;
+	--color-accent: #c4b5fd;
+	--color-accent-foreground: #140a2b;
+	--color-ring: #c4b5fd;
+	--color-game-1: #d9a05b;
+	--color-game-2: #5fbf9a;
+	--color-game-3: #d97bb0;
+	--color-game-4: #6a7fd7;
+	--color-game-5: #8fb3e0;
+}
+
+.light [data-palette='yugioh'],
+.light[data-palette='yugioh'] {
+	--color-primary: #6d28d9;
+	--color-primary-hover: #5b21b6;
+	--color-primary-foreground: #ffffff;
+	--color-accent: #7c3aed;
+	--color-accent-foreground: #ffffff;
+	--color-ring: #6d28d9;
+	--color-game-1: #8a5a1f;
+	--color-game-2: #17785c;
+	--color-game-3: #a33b74;
+	--color-game-4: #5b3fa8;
+	--color-game-5: #2b5d9e;
+}
+
+[data-palette='digimon'] {
+	--color-primary: #35c2d6;
+	--color-primary-hover: #5cd6e6;
+	--color-primary-foreground: #04191c;
+	--color-accent: #5cd6e6;
+	--color-accent-foreground: #04191c;
+	--color-ring: #5cd6e6;
+	--color-game-1: #4f9ee8;
+	--color-game-2: #35b57a;
+	--color-game-3: #c46fd6;
+	--color-game-4: #e0b45c;
+	--color-game-5: #e0657f;
+}
+
+.light [data-palette='digimon'],
+.light[data-palette='digimon'] {
+	--color-primary: #0e7490;
+	--color-primary-hover: #155e75;
+	--color-primary-foreground: #ffffff;
+	--color-accent: #0e7490;
+	--color-accent-foreground: #ffffff;
+	--color-ring: #0e7490;
+	--color-game-1: #2456b8;
+	--color-game-2: #177a4c;
+	--color-game-3: #8b3f9e;
+	--color-game-4: #8a6a00;
+	--color-game-5: #a83a5c;
+}

@@ -138,7 +138,9 @@ def test_query_normalization_key_and_literal_search() -> None:
     assert inventory_query_key(query) == (
         '{"finish":"all","condition":"all","sort":"set","dir":"asc",'
         '"variant":"quantity","variantDir":"desc","view":"cards","q":"100%_\\\\",'
-        '"sets":["abc","def"],"group":"' + GROUP + '","offset":0,"limit":50}'
+        '"sets":["abc","def"],"colors":[],"rarities":[],"types":[],"group":"'
+        + GROUP
+        + '","offset":0,"limit":50}'
     )
     where, order, values = selection(query, INVENTORY, ACTOR.account_id)
     assert values[:2] == [INVENTORY, ACTOR.account_id]

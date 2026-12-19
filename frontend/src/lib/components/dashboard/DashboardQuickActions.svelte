@@ -45,7 +45,8 @@
 	}
 	h2 {
 		margin: 0 0 24px;
-		font-family: var(--font-display);
+		font-family: var(--font-body);
+		font-weight: 600;
 		font-size: var(--text-section-title);
 		line-height: var(--text-section-title--line-height);
 		font-weight: 400;

@@ -81,7 +81,9 @@
 			grid-template-columns: auto auto minmax(0, 1fr);
 			gap: 0.25rem;
 			padding-block: 0.375rem;
-			background: var(--color-background);
+			background: var(--surface-glass);
+			border-bottom: 1px solid var(--surface-glass-border);
+			backdrop-filter: blur(var(--backdrop-blur));
 		}
 		.inventory-search {
 			grid-column: 1 / -1;

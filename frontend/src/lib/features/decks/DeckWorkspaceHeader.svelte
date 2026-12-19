@@ -10,6 +10,8 @@
 	import Trash from '@lucide/svelte/icons/trash';
 	import Upload from '@lucide/svelte/icons/upload';
 	import TooltipButton from '#lib/components/ui/tooltip/TooltipButton.svelte';
+	import Button from '#lib/components/ui/button/Button.svelte';
+	import ColorIdentityPips from '#lib/components/cards/ColorIdentityPips.svelte';
 	import WorkspaceHeader from '#lib/components/layout/WorkspaceHeader.svelte';
 	import ActionMenu from '#lib/components/ui/menu/ActionMenu.svelte';
 	import type { DeckPageController } from './deck-page-controller.svelte.ts';
@@ -17,6 +19,18 @@
 	let { controller }: { controller: DeckPageController } = $props();
 	const language = useLanguage();
 	const selectedDeck = $derived(controller.selectedDeck);
+	const colorIdentity = $derived.by(() => {
+		const documents = controller.savedDecks.deckDocuments ?? {};
+		const commanders = controller.deckCards.filter(
+			(card) => card.role === 'commander' || card.role === 'companion'
+		);
+		const pool = commanders.length > 0 ? commanders : controller.deckCards;
+		const codes = new Set<string>();
+		for (const card of pool) {
+			for (const code of documents[card.catalogCardId]?.color_identity ?? []) codes.add(code);
+		}
+		return [...codes];
+	});
 
 	function exportItem(label: string, href: string) {
 		const item = controller.exportAction(label, href);
@@ -38,39 +52,36 @@
 <WorkspaceHeader title={selectedDeck?.name ?? language.t('ui.Decks')}>
 	{#snippet metadata()}
 		{#if selectedDeck}<a href={controller.allDecksHref()}>{language.t('ui.All.decks')}</a>
-			<p class="deck-format">{selectedDeck.format}</p>{/if}
+			<p class="deck-format">
+				{selectedDeck.format}<ColorIdentityPips colors={colorIdentity} />
+			</p>{/if}
 	{/snippet}
 	{#snippet actions()}
 		<div class="deck-picker">
 			{#if selectedDeck}
-				<TooltipButton
-					label={language.t('playtest.title')}
+				<Button
 					href={`/mtg/decks/${selectedDeck.id}/playtest`}
 					disabled={controller.data.demoDeckChanged}
 				>
-					<Play size={18} aria-hidden="true" />
+					<Play size={16} aria-hidden="true" />
+					{language.t('playtest.title')}
+				</Button>
+				<TooltipButton
+					label={language.t('ui.Edit.details')}
+					onclick={() => controller.openEditor('details')}
+				>
+					<Pencil size={18} aria-hidden="true" />
+				</TooltipButton>
+				<TooltipButton
+					label={language.t(controller.isDemo ? 'demo.importDisabled' : 'ui.Import.decklist')}
+					disabled={controller.isDemo}
+					onclick={() => controller.openEditor('import')}
+				>
+					<Upload size={18} aria-hidden="true" />
 				</TooltipButton>
 				<ActionMenu
-					label={language.t('ui.Deck.actions')}
-					iconOnly
-					bind:triggerRef={controller.actionsTrigger}
+					label={language.t('ui.Export')}
 					items={[
-						{
-							label: language.t('ui.New.deck'),
-							icon: addIcon,
-							onSelect: () => controller.openEditor('create')
-						},
-						{
-							label: language.t('ui.Edit.details'),
-							icon: editIcon,
-							onSelect: () => controller.openEditor('details')
-						},
-						{
-							label: language.t(controller.isDemo ? 'demo.importDisabled' : 'ui.Import.decklist'),
-							disabled: controller.isDemo,
-							icon: importIcon,
-							onSelect: () => controller.openEditor('import')
-						},
 						exportItem(language.t('ui.Export.Arena'), `/mtg/decks/${selectedDeck.id}/export`),
 						exportItem(
 							language.t('ui.Export.dck'),
@@ -118,6 +129,24 @@
 							disabled: controller.data.demoDeckChanged,
 							icon: printIcon,
 							href: `/mtg/decks/${selectedDeck.id}/print/cards`
+						}
+					]}
+					onCloseAutoFocus={(event) => {
+						if (controller.missingExportOpen || controller.phaseRsOpen || controller.pendingExport)
+							event.preventDefault();
+					}}
+				>
+					{#snippet trigger()}<Download size={16} aria-hidden="true" class="shrink-0" />{/snippet}
+				</ActionMenu>
+				<ActionMenu
+					label={language.t('ui.Deck.actions')}
+					iconOnly
+					bind:triggerRef={controller.actionsTrigger}
+					items={[
+						{
+							label: language.t('ui.New.deck'),
+							icon: addIcon,
+							onSelect: () => controller.openEditor('create')
 						},
 						{
 							label: language.t('ui.Delete.deck'),
@@ -127,16 +156,7 @@
 						}
 					]}
 					onCloseAutoFocus={(event) => {
-						if (
-							controller.createOpen ||
-							controller.editOpen ||
-							controller.importOpen ||
-							controller.deleteOpen ||
-							controller.pendingExport ||
-							controller.phaseRsOpen ||
-							controller.missingExportOpen
-						)
-							event.preventDefault();
+						if (controller.createOpen || controller.deleteOpen) event.preventDefault();
 					}}
 				>
 					{#snippet trigger()}<Ellipsis size={20} aria-hidden="true" />{/snippet}
@@ -168,6 +188,9 @@
 		gap: 0.5rem;
 	}
 	.deck-format {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 		color: var(--color-text-secondary);
 		font-size: var(--text-meta);
 		line-height: var(--text-meta--line-height);

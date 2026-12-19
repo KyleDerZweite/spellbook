@@ -78,7 +78,8 @@ async def _load_representative_printings(
             p.document->>'name' AS name,
             COALESCE(p.document->>'set', '') AS set_code,
             p.document->>'image_uri' AS image_uri,
-            p.document->>'image_uri_art_crop' AS art_crop
+            p.document->>'image_uri_art_crop' AS art_crop,
+            p.color_identity_mask
         FROM catalog_printings p
         JOIN active a ON a.id = p.generation_id
         WHERE p.oracle_id = ANY(%s::uuid[])

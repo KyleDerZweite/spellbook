@@ -78,6 +78,7 @@ def test_discovery_forwards_filters_and_sets_private_cache_policy() -> None:
         _, kwargs = decks.discover_reference_decks.call_args
         assert kwargs == {
             "format": "modern",
+            "colors": None,
             "source": "mtggoldfish",
             "query": "energy",
             "max_missing_cost": 50.5,

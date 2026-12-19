@@ -1,0 +1,62 @@
+/*
+ * Surface & depth tokens: the third style axis beside theme and game palette.
+ *
+ * Ambient card art may sit behind the interface as a quiet layer, but content
+ * surfaces opt in explicitly:
+ * - `--surface-solid` is the default for tables, charts, reading text, inputs
+ *   and every menu, dialog, popover or tooltip. Menus stay fully opaque.
+ * - `--surface-glass` is reserved for floating chrome, overview panels and
+ *   empty states that sit over the artwork.
+ * Text never rests directly on the artwork: it needs a solid surface or glass
+ * with a guaranteed scrim behind it.
+ *
+ * The scrim is a gradient, not a flat wash, and a mask cuts real holes over
+ * the corners where the sparse corner cards sit: extra gradient layers over
+ * a full-area scrim could never open the corners up. Glass reads as glass
+ * through a top light edge, a faint signal tint in the border and enough
+ * transparency for the artwork to show through.
+ */
+
+:root {
+	--backdrop-image-opacity: 0.55;
+	--backdrop-blur: 12px;
+	--backdrop-scrim: linear-gradient(
+		to bottom right,
+		color-mix(in srgb, var(--color-background) 62%, transparent),
+		color-mix(in srgb, var(--color-background) 74%, transparent)
+	);
+	--backdrop-corner-mask:
+		radial-gradient(ellipse 50% 45% at 100% 0%, transparent 45%, black 75%),
+		radial-gradient(ellipse 50% 45% at 0% 100%, transparent 45%, black 75%);
+	--surface-solid: var(--color-card);
+	--surface-glass: color-mix(in srgb, var(--color-card) 65%, transparent);
+	--surface-glass-strong: color-mix(in srgb, var(--color-card) 78%, transparent);
+	--surface-glass-border: color-mix(in srgb, var(--color-primary) 16%, var(--color-border) 84%);
+	--surface-glass-highlight: inset 0 1px 0 color-mix(in srgb, white 14%, transparent);
+}
+
+html.light {
+	--backdrop-image-opacity: 0.45;
+	--backdrop-scrim: linear-gradient(
+		to bottom right,
+		color-mix(in srgb, var(--color-background) 70%, transparent),
+		color-mix(in srgb, var(--color-background) 80%, transparent)
+	);
+	--surface-glass: color-mix(in srgb, var(--color-card) 68%, transparent);
+	--surface-glass-strong: color-mix(in srgb, var(--color-card) 82%, transparent);
+	--surface-glass-border: color-mix(in srgb, var(--color-primary) 12%, var(--color-border) 88%);
+	--surface-glass-highlight: inset 0 1px 0 color-mix(in srgb, white 60%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	:root {
+		--backdrop-image-opacity: 0;
+		--backdrop-blur: 0px;
+		--surface-glass: var(--color-card);
+		--surface-glass-strong: var(--color-card);
+	}
+	html.light {
+		--surface-glass: var(--color-card);
+		--surface-glass-strong: var(--color-card);
+	}
+}

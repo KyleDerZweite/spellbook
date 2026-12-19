@@ -8,6 +8,7 @@
 	import ActionMenu from '#lib/components/ui/menu/ActionMenu.svelte';
 	import Button from '#lib/components/ui/button/Button.svelte';
 	import FilterPopover from '#lib/components/ui/popover/FilterPopover.svelte';
+	import ColorFilter from '#lib/components/cards/ColorFilter.svelte';
 	import type { DeckLibraryPage } from '@spellbook/contracts/deck-library.ts';
 
 	let {
@@ -20,6 +21,7 @@
 		analysisUnavailable,
 		selectingForExport,
 		selectedFormat = $bindable(''),
+		selectedColors = $bindable<string[]>([]),
 		selectedSort,
 		filterOpen = $bindable(false),
 		onFilter,
@@ -36,6 +38,7 @@
 		analysisUnavailable: boolean;
 		selectingForExport: boolean;
 		selectedFormat: DeckLibraryPage['query']['format'];
+		selectedColors: string[];
 		selectedSort: DeckLibraryPage['query']['sort'];
 		filterOpen: boolean;
 		onFilter: (event: SubmitEvent) => void;
@@ -50,7 +53,7 @@
 {#snippet toolbarMenus()}
 	<FilterPopover
 		bind:open={filterOpen}
-		active={!!selectedFormat}
+		active={!!selectedFormat || selectedColors.length > 0}
 		label={language.t('ui.Filter.decks')}
 	>
 		{@render filterChoices()}
@@ -84,6 +87,10 @@
 	</Button>
 {/snippet}
 {#snippet filterChoices()}
+	<div class="format-filter">
+		<span class="label" id="deck-color-label">{language.t('ui.Colors')}</span>
+		<ColorFilter bind:values={selectedColors} />
+	</div>
 	<label class="format-filter">
 		{language.t('ui.Format')}
 		<select
@@ -117,7 +124,10 @@
 			maxlength="200"
 		/>
 	</div>
-	{#if enhanced}<input type="hidden" name="dirFormat" value={selectedFormat} />{/if}
+	{#if enhanced}<input type="hidden" name="dirFormat" value={selectedFormat} />
+		{#each selectedColors as color (color)}
+			<input type="hidden" name="dirColor" value={color} />
+		{/each}{/if}
 	{#if enhanced}
 		<input type="hidden" name="dirSort" value={selectedSort} />
 		{@render toolbarMenus()}

@@ -682,6 +682,9 @@ export function inventoryUrl(query: InventoryQuery, revision?: string) {
 		view: query.view
 	});
 	for (const set of query.sets) params.append('set', set);
+	for (const color of query.colors ?? []) params.append('color', color);
+	for (const rarity of query.rarities ?? []) params.append('rarity', rarity);
+	for (const type of query.types ?? []) params.append('type', type);
 	if (query.variant) params.set('variant', query.variant);
 	if (query.group) params.set('group', query.group);
 	params.set('offset', String(query.offset));

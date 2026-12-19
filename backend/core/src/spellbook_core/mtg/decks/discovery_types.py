@@ -31,6 +31,7 @@ class DeckDiscoveryItem(TypedDict):
     cardCount: int
     uniqueCardCount: int
     coverImageUri: str | None
+    colorIdentity: list[str]
     ownedCards: int
     missingCards: int
     ownershipPercent: float
@@ -70,3 +71,4 @@ class ReferenceDeckCandidate(TypedDict):
     syncedAt: str
     coverImageUri: str | None
     cards: list[tuple[str, int]]
+    colorIdentity: list[str]
