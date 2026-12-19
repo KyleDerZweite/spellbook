@@ -50,6 +50,7 @@ OpenAPI operations or referenced schemas change.
 ```sh
 npm run generate:api -- --check
 npm run typecheck
+npm test
 npm run export
 ```
 
@@ -72,6 +73,16 @@ distribution and requires registered devices. Production builds an Android App B
 Store-signed iOS archive. Upload the AAB to Play Console and use
 `eas submit --platform ios --profile production` for TestFlight or App Store submission once Apple
 signing and App Store Connect are configured.
+
+The Mobile APK workflow also builds an installable arm64 APK for version tags and manual runs. Tag
+builds attach the APK to the GitHub release; without the four `ANDROID_*` signing secrets it builds
+a debug-signed APK, which cannot update a release-signed installation. Keep the keystore only in
+GitHub Actions secrets. On Android, the app checks the latest GitHub release on launch and in
+Settings. When the release has an HTTPS `.apk` asset, the app downloads it into the cache directory
+and opens Android's package installer through `expo-intent-launcher`; the manifest declares
+`REQUEST_INSTALL_PACKAGES` in `app.json`. Finish the system prompt and Android replaces and restarts
+the app. If the asset is missing or installation fails, the UI falls back to the release download
+page.
 
 ## Navigate the app
 
@@ -115,7 +126,9 @@ peers supply the app runtime. Lucide supplies the navigation and quantity icons,
 camera and photo library. Expo Camera shows a live QR scanner for approving QR sign-in requests,
 because Image Picker cannot decode barcodes. Image Manipulator normalizes the selected image to
 JPEG, and File System passes the temporary file to Expo's native fetch. Expo Crypto creates mutation
-request IDs and local session cache IDs.
+request IDs and local session cache IDs. Expo Intent Launcher opens Android's package installer for
+in-app APK updates, and File System downloads the APK into the cache directory and exposes its
+FileProvider content URI.
 
 Card image requests to `cards.scryfall.io` identify Spellbook in the `User-Agent` header. The
 printing detail uses Expo Clipboard to copy the card name, type line and available rules text to the

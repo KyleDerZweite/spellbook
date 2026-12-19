@@ -319,7 +319,16 @@ const en = {
 	updateAvailable: 'Update available',
 	updateCheckFailed: 'Spellbook could not check for updates. Try again later.',
 	update: 'Update',
+	installUpdate: 'Install update',
 	downloadUpdate: 'Download update',
+	downloadingUpdate: 'Downloading update…',
+	downloadingUpdatePercent: 'Downloading update… {percent}%',
+	openingInstaller: 'Opening Android installer…',
+	updateInstallerOpened:
+		'Finish the installation in the Android prompt. Spellbook restarts after the update.',
+	updateInstallFailed: 'The update could not be installed in the app.',
+	updateInstallHint: 'If Android asks, allow Spellbook to install unknown apps.',
+	openDownloadPage: 'Open download page',
 	later: 'Later'
 };
 
@@ -650,7 +659,16 @@ const de: Record<keyof typeof en, string> = {
 	updateAvailable: 'Update verfügbar',
 	updateCheckFailed: 'Spellbook konnte nicht nach Updates suchen. Versuche es später erneut.',
 	update: 'Aktualisieren',
+	installUpdate: 'Update installieren',
 	downloadUpdate: 'Update herunterladen',
+	downloadingUpdate: 'Update wird heruntergeladen…',
+	downloadingUpdatePercent: 'Update wird heruntergeladen… {percent} %',
+	openingInstaller: 'Android-Installer wird geöffnet…',
+	updateInstallerOpened:
+		'Schließe die Installation im Android-Dialog ab. Spellbook startet nach dem Update neu.',
+	updateInstallFailed: 'Das Update konnte nicht in der App installiert werden.',
+	updateInstallHint: 'Falls Android fragt, erlaube Spellbook die Installation unbekannter Apps.',
+	openDownloadPage: 'Downloadseite öffnen',
 	later: 'Später'
 };
 

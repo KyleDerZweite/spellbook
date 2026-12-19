@@ -7,6 +7,7 @@
     "start": "expo start",
     "generate:api": "node scripts/generate-api.mjs",
     "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/*.test.mjs tests/*.test.mjs",
     "export": "expo export --platform android --platform ios"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "expo-file-system": "~58.0.15",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
+    "expo-intent-launcher": "~58.0.3",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.33",
     "expo-secure-store": "~58.0.4",
