@@ -29,10 +29,10 @@
 	 * Only `[data-palette]` in theme/palettes.css reassigns them.
 	 */
 	--color-game-1: #f0e6cd;
-	--color-game-2: #6ea8fe;
+	--color-game-2: #4a7ec2;
 	--color-game-3: #b3a4c9;
-	--color-game-4: #e2685f;
-	--color-game-5: #58b97a;
+	--color-game-4: #d96a4a;
+	--color-game-5: #3fae6a;
 	--color-border: #28303b;
 	--color-border-strong: #3a4655;
 	--color-command: #080b0f;
@@ -164,10 +164,10 @@ html.light {
 	--color-accent-foreground: #ffffff;
 	--color-violet: #5b5bd6;
 	--color-game-1: #8d7643;
-	--color-game-2: #2563eb;
+	--color-game-2: #2f66b0;
 	--color-game-3: #5b4a6b;
-	--color-game-4: #b3352c;
-	--color-game-5: #17784a;
+	--color-game-4: #b44a1f;
+	--color-game-5: #4d7c0f;
 	--color-nav-dashboard: #5b5bd6;
 	--color-nav-search: #2563eb;
 	--color-nav-inventory: #9a5b24;

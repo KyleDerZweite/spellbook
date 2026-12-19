@@ -11,9 +11,25 @@ component examples.
 Each game owns a palette on the second theme axis beside dark/light. A palette swaps only the signal
 accent (`--color-primary`, hover, foreground, accent, ring) and the five-slot semantic ramp
 (`--color-game-1` … `--color-game-5`). Surfaces, typography, spacing, radii and status colors stay
-fixed. Definitions live in `frontend/src/lib/theme/palettes.css`; the server sets
-`data-palette` on `<html>` from the route prefix. Never override palette tokens in feature
-components.
+fixed. MTG is the base palette and its tokens live only in `app.css`; `palettes.css` overrides the
+other games. The server sets `data-palette` on `<html>` from the route prefix. Never override
+palette tokens in feature components.
+
+The signal accent must stay visually distinct from every ramp slot of its own palette; a primary
+button must never read as a ramp category (for example Pokémon fire). The ramp is shown with its
+fixed shape glyph per slot (`GAME_SLOT_SHAPES` in `palette.ts`, rendered by `GameSlotMark`), never
+by color alone, so ramp colors stay distinguishable from status colors and for color-blind users.
+
+## Token Boundaries: Game Ramp vs Chart Series
+
+- `--color-game-1` … `--color-game-5` are domain categories of the active game only: MTG card
+  colors, Pokémon types, Yu-Gi-Oh card types, Digimon attributes. Use them for category filters,
+  category chips and distribution bars (mana curve, type split). Never for generic series, status
+  or decoration.
+- `--color-chart-*` are game-independent data series (price history, generic analytics lines and
+  bars). Use them whenever a series has no game-category meaning.
+- Status colors (`--color-success`, `--color-warning`, `--color-destructive`, `--color-info`) are
+  theme-fixed and never reassigned by a palette.
 
 ## Surfaces and Depth
 

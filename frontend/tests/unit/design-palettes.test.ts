@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, parseColor } from '../../src/lib/theme/contrast.ts';
-import { GAME_RAMP_TOKENS, PALETTE_GAMES } from '../../src/lib/theme/palette.ts';
+import { GAME_RAMP_TOKENS, GAME_SLOT_SHAPES, PALETTE_GAMES } from '../../src/lib/theme/palette.ts';
 
 const appCss = readFileSync(new URL('../../src/app.css', import.meta.url), 'utf8');
 const paletteCss = readFileSync(
@@ -36,6 +36,19 @@ const base = {
 };
 
 function paletteTokens(mode: 'dark' | 'light', game: string): Record<string, string> {
+	// MTG is the base palette: its single source of truth is app.css.
+	if (game === 'mtg') {
+		const block =
+			mode === 'light'
+				? themeBlock(appCss, /html\.light\s*\{([\s\S]*?)\n\}/)
+				: themeBlock(appCss, /@theme\s*\{([\s\S]*?)\n\}/);
+		return Object.fromEntries(
+			[...block.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [
+				name,
+				value.trim()
+			])
+		);
+	}
 	const blocks = [...paletteCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 	const block = blocks.find(([, selector]) => {
 		const light = selector.trim().startsWith('.light');
@@ -50,6 +63,13 @@ function paletteTokens(mode: 'dark' | 'light', game: string): Record<string, str
 	);
 }
 
+function rgbDistance(first: string, second: string): number {
+	const a = parseColor(first);
+	const b = parseColor(second);
+	if (!a || !b) throw new Error(`Unparseable color: ${first} / ${second}`);
+	return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
 function ratio(foreground: string, background: string): number {
 	const first = parseColor(foreground);
 	const second = parseColor(background);
@@ -58,6 +78,59 @@ function ratio(foreground: string, background: string): number {
 }
 
 describe('game palettes', () => {
+	it('keeps MTG defined only in app.css, never duplicated in palettes.css', () => {
+		expect(paletteCss).not.toContain("data-palette='mtg'");
+	});
+
+	it('gives every ramp slot one unique shape', () => {
+		expect(GAME_SLOT_SHAPES).toHaveLength(GAME_RAMP_TOKENS.length);
+		expect(new Set(GAME_SLOT_SHAPES).size).toBe(GAME_SLOT_SHAPES.length);
+	});
+
+	it('keeps the signal accent distinct from every ramp slot', () => {
+		for (const game of PALETTE_GAMES) {
+			for (const mode of ['dark', 'light'] as const) {
+				const tokens = paletteTokens(mode, game);
+				for (const token of GAME_RAMP_TOKENS) {
+					expect(
+						rgbDistance(tokens['--color-primary'], tokens[token]),
+						`${mode} ${game} primary vs ${token}`
+					).toBeGreaterThanOrEqual(45);
+				}
+			}
+		}
+	});
+
+	it('keeps MTG red and green clear of status colors', () => {
+		const status = {
+			dark: ['#ff7b8a', '#5ed39a'],
+			light: ['#c22a41', '#17784a']
+		} as const;
+		for (const mode of ['dark', 'light'] as const) {
+			const tokens = paletteTokens(mode, 'mtg');
+			for (const statusColor of status[mode]) {
+				for (const token of ['--color-game-4', '--color-game-5']) {
+					expect(
+						rgbDistance(tokens[token], statusColor),
+						`${mode} mtg ${token} vs ${statusColor}`
+					).toBeGreaterThanOrEqual(40);
+				}
+			}
+		}
+	});
+
+	it('keeps the Digimon variable slot clear of the Pokémon accent', () => {
+		for (const mode of ['dark', 'light'] as const) {
+			expect(
+				rgbDistance(
+					paletteTokens(mode, 'digimon')['--color-game-5'],
+					paletteTokens(mode, 'pokemon')['--color-primary']
+				),
+				`${mode} digimon game-5 vs pokemon primary`
+			).toBeGreaterThanOrEqual(45);
+		}
+	});
+
 	it('defines every palette for both themes', () => {
 		for (const game of PALETTE_GAMES) {
 			for (const mode of ['dark', 'light'] as const) {

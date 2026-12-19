@@ -50,6 +50,16 @@ export const PALETTE_SLOT_KEYS = {
 	]
 } as const satisfies Record<PaletteGame, readonly [string, string, string, string, string]>;
 
+/**
+ * Fixed silhouette per ramp slot, identical across palettes. The ramp is
+ * never shown by color alone: every slot pairs its color with this shape
+ * (rendered by GameSlotMark), which also keeps ramp colors distinguishable
+ * from status colors and for color-blind users.
+ */
+export const GAME_SLOT_SHAPES = ['circle', 'square', 'triangle', 'diamond', 'cross'] as const;
+
+export type GameSlotShape = (typeof GAME_SLOT_SHAPES)[number];
+
 /** The five semantic ramp slots whose meaning follows the active game. */
 export const GAME_RAMP_TOKENS = [
 	'--color-game-1',
