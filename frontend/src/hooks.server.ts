@@ -31,6 +31,7 @@ const PROTECTED_PATH_PREFIXES = [
 const NO_INDEX_PATH_PREFIXES = [
 	'/auth/',
 	'/api/',
+	'/oauth2/',
 	'/mtg/',
 	'/settings',
 	'/app',
@@ -40,6 +41,7 @@ const NO_INDEX_PATH_PREFIXES = [
 	'/dashboard',
 	'/design-system'
 ];
+const PROXIED_PROTOCOL_PATHS = new Set(['/mcp', '/oauth2/token', '/oauth2/revoke']);
 const SINGLE_HEADERS = new Set(['authorization', 'origin', 'content-type']);
 
 function isPublicPath(pathname: string): boolean {
@@ -72,7 +74,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 	const pathname = event.url.pathname;
 	// The API authenticates the raw request and owns its Origin and cache policy.
-	if (pathname.startsWith('/api/') || pathname === '/openapi.json') {
+	if (
+		pathname.startsWith('/api/') ||
+		pathname === '/openapi.json' ||
+		PROXIED_PROTOCOL_PATHS.has(pathname) ||
+		pathname.startsWith('/.well-known/oauth-')
+	) {
 		const response = await resolve(event);
 		response.headers.set('X-Robots-Tag', NO_INDEX_ROBOTS_TAG);
 		return response;
@@ -154,7 +161,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	});
 	response.headers.set('Content-Language', event.locals.locale);
 	response.headers.append('Vary', 'Cookie, Accept-Language');
-	if (pathname.startsWith('/auth/') || pathname === '/app' || pathname.startsWith('/app/')) {
+	if (
+		pathname.startsWith('/auth/') ||
+		pathname.startsWith('/oauth2/') ||
+		pathname === '/app' ||
+		pathname.startsWith('/app/')
+	) {
 		response.headers.set('Cache-Control', 'no-store');
 		response.headers.set('Referrer-Policy', 'no-referrer');
 	}

@@ -67,8 +67,18 @@ Browser access uses its own login cookie; JSON registration does not set that co
 - [Create account](${origin}/auth/register): Browser registration, which starts in Inventory.
 - [Sign in](${origin}/auth/login): Browser login for an existing account.
 `;
+	const mcpGuide = `
+## Remote MCP
+
+Spellbook serves a read-only Streamable HTTP MCP endpoint at [MCP endpoint](${origin}/mcp). Remote clients authorize with OAuth 2.1, mandatory PKCE S256, and HTTPS Client ID Metadata Documents. Dynamic client registration is not supported. Never put access tokens in query strings; send Authorization: Bearer with HEADER transport.
+
+- [Protected resource metadata](${origin}/.well-known/oauth-protected-resource): Resource ${origin}/mcp, authorization server, and read-only scopes.
+- [Authorization server metadata](${origin}/.well-known/oauth-authorization-server): Authorization, token, and revocation endpoints.
+- Read-only scopes: catalog:read (card search and lookup), inventory:read (authenticated inventory summary and list/filter), decks:read (authenticated deck list and detail).
+- Connected applications appear in Settings, where the account owner can revoke access immediately.
+`;
 	return new Response(
-		`${overview}${accountGuide}
+		`${overview}${accountGuide}${mcpGuide}
 ## Application and API
 
 - [Catalog search](${origin}/mtg/search): Browse canonical cards and their printings without an account.

@@ -54,6 +54,7 @@ def cache_policy(path: str) -> str | None:
             "/api/v1/web/",
             "/api/v1/mtg/catalog/printings/",
             "/api/v1/mtg/reference-decks/",
+            "/oauth2/",
         )
     ):
         return "no-store"
@@ -90,7 +91,8 @@ def configure_http(
             and await auth.is_read_only_demo_session(token)
         ):
             raise DemoAccountReadOnly()
-        require_form_origin(request, origin, path)
+        if path not in {"/oauth2/token", "/oauth2/revoke"}:
+            require_form_origin(request, origin, path)
         if auth is not None:
             request.state.cleanup_cookie = await stale_session_cookie(request, auth, origin)
 

@@ -347,4 +347,9 @@ export interface MessageParameters {
 	'games.current': { game: string | number };
 	'games.overview': { game: string | number };
 	'games.section.empty': { game: string | number; section: string | number };
+	'oauth.consent.signedInAs': { username: string | number };
+	'connectedAgents.revoke.aria': { name: string | number };
+	'connectedAgents.revoke.title': { name: string | number };
+	'connectedAgents.connected': { date: string | number };
+	'connectedAgents.lastUsed': { date: string | number };
 }

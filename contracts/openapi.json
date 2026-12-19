@@ -583,6 +583,134 @@
 				}
 			}
 		},
+		"/api/v1/account/oauth/grants": {
+			"get": {
+				"summary": "List the current account's active OAuth grants",
+				"description": "Connected remote MCP agents authorized by this account. Linked device sessions receive 403 DeviceSessionForbidden. Responses use Cache-Control: no-store.",
+				"tags": ["account"],
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Connected OAuth grants",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OAuthGrantList"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "A valid session cookie or bearer token is required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Cookie-authenticated mutations require a matching Origin header, or the caller is a linked device session (kind DeviceSessionForbidden)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/account/oauth/grants/{grantId}": {
+			"parameters": [
+				{
+					"name": "grantId",
+					"in": "path",
+					"required": true,
+					"schema": {
+						"type": "string"
+					},
+					"description": "Connected agent grant ID. Unknown, malformed and foreign IDs return 404."
+				}
+			],
+			"delete": {
+				"summary": "Revoke an OAuth grant",
+				"description": "Deletes the account-owned grant and immediately invalidates all access and refresh tokens issued for it. Responses use Cache-Control: no-store.",
+				"tags": ["account"],
+				"security": [
+					{
+						"sessionCookie": []
+					},
+					{
+						"bearerToken": []
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "Grant revoked"
+					},
+					"401": {
+						"description": "A valid session cookie or bearer token is required",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Cookie-authenticated mutations require a matching Origin header, or the caller is a linked device session (kind DeviceSessionForbidden)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Unknown, malformed or foreign grant ID",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Internal server error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ErrorResponse"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/account/profile": {
 			"get": {
 				"summary": "Read authenticated account profile and aggregate totals",
@@ -2994,7 +3122,7 @@
 		},
 		"/api/v1/mtg/inventory/export": {
 			"get": {
-				"summary": "Download the authenticated account\u2019s full MTG Inventory as CSV",
+				"summary": "Download the authenticated account’s full MTG Inventory as CSV",
 				"tags": ["mtg"],
 				"security": [
 					{
@@ -17032,6 +17160,62 @@
 						"format": "date-time"
 					}
 				}
+			},
+			"OAuthGrant": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"clientId": {
+						"type": "string"
+					},
+					"clientName": {
+						"type": "string"
+					},
+					"scopes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": ["catalog:read", "inventory:read", "decks:read"]
+						}
+					},
+					"resource": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"lastUsedAt": {
+						"type": ["string", "null"],
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"id",
+					"clientId",
+					"clientName",
+					"scopes",
+					"resource",
+					"createdAt",
+					"lastUsedAt"
+				],
+				"additionalProperties": false
+			},
+			"OAuthGrantList": {
+				"type": "object",
+				"properties": {
+					"grants": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/OAuthGrant"
+						}
+					}
+				},
+				"required": ["grants"],
+				"additionalProperties": false
 			}
 		}
 	},

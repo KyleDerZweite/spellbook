@@ -12,12 +12,19 @@ import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user) redirect(303, '/auth/login?returnTo=/settings');
-	// A failing device list must not break the rest of Settings.
-	const [settings, linked] = await Promise.all([
+	// A failing device or grant list must not break the rest of Settings.
+	const [settings, linked, agents] = await Promise.all([
 		getProfileSettings(locals.user),
-		application.devices.list().catch(() => null)
+		application.devices.list().catch(() => null),
+		application.oauth.listGrants().catch(() => null)
 	]);
-	return { ...settings, devices: linked?.devices ?? [], devicesError: linked === null };
+	return {
+		...settings,
+		devices: linked?.devices ?? [],
+		devicesError: linked === null,
+		grants: agents?.grants ?? [],
+		grantsError: agents === null
+	};
 };
 
 async function deviceAction(
@@ -79,6 +86,48 @@ export const actions: Actions = {
 		const errors: { email?: string; avatarId?: string } = {};
 		if (intent === 'device-rename' || intent === 'device-revoke')
 			return deviceAction(locals.locale, intent, form);
+		if (intent === 'grant-revoke') {
+			const grantId = form.get('grantId');
+			if (typeof grantId !== 'string' || !grantId)
+				return fail(404, {
+					intent,
+					grantId: '',
+					success: false,
+					message: translate(locals.locale, 'notice.This.agent.is.no.longer.connected')
+				});
+			if (form.get('confirm') !== 'yes' || form.getAll('grantId').length !== 1)
+				return fail(400, {
+					intent,
+					grantId,
+					success: false,
+					message: translate(locals.locale, 'notice.Could.not.revoke.the.agent.Try.again')
+				});
+			try {
+				await application.oauth.revokeGrant(grantId);
+			} catch (cause) {
+				if (cause instanceof RemoteError && cause.status === 404)
+					return fail(404, {
+						intent,
+						grantId,
+						success: false,
+						message: translate(locals.locale, 'notice.This.agent.is.no.longer.connected')
+					});
+				if (cause instanceof RemoteError && cause.status >= 500)
+					return fail(cause.status, {
+						intent,
+						grantId,
+						success: false,
+						message: translate(locals.locale, 'notice.Could.not.revoke.the.agent.Try.again')
+					});
+				throw cause;
+			}
+			return {
+				intent,
+				grantId,
+				success: true,
+				message: translate(locals.locale, 'notice.Agent.access.revoked')
+			};
+		}
 		if (intent === 'email') {
 			const value = form.get('email');
 			const email = normalizeContactEmail(value);
