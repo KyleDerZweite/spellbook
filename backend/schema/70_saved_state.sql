@@ -1,4 +1,4 @@
--- Declarative Spellbook schema: 80_saved_state.sql
+-- Declarative Spellbook schema: 70_saved_state.sql
 
 CREATE FUNCTION public.spellbook_public_values_notify() RETURNS trigger
     LANGUAGE plpgsql
