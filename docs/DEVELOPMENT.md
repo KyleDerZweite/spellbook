@@ -22,7 +22,7 @@ Containerless local development runs directly on the host with worktree-local st
 | `just db-reset`    | Apply/reset the dev database schema from `backend/schema/`           |
 | `just check`       | Run `mypy`, `ruff`, `pnpm lint`, boundary checks, and `svelte-check` |
 | `just test`        | Run tooling, docs, contracts, frontend unit, and Python unit tests   |
-| `just test-db`     | Run disposable PostgreSQL 18 database suites across backend and HTTP |
+| `just test-db`     | Run disposable PostgreSQL 18 database suites (`backend`, `web`, or all) |
 | `just build`       | Build workspace artifacts                                            |
 
 `just dev` accepts `--catalog` and `--demo`. It never auto-resets a changed schema; run

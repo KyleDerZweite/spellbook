@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer, request as httpRequest } from 'node:http';
 import { createInterface } from 'node:readline';
 import { spawn, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { cp, mkdir, rm, symlink } from 'node:fs/promises';
 import pg from 'pg';
 import {
@@ -166,17 +167,22 @@ test('real two-process saved Profile streaming and session lifecycle', async (t)
 			new URL('node_modules', artifacts),
 			'dir'
 		);
+		const existingPrimaryBuild = existsSync(new URL('build/index.js', cwd));
 		for (const [index, origin] of [primary, secondary].entries()) {
-			const build = spawnSync('pnpm', ['build'], {
-				cwd,
-				env: { ...webTestEnvironment(), APP_ORIGIN: origin },
-				stdio: ['ignore', 'pipe', 'pipe']
-			});
-			if (build.error) throw build.error;
-			assert.equal(build.status, 0, 'Origin-matched production build must succeed');
 			const target = new URL(`${index}/`, artifacts);
 			await rm(target, { recursive: true, force: true });
-			await cp(new URL('build/', cwd), target, { recursive: true });
+			if (index === 0 && existingPrimaryBuild && process.env.APP_ORIGIN === primary) {
+				await cp(new URL('build/', cwd), target, { recursive: true });
+			} else {
+				const build = spawnSync('pnpm', ['exec', 'vite', 'build'], {
+					cwd,
+					env: { ...webTestEnvironment(), APP_ORIGIN: origin },
+					stdio: ['ignore', 'pipe', 'pipe']
+				});
+				if (build.error) throw build.error;
+				assert.equal(build.status, 0, 'Origin-matched production build must succeed');
+				await cp(new URL('build/', cwd), target, { recursive: true });
+			}
 			children.push(
 				await startHttpApplication(origin, cwd, `${target.pathname}index.js`, {
 					apiOrigin: `http://127.0.0.1:${Number(new URL(httpApiTestOrigin()).port) + index}`
