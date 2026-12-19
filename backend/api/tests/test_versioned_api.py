@@ -256,9 +256,18 @@ def test_complete_registry_allow_options_and_405_match_openapi_without_auth() ->
                 assert rejected.headers.get("allow"), target
                 assert "location" not in rejected.headers
             assert client.get(target + "/", follow_redirects=False).status_code == 404
+        protocol = {
+            ("GET", "/.well-known/oauth-protected-resource"),
+            ("GET", "/.well-known/oauth-protected-resource/mcp"),
+            ("GET", "/.well-known/oauth-authorization-server"),
+            ("GET", "/oauth2/authorize"),
+            ("POST", "/oauth2/authorize"),
+            ("POST", "/oauth2/token"),
+            ("POST", "/oauth2/revoke"),
+        }
         assert operations(lifetime.http) == {
             (method, path) for path, methods in expected.items() for method in methods
-        } | {("GET", "/openapi.json")}
+        } | protocol | {("GET", "/openapi.json")}
     finally:
         asyncio.run(lifetime.close())
 

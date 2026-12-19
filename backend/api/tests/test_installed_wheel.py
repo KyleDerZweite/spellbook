@@ -169,7 +169,16 @@ try:
         for route in iter_route_contexts(lifetime.http.routes)
         for method in route.methods or ()
     }
-    assert actual == expected | {('GET', '/openapi.json')}
+    protocol = {
+        ('GET', '/.well-known/oauth-protected-resource'),
+        ('GET', '/.well-known/oauth-protected-resource/mcp'),
+        ('GET', '/.well-known/oauth-authorization-server'),
+        ('GET', '/oauth2/authorize'),
+        ('POST', '/oauth2/authorize'),
+        ('POST', '/oauth2/token'),
+        ('POST', '/oauth2/revoke'),
+    }
+    assert actual == expected | protocol | {('GET', '/openapi.json')}
 finally:
     asyncio.run(lifetime.close())
 directory = cli._default_directory()

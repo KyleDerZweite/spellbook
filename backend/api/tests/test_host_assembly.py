@@ -198,7 +198,16 @@ def test_complete_registry_matches_only_openapi_and_discovery() -> None:
             if method in {"get", "post", "put", "patch", "delete"}
         }
         actual = operations(lifetime.http)
-        assert actual == expected | {("GET", "/openapi.json")}
+        protocol = {
+            ("GET", "/.well-known/oauth-protected-resource"),
+            ("GET", "/.well-known/oauth-protected-resource/mcp"),
+            ("GET", "/.well-known/oauth-authorization-server"),
+            ("GET", "/oauth2/authorize"),
+            ("POST", "/oauth2/authorize"),
+            ("POST", "/oauth2/token"),
+            ("POST", "/oauth2/revoke"),
+        }
+        assert actual == expected | protocol | {("GET", "/openapi.json")}
     finally:
         asyncio.run(lifetime.close())
 

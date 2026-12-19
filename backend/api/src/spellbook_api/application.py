@@ -30,6 +30,7 @@ from spellbook_api.http.mtg.cardstation_relay import CardstationRelay
 from spellbook_api.http.routes_saved_state import create_saved_state_routes
 from spellbook_api.http.types import ApplicationLifetime, Configuration
 from spellbook_api.listener import SavedStateListener
+from spellbook_api.oauth.service import create_oauth_service
 from spellbook_api.scan_worker import HttpScanWorker
 
 
@@ -64,6 +65,7 @@ class ApplicationResources:
             configuration.demo_login_enabled,
         )
         self.profile = create_profile(self.pool, self.auth, configuration.demo_mode)
+        self.oauth = create_oauth_service(self.pool, self.auth, configuration.public_origin)
         self.catalog = create_catalog(self.pool)
         self.reference_decks = create_reference_decks(self.pool)
         self.power_search = create_power_search(self.pool, self.auth)
@@ -186,6 +188,7 @@ def create_application(configuration: Configuration) -> ApplicationLifetime:
             decks=resources.decks,
             saved_routes=resources.saved_routes,
             cardstation=resources.cardstation,
+            oauth=resources.oauth,
             admission=resources.admission,
         )
     except BaseException:

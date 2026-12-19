@@ -47,7 +47,7 @@ def database() -> Iterator[tuple[str, Client]]:
             "(SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace"
             " WHERE n.nspname='public') AS functions"
         ).fetchone()
-        assert schema_counts == {"tables": 41, "functions": 33}, (
+        assert schema_counts == {"tables": 46, "functions": 33}, (
             "Requires the complete declarative schema"
         )
         try:

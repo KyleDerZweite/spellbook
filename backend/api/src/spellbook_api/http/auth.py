@@ -77,6 +77,7 @@ def require_form_origin(request: Request, public_origin: str, route_path: str = 
             "POST /api/v1/mtg/scan/sessions",
             "POST /api/v1/auth/logout",
             "DELETE /api/v1/account/devices/{deviceId}",
+            "DELETE /api/v1/account/oauth/grants/{grantId}",
         }
         length = header(request, "content-length") or "0"
         has_body = "transfer-encoding" in request.headers or (

@@ -75,6 +75,30 @@ class SessionAuth:
         # Like Node's WeakMap: identity, not DTO fields, establishes the issuer binding.
         # Only a digest is retained, and neither the digest nor token enters Actor/SessionInfo.
         self.__actors: WeakKeyDictionary[Actor, str] = WeakKeyDictionary()
+        self.__oauth_actors: WeakKeyDictionary[Actor, str] = WeakKeyDictionary()
+
+    async def oauth_actor(self, account_id: str) -> Actor:
+        """Issue an actor for an account after the caller verified an OAuth token."""
+        async with transaction(self._pool, read_only=True) as connection:
+            cursor = await connection.execute(
+                "SELECT account_id,username,email,avatar_id,artwork_id "
+                "FROM user_profiles WHERE account_id=%s",
+                (account_id,),
+            )
+            row = await cursor.fetchone()
+        if row is None or (self.demo_mode and row[1] != "demo"):
+            raise ActorError()
+        actor = Actor(str(row[0]), str(row[1]), str(row[2]), str(row[3]), str(row[4]))
+        self.__oauth_actors[actor] = account_id
+        return actor
+
+    async def _require_oauth_profile(self, account_id: str, tx: Transaction) -> None:
+        cursor = await tx.execute(
+            "SELECT username FROM user_profiles WHERE account_id=%s", (account_id,)
+        )
+        row = await cursor.fetchone()
+        if row is None or (self.demo_mode and row[0] != "demo"):
+            raise ActorError()
 
     def _trust(self, row: _SessionRow, digest: str) -> SessionInfo:
         actor = Actor(row.account_id, row.username, row.email, row.avatar_id, row.artwork_id)
@@ -175,6 +199,15 @@ class SessionAuth:
         return session
 
     async def require_actor(self, actor: Actor, tx: Transaction | None = None) -> Actor:
+        if isinstance(actor, Actor):
+            account_id = self.__oauth_actors.get(actor)
+            if account_id is not None:
+                if tx is not None:
+                    await self._require_oauth_profile(account_id, tx)
+                else:
+                    async with transaction(self._pool, read_only=True) as connection:
+                        await self._require_oauth_profile(account_id, connection)
+                return actor
         session = await self._inspect(self._digest(actor), tx)
         if session is None:
             raise ActorError()
