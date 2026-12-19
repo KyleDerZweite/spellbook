@@ -264,8 +264,8 @@
 		line-height: var(--text-body-compact--line-height);
 	}
 	.discovery-alert {
-		background: color-mix(in srgb, var(--color-danger, #c62828) 12%, transparent);
-		border: 1px solid color-mix(in srgb, var(--color-danger, #c62828) 35%, transparent);
+		background: color-mix(in srgb, var(--color-destructive) 12%, transparent);
+		border: 1px solid color-mix(in srgb, var(--color-destructive) 35%, transparent);
 	}
 	.discovery-warning {
 		background: color-mix(in srgb, var(--color-warning) 12%, transparent);

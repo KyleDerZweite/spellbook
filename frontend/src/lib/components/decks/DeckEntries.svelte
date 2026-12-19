@@ -252,7 +252,7 @@
 	.entry-art {
 		display: block;
 		width: 100%;
-		aspect-ratio: 488 / 680;
+		aspect-ratio: 63 / 88;
 		border-radius: 0.375rem;
 		overflow: hidden;
 	}
@@ -308,7 +308,7 @@
 		color: var(--color-warning);
 	}
 	.conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
 	}
 	.alternate {
 		color: var(--color-violet);
@@ -378,8 +378,8 @@
 		font-variant-numeric: tabular-nums;
 	}
 	.stack-quantity.conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
-		border-color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
+		border-color: var(--color-destructive);
 	}
 	.stack-quantity.warning {
 		color: var(--color-warning);

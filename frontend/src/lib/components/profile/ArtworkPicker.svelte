@@ -61,7 +61,7 @@
 		overflow: hidden;
 		border: 1px solid var(--color-border);
 		border-radius: 0.5rem;
-		background: var(--color-stone);
+		background: var(--color-card);
 	}
 	.artwork-option img {
 		display: block;

@@ -295,7 +295,7 @@
 		place-items: center;
 		width: 112px;
 		height: 112px;
-		background: var(--color-stone);
+		background: var(--color-card);
 		border-radius: 50%;
 	}
 	.profile-card-summary {

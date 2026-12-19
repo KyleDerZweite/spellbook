@@ -190,14 +190,14 @@
 				disabled={pending}
 				class="relative min-h-11 cursor-pointer border-none bg-transparent pb-2 font-body text-control transition-colors disabled:opacity-50"
 				style="color: {activeTab === tab.id
-					? 'var(--color-gold-bright)'
+					? 'var(--color-primary-hover)'
 					: 'var(--color-text-muted)'};"
 			>
 				{tab.label}
 				{#if activeTab === tab.id}
 					<span
 						class="absolute bottom-0 left-0 h-0.5 w-full rounded"
-						style="background-color: var(--color-gold);"
+						style="background-color: var(--color-primary);"
 					></span>
 				{/if}
 			</button>
@@ -255,11 +255,11 @@
 				{#if loadingPrintings}
 					<div
 						class="flex items-center gap-3 rounded-lg px-3 py-4"
-						style="background-color: var(--color-slate);"
+						style="background-color: var(--color-muted);"
 					>
 						<div
 							class="h-5 w-5 animate-spin rounded-full"
-							style="border: 2px solid var(--color-gold-dim); border-top-color: var(--color-gold-bright);"
+							style="border: 2px solid var(--color-border-strong); border-top-color: var(--color-primary-hover);"
 						></div>
 						<p class="font-body text-sm text-text-secondary">
 							{language.t('ui.Loading.printings')}
@@ -278,8 +278,8 @@
 									onclick={() => (selectedLang = lang)}
 									class="min-h-11 min-w-11 cursor-pointer rounded px-2 py-1 text-sm leading-none transition-all duration-150"
 									style="
-													background-color: {selectedLang === lang ? 'var(--color-mist)' : 'transparent'};
-													border: 1px solid {selectedLang === lang ? 'var(--color-gold)' : 'transparent'};
+													background-color: {selectedLang === lang ? 'var(--color-border)' : 'transparent'};
+													border: 1px solid {selectedLang === lang ? 'var(--color-primary)' : 'transparent'};
 													opacity: {selectedLang === lang ? '1' : '0.5'};
 												"
 									title={lang}
@@ -306,13 +306,13 @@
 								class="cursor-pointer overflow-hidden rounded-lg p-0 text-left transition-all duration-150"
 								style="
 													background: transparent;
-													border: 2px solid {isActive ? 'var(--color-gold-bright)' : 'transparent'};
+													border: 2px solid {isActive ? 'var(--color-primary-hover)' : 'transparent'};
 												"
 							>
 								{#if isActive}
 									<div
 										class="py-1 text-center font-body text-xs"
-										style="background-color: var(--color-gold); color: var(--color-text-on-gold);"
+										style="background-color: var(--color-primary); color: var(--color-primary-foreground);"
 									>
 										{language.t('ui.Selected')}
 									</div>
@@ -351,11 +351,11 @@
 			{#if loadingPrintings}
 				<div
 					class="flex items-center gap-3 rounded-lg px-3 py-4"
-					style="background-color: var(--color-slate);"
+					style="background-color: var(--color-muted);"
 				>
 					<div
 						class="h-5 w-5 animate-spin rounded-full"
-						style="border: 2px solid var(--color-gold-dim); border-top-color: var(--color-gold-bright);"
+						style="border: 2px solid var(--color-border-strong); border-top-color: var(--color-primary-hover);"
 					></div>
 					<p class="font-body text-sm text-text-secondary">{language.t('ui.Loading.printings')}</p>
 				</div>
@@ -415,8 +415,8 @@
 								onclick={() => (selectedLang = lang)}
 								class="min-h-11 min-w-11 cursor-pointer rounded px-2 py-1 text-sm leading-none transition-all duration-150"
 								style="
-													background-color: {selectedLang === lang ? 'var(--color-mist)' : 'transparent'};
-													border: 1px solid {selectedLang === lang ? 'var(--color-gold)' : 'transparent'};
+													background-color: {selectedLang === lang ? 'var(--color-border)' : 'transparent'};
+													border: 1px solid {selectedLang === lang ? 'var(--color-primary)' : 'transparent'};
 													opacity: {selectedLang === lang ? '1' : '0.5'};
 												"
 								title={lang}
@@ -542,9 +542,9 @@
 									? 'var(--color-success)'
 									: status === 'banned'
 										? 'var(--color-error)'
-										: 'var(--color-slate)'};
+										: 'var(--color-muted)'};
 													color: {status === 'legal' || status === 'banned'
-									? 'var(--color-void)'
+									? 'var(--color-background)'
 									: 'var(--color-text-muted)'};
 												"
 							>

@@ -124,7 +124,7 @@
 		color: var(--color-text-primary);
 	}
 	.section-nav a[aria-current='page'] {
-		border-color: var(--color-gold);
+		border-color: var(--color-primary);
 		color: var(--color-text-primary);
 	}
 	.actions {

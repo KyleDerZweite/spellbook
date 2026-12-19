@@ -179,14 +179,14 @@
 		display: block;
 		width: 100%;
 		height: auto;
-		aspect-ratio: 488 / 680;
+		aspect-ratio: 63 / 88;
 		object-fit: contain;
 		border-radius: 0.5rem;
 	}
 	.library-placeholder {
 		display: grid;
 		place-items: center;
-		background: var(--color-stone);
+		background: var(--color-card);
 		color: var(--color-text-muted);
 	}
 	.deck-name {
@@ -252,7 +252,7 @@
 		font-weight: 500;
 	}
 	.library-conflict {
-		color: var(--color-destructive, var(--color-danger, var(--color-warning)));
+		color: var(--color-destructive);
 	}
 	.library-in-other {
 		color: var(--color-warning);

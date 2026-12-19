@@ -778,7 +778,7 @@
 		position: absolute;
 	}
 	.loading-tile {
-		background: var(--color-stone);
+		background: var(--color-card);
 		border-radius: 0.375rem;
 	}
 	:global(.directory-action) {

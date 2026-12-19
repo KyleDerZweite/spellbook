@@ -58,7 +58,7 @@
 			class="input search-input w-full py-2.5 pl-10 pr-12"
 			class:with-submit={!!submitLabel}
 			style="
-			background-color: var(--color-crypt);
+			background-color: var(--color-surface);
 			border: 1px solid var(--color-input);
 		"
 		/>

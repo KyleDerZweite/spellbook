@@ -272,20 +272,20 @@
 	.catalog-placeholder-image {
 		aspect-ratio: 63 / 88;
 		border-radius: 9px;
-		background: var(--color-slate);
+		background: var(--color-muted);
 	}
 	.catalog-placeholder-name {
 		width: 75%;
 		height: 14px;
 		margin-top: 8px;
 		border-radius: 3px;
-		background: var(--color-slate);
+		background: var(--color-muted);
 	}
 	.catalog-placeholder-meta {
 		width: 40%;
 		height: 12px;
 		margin-top: 4px;
 		border-radius: 3px;
-		background: var(--color-slate);
+		background: var(--color-muted);
 	}
 </style>
