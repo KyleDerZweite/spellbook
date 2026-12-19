@@ -33,7 +33,11 @@
 	import ThemeToggle from './ThemeToggle.svelte';
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
 	import GameSwitcher from './GameSwitcher.svelte';
-	import { gameFromPathname } from '#lib/state/activeGame.svelte.ts';
+	import {
+		activeGameState,
+		isHomePathname,
+		paletteGameForPathname
+	} from '#lib/state/activeGame.svelte.ts';
 
 	const search = getSearchSession();
 	const user = $derived(
@@ -43,7 +47,13 @@
 				? authState.user
 				: page.data.user
 	);
-	const currentGame = $derived(gameFromPathname(page.url.pathname));
+	// On home routes the links follow the selected palette game, so switching
+	// to Pokemon on the dashboard sends Search to the Pokemon placeholder.
+	const currentGame = $derived(
+		isHomePathname(page.url.pathname)
+			? activeGameState.paletteGame
+			: paletteGameForPathname(page.url.pathname, undefined)
+	);
 	const gamePrefix = $derived(`/${currentGame}`);
 	const NAV_LINKS = $derived([
 		{

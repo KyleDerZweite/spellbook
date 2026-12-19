@@ -54,10 +54,8 @@
 			.map((part) => part.trim())
 			.find((part) => part.startsWith(`${ACTIVE_GAME_COOKIE}=`))
 			?.slice(ACTIVE_GAME_COOKIE.length + 1);
-		document.documentElement.dataset.palette = paletteGameForPathname(
-			page.url.pathname,
-			cookieGame
-		);
+		const paletteGame = paletteGameForPathname(page.url.pathname, cookieGame);
+		activeGameState.setPaletteGame(paletteGame, false);
 	});
 	$effect(() => {
 		// Demo reads its IndexedDB generation when navigation loads the workspace.

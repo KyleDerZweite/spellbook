@@ -3,13 +3,7 @@
 	const language = useLanguage();
 	import { page } from '$app/state';
 	import ActionMenu from '#lib/components/ui/menu/ActionMenu.svelte';
-	import {
-		ACTIVE_GAME_COOKIE,
-		ALL_GAMES,
-		DEFAULT_GAME,
-		isHomePathname,
-		paletteGameForPathname
-	} from '#lib/state/activeGame.svelte.ts';
+	import { activeGameState, ALL_GAMES, isHomePathname } from '#lib/state/activeGame.svelte.ts';
 	import type { Game } from '#lib/search/types.ts';
 	import CircleDot from '@lucide/svelte/icons/circle-dot';
 	import Eye from '@lucide/svelte/icons/eye';
@@ -22,29 +16,14 @@
 		digimon: 'games.digimon'
 	} as const satisfies Record<Game, string>;
 
-	function cookieGame(): string | undefined {
-		if (typeof document === 'undefined') return undefined;
-		const entry = document.cookie
-			.split(';')
-			.map((part) => part.trim())
-			.find((part) => part.startsWith(`${ACTIVE_GAME_COOKIE}=`));
-		return entry?.slice(ACTIVE_GAME_COOKIE.length + 1);
-	}
-
-	let selectedGame = $state<Game>(DEFAULT_GAME);
+	const selectedGame = $derived(activeGameState.paletteGame);
 	const isHome = $derived(isHomePathname(page.url.pathname));
-
-	$effect(() => {
-		selectedGame = paletteGameForPathname(page.url.pathname, cookieGame());
-	});
 
 	// On home routes the switcher stays on the page and only repaints the
 	// palette (persisted via the game cookie for the next load/navigation).
+	// Navbar links read the same state, so Search follows the chosen game.
 	function selectGame(game: Game): void {
-		selectedGame = game;
-		document.documentElement.dataset.palette = game;
-		const oneYear = 60 * 60 * 24 * 365;
-		document.cookie = `${ACTIVE_GAME_COOKIE}=${game}; path=/; max-age=${oneYear}; samesite=lax`;
+		activeGameState.setPaletteGame(game);
 	}
 
 	const triggerLabel = $derived(

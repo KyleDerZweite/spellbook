@@ -44,6 +44,24 @@ export function paletteGameForPathname(pathname: string, cookieValue: unknown): 
 /** Shared active-game selection. Game-specific pages live under their game prefix. */
 class ActiveGameState {
 	current: Game = $state(DEFAULT_GAME);
+	/** Palette game for shared home routes (all known games, cookie-backed). */
+	paletteGame: Game = $state(DEFAULT_GAME);
+
+	setPaletteGame(game: Game, persist = true): void {
+		this.paletteGame = game;
+		if (typeof document !== 'undefined') {
+			document.documentElement.dataset.palette = game;
+			if (persist) {
+				const oneYear = 60 * 60 * 24 * 365;
+				document.cookie = `${ACTIVE_GAME_COOKIE}=${game}; path=/; max-age=${oneYear}; samesite=lax`;
+			}
+		}
+	}
+
+	/** Seed the palette game from the cookie on the client (all known games). */
+	hydratePalette(game: unknown): void {
+		if (isKnownGame(game)) this.paletteGame = game;
+	}
 
 	set(game: Game): void {
 		if (!AVAILABLE_GAMES.includes(game)) {
