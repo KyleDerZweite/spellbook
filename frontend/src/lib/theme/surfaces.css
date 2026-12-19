@@ -1,0 +1,41 @@
+/*
+ * Surface & depth tokens: the third style axis beside theme and game palette.
+ *
+ * Ambient card art may sit behind the interface as a quiet layer, but content
+ * surfaces opt in explicitly:
+ * - `--surface-solid` is the default for tables, charts, reading text, inputs
+ *   and every menu, dialog, popover or tooltip.
+ * - `--surface-glass` is reserved for floating chrome, overview panels and
+ *   empty states that sit over the artwork.
+ * Text never rests directly on the artwork: it needs a solid surface or glass
+ * with a guaranteed scrim behind it.
+ */
+
+:root {
+	--backdrop-image-opacity: 0.42;
+	--backdrop-blur: 12px;
+	--backdrop-scrim: color-mix(in srgb, var(--color-background) 76%, transparent);
+	--surface-solid: var(--color-card);
+	--surface-glass: color-mix(in srgb, var(--color-card) 82%, transparent);
+	--surface-glass-strong: color-mix(in srgb, var(--color-card) 92%, transparent);
+	--surface-glass-border: color-mix(in srgb, var(--color-border) 78%, transparent);
+}
+
+html.light {
+	--backdrop-image-opacity: 0.3;
+	--backdrop-scrim: color-mix(in srgb, var(--color-background) 82%, transparent);
+	--surface-glass: color-mix(in srgb, var(--color-card) 84%, transparent);
+	--surface-glass-strong: color-mix(in srgb, var(--color-card) 93%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+	:root {
+		--backdrop-blur: 0px;
+		--surface-glass: var(--color-card);
+		--surface-glass-strong: var(--color-card);
+	}
+	html.light {
+		--surface-glass: var(--color-card);
+		--surface-glass-strong: var(--color-card);
+	}
+}

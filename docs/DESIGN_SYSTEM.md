@@ -3,6 +3,26 @@
 Spellbook uses Tailwind CSS with Bits UI headless primitives, Lucide icons (`@lucide/svelte`), and
 Mana Font for MTG symbols.
 
+The living contract is the `/design-system` route (noindex): tokens, palettes, contrast checks and
+component examples.
+
+## Game Palettes
+
+Each game owns a palette on the second theme axis beside dark/light. A palette swaps only the signal
+accent (`--color-primary`, hover, foreground, accent, ring) and the five-slot semantic ramp
+(`--color-game-1` … `--color-game-5`). Surfaces, typography, spacing, radii and status colors stay
+fixed. Definitions live in `frontend/src/lib/theme/palettes.css`; the server sets
+`data-palette` on `<html>` from the route prefix. Never override palette tokens in feature
+components.
+
+## Surfaces and Depth
+
+Ambient card art sits behind the interface as a quiet layer (`--backdrop-scrim`,
+`--backdrop-image-opacity`). Content surfaces opt in through `frontend/src/lib/theme/surfaces.css`:
+`--surface-glass` is reserved for floating chrome, overview panels and empty states; `--surface-solid`
+is the default for tables, charts, long text, inputs and every menu, dialog, popover and tooltip.
+Text never rests directly on artwork.
+
 ## Localization
 
 Website text changes must update English and German together, including accessible labels,

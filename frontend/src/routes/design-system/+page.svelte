@@ -3,14 +3,28 @@
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import { page } from '$app/state';
 	import { NO_INDEX_ROBOTS_TAG, pageMetadata } from '#lib/seo/site.ts';
+	import AmbientBackdrop from '#lib/components/theme/AmbientBackdrop.svelte';
+	import { contrastRatio, parseColor } from '#lib/theme/contrast.ts';
+	import {
+		GAME_RAMP_TOKENS,
+		PALETTE_GAMES,
+		PALETTE_NAME_KEYS,
+		PALETTE_SLOT_KEYS,
+		type PaletteGame
+	} from '#lib/theme/palette.ts';
 	import Button from '#lib/components/ui/button/Button.svelte';
+	import Select from '#lib/components/ui/select/Select.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Download from '@lucide/svelte/icons/download';
+	import Grid3x3 from '@lucide/svelte/icons/grid-3x3';
 	import Info from '@lucide/svelte/icons/info';
+	import Layers from '@lucide/svelte/icons/layers';
+	import MousePointerClick from '@lucide/svelte/icons/mouse-pointer-click';
+	import PaletteIcon from '@lucide/svelte/icons/palette';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
@@ -32,6 +46,7 @@
 	const toc = [
 		{ href: '#principles', key: 'design.nav.foundations' },
 		{ href: '#color', key: 'design.nav.color' },
+		{ href: '#palettes', key: 'design.nav.palettes' },
 		{ href: '#typography', key: 'design.nav.typography' },
 		{ href: '#layout', key: 'design.nav.layout' },
 		{ href: '#components', key: 'design.nav.components' },
@@ -111,18 +126,75 @@
 		{ token: '--text-meta', size: '0.75rem / 1rem', role: 'design.type.role.meta' }
 	] as const;
 
+	const contrastPairs = [
+		{
+			key: 'design.palettes.contrast.primary',
+			fg: '--color-primary-foreground',
+			bg: '--color-primary',
+			min: 4.5
+		},
+		{
+			key: 'design.palettes.contrast.text',
+			fg: '--color-foreground',
+			bg: '--color-background',
+			min: 4.5
+		},
+		{
+			key: 'design.palettes.contrast.ring',
+			fg: '--color-ring',
+			bg: '--color-background',
+			min: 3
+		},
+		{ key: 'design.palettes.contrast.ramp.1', fg: '--color-game-1', bg: '--color-card', min: 3 },
+		{ key: 'design.palettes.contrast.ramp.2', fg: '--color-game-2', bg: '--color-card', min: 3 },
+		{ key: 'design.palettes.contrast.ramp.3', fg: '--color-game-3', bg: '--color-card', min: 3 },
+		{ key: 'design.palettes.contrast.ramp.4', fg: '--color-game-4', bg: '--color-card', min: 3 },
+		{ key: 'design.palettes.contrast.ramp.5', fg: '--color-game-5', bg: '--color-card', min: 3 }
+	] as const;
+
+	const sortOptions = $derived([
+		{ value: 'name', label: language.t('design.components.forms.optionName') },
+		{ value: 'price', label: language.t('design.components.forms.optionPrice') }
+	]);
+
+	let sortValue = $state('name');
+	let palette = $state<PaletteGame>('mtg');
+	let paletteRoot = $state<HTMLElement>();
 	let resolved = $state<Record<string, string>>({});
 	let copiedToken = $state<string | null>(null);
 	let copyTimeout: number | undefined;
 
+	const paletteTokens = [
+		'--color-primary',
+		'--color-primary-hover',
+		'--color-primary-foreground',
+		'--color-accent',
+		'--color-ring',
+		...GAME_RAMP_TOKENS
+	] as const;
+
 	function syncTokens() {
-		const style = getComputedStyle(document.documentElement);
+		const source = paletteRoot ?? document.documentElement;
+		const style = getComputedStyle(source);
 		const next: Record<string, string> = {};
 		for (const group of colorGroups) {
 			for (const token of group.tokens) next[token] = style.getPropertyValue(token).trim();
 		}
+		for (const token of paletteTokens) next[token] = style.getPropertyValue(token).trim();
 		resolved = next;
 	}
+
+	const contrastChecks = $derived.by(() =>
+		contrastPairs.map((pair) => {
+			const foreground = parseColor(resolved[pair.fg] ?? '');
+			const background = parseColor(resolved[pair.bg] ?? '');
+			const ratio =
+				foreground && background
+					? Math.round(contrastRatio(foreground, background) * 100) / 100
+					: null;
+			return { ...pair, ratio, passes: ratio === null ? null : ratio >= pair.min };
+		})
+	);
 
 	async function copyToken(token: string) {
 		try {
@@ -135,8 +207,14 @@
 		}
 	}
 
-	onMount(() => {
+	$effect(() => {
+		// Re-read tokens after a palette or theme switch changes computed values.
+		palette;
+		paletteRoot;
 		syncTokens();
+	});
+
+	onMount(() => {
 		window.addEventListener('spellbook:theme-changed', syncTokens);
 		return () => {
 			window.removeEventListener('spellbook:theme-changed', syncTokens);
@@ -158,20 +236,40 @@
 	<meta name="twitter:description" content={meta.description} />
 </svelte:head>
 
-<div class="workspace-container design-page">
+<div class="workspace-container design-page" bind:this={paletteRoot} data-palette={palette}>
+	<div class="design-ambient" aria-hidden="true"><AmbientBackdrop variant="corner" /></div>
 	<header class="design-hero">
 		<div class="design-hero-grid" aria-hidden="true"></div>
 		<div class="design-hero-copy">
 			<p class="design-eyebrow">{language.t('design.eyebrow')}</p>
 			<h1 class="design-title">{language.t('design.title')}</h1>
 			<p class="design-lead">{language.t('design.lead')}</p>
-			<ul class="design-status">
-				<li class="design-status-chip design-status-chip--primary">
-					{language.t('design.status.version')}
-				</li>
-				<li class="design-status-chip">{language.t('design.status.scope')}</li>
-				<li class="design-status-chip">{language.t('design.status.indexing')}</li>
-			</ul>
+			<p class="design-hero-meta">
+				<span>{language.t('design.status.version')}</span>
+				<span>{language.t('design.status.scope')}</span>
+				<span>{language.t('design.status.indexing')}</span>
+			</p>
+			<div
+				class="design-palette-switch"
+				role="group"
+				aria-label={language.t('design.palettes.label')}
+			>
+				<span class="design-mono-label">{language.t('design.palettes.label')}</span>
+				<div class="design-palette-options">
+					{#each PALETTE_GAMES as game (game)}
+						<button
+							type="button"
+							class="design-palette-option"
+							data-palette={game}
+							aria-pressed={palette === game}
+							onclick={() => (palette = game)}
+						>
+							<span class="design-palette-dot" aria-hidden="true"></span>
+							{language.t(PALETTE_NAME_KEYS[game])}
+						</button>
+					{/each}
+				</div>
+			</div>
 		</div>
 		<aside class="design-hero-card">
 			<div class="design-hero-card-row">
@@ -194,7 +292,7 @@
 			</div>
 			<div class="design-hero-card-row">
 				<span class="design-mono-label">radius</span>
-				<code>8 · 12 · 16 · pill</code>
+				<code>8 · 12 · 16 · dot</code>
 			</div>
 		</aside>
 	</header>
@@ -204,6 +302,7 @@
 			<p class="design-toc-title">{language.t('design.toc')}</p>
 			<a href="#principles">{language.t('design.nav.foundations')}</a>
 			<a href="#color">{language.t('design.nav.color')}</a>
+			<a href="#palettes">{language.t('design.nav.palettes')}</a>
 			<a href="#typography">{language.t('design.nav.typography')}</a>
 			<a href="#layout">{language.t('design.nav.layout')}</a>
 			<a href="#components">{language.t('design.nav.components')}</a>
@@ -224,22 +323,38 @@
 				</div>
 				<div class="design-principles">
 					<article class="design-principle">
-						<span class="design-principle-number">01</span>
+						<header class="design-principle-head">
+							<span class="design-principle-icon"><Layers size={16} aria-hidden="true" /></span>
+							<span class="design-principle-number">01</span>
+						</header>
 						<h3>{language.t('design.principle.neutral.title')}</h3>
 						<p>{language.t('design.principle.neutral.body')}</p>
 					</article>
 					<article class="design-principle design-principle--signal">
-						<span class="design-principle-number">02</span>
+						<header class="design-principle-head">
+							<span class="design-principle-icon">
+								<MousePointerClick size={16} aria-hidden="true" />
+							</span>
+							<span class="design-principle-number">02</span>
+						</header>
 						<h3>{language.t('design.principle.signal.title')}</h3>
 						<p>{language.t('design.principle.signal.body')}</p>
 					</article>
 					<article class="design-principle">
-						<span class="design-principle-number">03</span>
+						<header class="design-principle-head">
+							<span class="design-principle-icon">
+								<PaletteIcon size={16} aria-hidden="true" />
+							</span>
+							<span class="design-principle-number">03</span>
+						</header>
 						<h3>{language.t('design.principle.content.title')}</h3>
 						<p>{language.t('design.principle.content.body')}</p>
 					</article>
 					<article class="design-principle">
-						<span class="design-principle-number">04</span>
+						<header class="design-principle-head">
+							<span class="design-principle-icon"><Grid3x3 size={16} aria-hidden="true" /></span>
+							<span class="design-principle-number">04</span>
+						</header>
 						<h3>{language.t('design.principle.density.title')}</h3>
 						<p>{language.t('design.principle.density.body')}</p>
 					</article>
@@ -296,9 +411,103 @@
 				</div>
 			</section>
 
-			<section id="typography" class="design-section" aria-labelledby="typography-title">
+			<section id="palettes" class="design-section" aria-labelledby="palettes-title">
 				<div class="design-section-head">
 					<p class="design-section-index">03</p>
+					<div>
+						<h2 id="palettes-title" class="design-section-title">
+							{language.t('design.palettes.title')}
+						</h2>
+						<p class="design-section-lead">{language.t('design.palettes.lead')}</p>
+					</div>
+				</div>
+				<div class="design-palette-grid">
+					{#each PALETTE_GAMES as game (game)}
+						<article class="design-palette-card" data-palette={game} data-active={palette === game}>
+							<header class="design-palette-card-head">
+								<h3 class="design-subtitle">{language.t(PALETTE_NAME_KEYS[game])}</h3>
+								<button
+									type="button"
+									class="design-palette-apply"
+									aria-pressed={palette === game}
+									onclick={() => (palette = game)}
+								>
+									{palette === game
+										? language.t('design.palettes.active')
+										: language.t('design.palettes.use')}
+								</button>
+							</header>
+							<p class="design-palette-note">
+								{language.t(`design.palettes.${game}.note`)}
+							</p>
+							<div class="design-palette-preview">
+								<Button variant="default">
+									<Plus size={16} aria-hidden="true" />
+									{language.t('design.palettes.sample')}
+								</Button>
+								<Button variant="secondary">
+									{language.t('design.palettes.secondary')}
+								</Button>
+								<span class="design-palette-ring-sample" aria-hidden="true"></span>
+							</div>
+							<div class="design-ramp">
+								{#each GAME_RAMP_TOKENS as token, index (token)}
+									<div class="design-ramp-slot">
+										<span
+											class="design-ramp-chip"
+											style="background-color: var({token})"
+											aria-hidden="true"
+										></span>
+										<span class="design-ramp-label">
+											{language.t(PALETTE_SLOT_KEYS[game][index])}
+										</span>
+									</div>
+								{/each}
+							</div>
+						</article>
+					{/each}
+				</div>
+				<article class="design-demo-card">
+					<h3 class="design-demo-title">
+						{language.t('design.palettes.contrast.title')}
+						<span class="design-palette-current">{language.t(PALETTE_NAME_KEYS[palette])}</span>
+					</h3>
+					<p class="design-demo-note">{language.t('design.palettes.contrast.lead')}</p>
+					<ul class="design-contrast-list">
+						{#each contrastChecks as check (check.key)}
+							<li class="design-contrast-row">
+								<span class="design-contrast-pair">
+									<span
+										class="design-contrast-sample"
+										style="background-color: var({check.bg}); color: var({check.fg});"
+										aria-hidden="true"
+									>
+										Aa
+									</span>
+									<span>{language.t(check.key)}</span>
+								</span>
+								<span class="design-contrast-values">
+									<code>
+										{check.ratio === null ? '—' : `${check.ratio.toFixed(2)}:1`}
+									</code>
+									<span class="design-contrast-status" data-passes={check.passes}>
+										{check.passes === null
+											? ''
+											: check.passes
+												? language.t('design.palettes.contrast.pass')
+												: language.t('design.palettes.contrast.fail')}
+									</span>
+									<span class="design-contrast-min">≥ {check.min}:1</span>
+								</span>
+							</li>
+						{/each}
+					</ul>
+				</article>
+			</section>
+
+			<section id="typography" class="design-section" aria-labelledby="typography-title">
+				<div class="design-section-head">
+					<p class="design-section-index">04</p>
 					<div>
 						<h2 id="typography-title" class="design-section-title">
 							{language.t('design.type.title')}
@@ -360,7 +569,7 @@
 
 			<section id="layout" class="design-section" aria-labelledby="layout-title">
 				<div class="design-section-head">
-					<p class="design-section-index">04</p>
+					<p class="design-section-index">05</p>
 					<div>
 						<h2 id="layout-title" class="design-section-title">
 							{language.t('design.layout.title')}
@@ -432,7 +641,7 @@
 
 			<section id="components" class="design-section" aria-labelledby="components-title">
 				<div class="design-section-head">
-					<p class="design-section-index">05</p>
+					<p class="design-section-index">06</p>
 					<div>
 						<h2 id="components-title" class="design-section-title">
 							{language.t('design.components.title')}
@@ -504,10 +713,12 @@
 							<label class="label" for="design-sort">
 								{language.t('design.components.forms.selectLabel')}
 							</label>
-							<select id="design-sort" class="input">
-								<option>{language.t('design.components.forms.optionName')}</option>
-								<option>{language.t('design.components.forms.optionPrice')}</option>
-							</select>
+							<Select
+								id="design-sort"
+								label={language.t('design.components.forms.selectLabel')}
+								options={sortOptions}
+								bind:value={sortValue}
+							/>
 							<p class="design-helper">
 								{language.t('design.components.forms.helper')}
 							</p>
@@ -518,19 +729,18 @@
 						<h3 class="design-demo-title">{language.t('design.components.badges')}</h3>
 						<p class="design-demo-note">{language.t('design.components.badges.note')}</p>
 						<div class="design-demo-row">
-							<span class="design-pill design-pill--success">
+							<span class="design-tag design-tag--success">
+								<span class="design-tag-dot" aria-hidden="true"></span>
 								{language.t('design.components.badge.owned')}
 							</span>
-							<span class="design-pill design-pill--danger">
+							<span class="design-tag design-tag--warning">
+								<span class="design-tag-dot" aria-hidden="true"></span>
 								{language.t('design.components.badge.missing')}
 							</span>
-							<span class="design-pill design-pill--warning">
+							<span class="design-tag design-tag--danger">
+								<span class="design-tag-dot" aria-hidden="true"></span>
 								{language.t('design.components.badge.warning')}
 							</span>
-							<span class="design-pill design-pill--primary">
-								{language.t('design.components.badge.demo')}
-							</span>
-							<span class="design-pill">Commander</span>
 						</div>
 					</article>
 
@@ -542,7 +752,7 @@
 								<span class="design-panel-title">
 									{language.t('design.components.panels.title')}
 								</span>
-								<span class="design-pill design-pill--primary">Commander</span>
+								<span class="design-tag">Commander</span>
 							</div>
 							<p class="design-metric-label">
 								{language.t('design.components.panels.metric')}
@@ -627,7 +837,7 @@
 
 			<section id="guidelines" class="design-section" aria-labelledby="guidelines-title">
 				<div class="design-section-head">
-					<p class="design-section-index">06</p>
+					<p class="design-section-index">07</p>
 					<div>
 						<h2 id="guidelines-title" class="design-section-title">
 							{language.t('design.guidelines.title')}
@@ -658,6 +868,7 @@
 							<li><X size={15} aria-hidden="true" />{language.t('design.guidelines.dont.2')}</li>
 							<li><X size={15} aria-hidden="true" />{language.t('design.guidelines.dont.3')}</li>
 							<li><X size={15} aria-hidden="true" />{language.t('design.guidelines.dont.4')}</li>
+							<li><X size={15} aria-hidden="true" />{language.t('design.guidelines.dont.5')}</li>
 						</ul>
 					</article>
 				</div>
@@ -669,7 +880,7 @@
 
 			<section id="agents" class="design-section" aria-labelledby="agents-title">
 				<div class="design-section-head">
-					<p class="design-section-index">07</p>
+					<p class="design-section-index">08</p>
 					<div>
 						<h2 id="agents-title" class="design-section-title">
 							{language.t('design.agents.title')}
@@ -719,10 +930,18 @@ color: var(--color-foreground);
 
 <style>
 	.design-page {
+		position: relative;
+		isolation: isolate;
 		max-width: 88rem;
 		display: flex;
 		flex-direction: column;
 		gap: 2rem;
+	}
+	.design-ambient {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
 	}
 
 	.design-hero {
@@ -733,9 +952,10 @@ color: var(--color-foreground);
 		gap: 2rem;
 		align-items: end;
 		padding: clamp(1.5rem, 4vw, 3rem);
-		background: var(--color-card);
-		border: 1px solid var(--color-border);
+		background: var(--surface-glass-strong);
+		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-panel);
+		backdrop-filter: blur(var(--backdrop-blur));
 	}
 	.design-hero-grid {
 		position: absolute;
@@ -784,41 +1004,31 @@ color: var(--color-foreground);
 		line-height: var(--text-body--line-height);
 		color: var(--color-text-secondary);
 	}
-	.design-status {
+	.design-hero-meta {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 1.25rem 0 0;
-		padding: 0;
-		list-style: none;
-	}
-	.design-status-chip {
-		display: inline-flex;
 		align-items: center;
-		min-height: 26px;
-		padding: 0 0.625rem;
-		border: 1px solid var(--color-border);
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+		gap: 0.35rem 0.75rem;
+		margin: 1rem 0 0;
 		font-family: var(--font-mono);
 		font-size: 0.6875rem;
-		line-height: 1;
+		line-height: 1.4;
 		color: var(--color-text-muted);
 	}
-	.design-status-chip--primary {
-		border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
-		background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-		color: var(--color-primary);
+	.design-hero-meta span + span::before {
+		content: '·';
+		margin-right: 0.75rem;
+		color: var(--color-border-strong);
 	}
 	.design-hero-card {
 		display: flex;
 		flex-direction: column;
 		gap: 0.65rem;
 		padding: 1.125rem;
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
-		background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-		backdrop-filter: blur(4px);
+		background: var(--surface-glass-strong);
+		backdrop-filter: blur(var(--backdrop-blur));
 	}
 	.design-hero-card-row {
 		display: flex;
@@ -947,22 +1157,44 @@ color: var(--color-foreground);
 		flex-direction: column;
 		gap: 0.35rem;
 		padding: 1rem;
-		background: var(--color-card);
-		border: 1px solid var(--color-border);
+		background: var(--surface-glass);
+		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
+		backdrop-filter: blur(var(--backdrop-blur));
 	}
 	.design-principle--signal {
 		border-color: color-mix(in srgb, var(--color-primary) 38%, var(--color-border));
 		background: linear-gradient(
 			160deg,
-			color-mix(in srgb, var(--color-primary) 8%, var(--color-card)),
-			var(--color-card) 65%
+			color-mix(in srgb, var(--color-primary) 10%, var(--surface-glass)),
+			var(--surface-glass) 65%
 		);
+	}
+	.design-principle-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.design-principle-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.9rem;
+		height: 1.9rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+		color: var(--color-text-secondary);
+	}
+	.design-principle--signal .design-principle-icon {
+		border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+		color: var(--color-primary);
 	}
 	.design-principle-number {
 		font-family: var(--font-mono);
 		font-size: 0.6875rem;
-		color: var(--color-primary);
+		color: var(--color-text-muted);
 	}
 	.design-principle h3 {
 		margin: 0;
@@ -1147,9 +1379,10 @@ color: var(--color-foreground);
 		gap: 0.75rem;
 		min-width: 0;
 		padding: 1.125rem;
-		background: var(--color-card);
-		border: 1px solid var(--color-border);
+		background: var(--surface-glass);
+		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
+		backdrop-filter: blur(var(--backdrop-blur));
 	}
 	.design-demo-card--wide {
 		grid-column: 1 / -1;
@@ -1348,13 +1581,14 @@ color: var(--color-foreground);
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}
-	.design-pill {
+	.design-tag {
 		display: inline-flex;
 		align-items: center;
-		min-height: 24px;
-		padding: 0 0.6rem;
+		gap: 0.35rem;
+		min-height: 22px;
+		padding: 0 0.45rem;
 		border: 1px solid var(--color-border);
-		border-radius: 999px;
+		border-radius: 0.3rem;
 		background: var(--color-surface);
 		font-size: 0.6875rem;
 		font-weight: 500;
@@ -1362,24 +1596,22 @@ color: var(--color-foreground);
 		color: var(--color-text-secondary);
 		white-space: nowrap;
 	}
-	.design-pill--primary {
-		border-color: color-mix(in srgb, var(--color-primary) 38%, transparent);
-		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-		color: var(--color-primary);
+	.design-tag-dot {
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 999px;
+		background: currentColor;
 	}
-	.design-pill--success {
-		border-color: color-mix(in srgb, var(--color-success) 38%, transparent);
-		background: color-mix(in srgb, var(--color-success) 12%, transparent);
+	.design-tag--success {
+		border-color: color-mix(in srgb, var(--color-success) 32%, var(--color-border));
 		color: var(--color-success);
 	}
-	.design-pill--warning {
-		border-color: color-mix(in srgb, var(--color-warning) 38%, transparent);
-		background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+	.design-tag--warning {
+		border-color: color-mix(in srgb, var(--color-warning) 32%, var(--color-border));
 		color: var(--color-warning);
 	}
-	.design-pill--danger {
-		border-color: color-mix(in srgb, var(--color-destructive) 38%, transparent);
-		background: color-mix(in srgb, var(--color-destructive) 12%, transparent);
+	.design-tag--danger {
+		border-color: color-mix(in srgb, var(--color-destructive) 32%, var(--color-border));
 		color: var(--color-destructive);
 	}
 	.design-panel-demo {
@@ -1554,9 +1786,10 @@ color: var(--color-foreground);
 	}
 	.design-rule-card {
 		padding: 1.125rem;
-		background: var(--color-card);
-		border: 1px solid var(--color-border);
+		background: var(--surface-glass);
+		border: 1px solid var(--surface-glass-border);
 		border-radius: var(--radius-card);
+		backdrop-filter: blur(var(--backdrop-blur));
 	}
 	.design-rule-card--do {
 		border-top: 2px solid var(--color-success);
@@ -1608,10 +1841,11 @@ color: var(--color-foreground);
 	}
 	.design-callout {
 		padding: 1rem 1.125rem;
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--surface-glass-border);
 		border-left: 2px solid var(--color-primary);
 		border-radius: var(--radius-card);
-		background: var(--color-surface);
+		background: var(--surface-glass);
+		backdrop-filter: blur(var(--backdrop-blur));
 	}
 	.design-callout h3 {
 		margin: 0 0 0.35rem;
@@ -1660,6 +1894,201 @@ color: var(--color-foreground);
 		color: var(--color-text-muted);
 	}
 
+	.design-palette-switch {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin-top: 1.25rem;
+	}
+	.design-palette-options {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.design-palette-option {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-height: var(--target-compact);
+		padding: 0.35rem 0.7rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+		color: var(--color-text-secondary);
+		font-size: var(--text-control);
+		line-height: var(--text-control--line-height);
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.design-palette-option:hover,
+	.design-palette-option:focus-visible {
+		border-color: var(--color-border-strong);
+		color: var(--color-foreground);
+	}
+	.design-palette-option[aria-pressed='true'] {
+		border-color: var(--color-primary);
+		background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+		color: var(--color-foreground);
+	}
+	.design-palette-dot {
+		width: 0.6rem;
+		height: 0.6rem;
+		border-radius: 999px;
+		background: var(--color-primary);
+	}
+
+	.design-palette-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+	.design-palette-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding: 1.125rem;
+		background: var(--surface-glass);
+		border: 1px solid var(--surface-glass-border);
+		border-radius: var(--radius-card);
+		backdrop-filter: blur(var(--backdrop-blur));
+	}
+	.design-palette-card[data-active='true'] {
+		border-color: var(--color-primary);
+		box-shadow: 0 0 0 1px var(--color-primary);
+	}
+	.design-palette-card-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+	.design-palette-card-head .design-subtitle {
+		margin: 0;
+		font-size: var(--text-body);
+	}
+	.design-palette-apply {
+		min-height: var(--target-compact);
+		padding: 0.3rem 0.7rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: transparent;
+		color: var(--color-text-secondary);
+		font-size: var(--text-meta);
+		line-height: var(--text-meta--line-height);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.design-palette-apply:hover {
+		border-color: var(--color-border-strong);
+		color: var(--color-foreground);
+	}
+	.design-palette-apply[aria-pressed='true'] {
+		border-color: var(--color-primary);
+		color: var(--color-primary);
+	}
+	.design-palette-note {
+		margin: 0;
+		font-size: 0.8125rem;
+		line-height: 1.45;
+		color: var(--color-text-secondary);
+	}
+	.design-palette-preview {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.design-palette-ring-sample {
+		display: inline-block;
+		width: 2.1rem;
+		height: 2.1rem;
+		border: 2px solid var(--color-ring);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+	}
+	.design-ramp {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 0.4rem;
+	}
+	.design-ramp-slot {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		min-width: 0;
+	}
+	.design-ramp-chip {
+		height: 2rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--color-border-strong);
+	}
+	.design-ramp-label {
+		font-size: 0.6875rem;
+		line-height: 1.3;
+		color: var(--color-text-secondary);
+		overflow-wrap: anywhere;
+	}
+	.design-palette-current {
+		margin-left: 0.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 400;
+		color: var(--color-primary);
+	}
+	.design-contrast-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.design-contrast-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.45rem 0.55rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+		font-size: 0.8125rem;
+	}
+	.design-contrast-pair {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		min-width: 0;
+	}
+	.design-contrast-sample {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 2rem;
+		height: 1.75rem;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 0.3rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+	.design-contrast-values {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		color: var(--color-text-muted);
+	}
+	.design-contrast-status[data-passes='true'] {
+		color: var(--color-success);
+	}
+	.design-contrast-status[data-passes='false'] {
+		color: var(--color-destructive);
+	}
+
 	@media (max-width: 1100px) {
 		.design-principles {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1693,10 +2122,11 @@ color: var(--color-foreground);
 		.design-toc a {
 			padding: 0.35rem 0.6rem;
 			border: 1px solid var(--color-border);
-			border-radius: 999px;
+			border-radius: var(--radius-control);
 			font-size: 0.75rem;
 		}
 		.design-color-groups,
+		.design-palette-grid,
 		.design-type-specimens,
 		.design-components,
 		.design-guidelines,

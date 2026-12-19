@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import 'mana-font/css/mana.min.css';
+@import './lib/theme/palettes.css';
+@import './lib/theme/surfaces.css';
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -21,6 +23,16 @@
 	--color-violet: #a5b4ff;
 	--color-accentblue: var(--color-accent);
 	--color-accentviolet: var(--color-violet);
+	/*
+	 * Game ramp slots. Their meaning follows the active game palette:
+	 * MTG card colors, Pokémon types, Yu-Gi-Oh card types, Digimon attributes.
+	 * Only `[data-palette]` in theme/palettes.css reassigns them.
+	 */
+	--color-game-1: #f0e6cd;
+	--color-game-2: #6ea8fe;
+	--color-game-3: #b3a4c9;
+	--color-game-4: #e2685f;
+	--color-game-5: #58b97a;
 	--color-border: #28303b;
 	--color-border-strong: #3a4655;
 	--color-command: #080b0f;
@@ -151,6 +163,11 @@ html.light {
 	--color-accent: #2563eb;
 	--color-accent-foreground: #ffffff;
 	--color-violet: #5b5bd6;
+	--color-game-1: #8d7643;
+	--color-game-2: #2563eb;
+	--color-game-3: #5b4a6b;
+	--color-game-4: #b3352c;
+	--color-game-5: #17784a;
 	--color-nav-dashboard: #5b5bd6;
 	--color-nav-search: #2563eb;
 	--color-nav-inventory: #9a5b24;

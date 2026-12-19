@@ -11,7 +11,12 @@ import '#lib/server/auth/registration.ts';
 import '#lib/server/auth/demo.ts';
 import { NO_INDEX_ROBOTS_TAG, createNoIndexRedirect } from '#lib/seo/site.ts';
 import { SESSION_COOKIE, clearSessionCookie, inspectSession } from '#lib/server/auth/session.ts';
-import { ACTIVE_GAME_COOKIE, DEFAULT_GAME, isAvailableGame } from '#lib/state/activeGame.svelte.ts';
+import {
+	ACTIVE_GAME_COOKIE,
+	DEFAULT_GAME,
+	gameFromPathname,
+	isAvailableGame
+} from '#lib/state/activeGame.svelte.ts';
 
 const PUBLIC_PATH_PREFIXES = ['/auth/', '/privacy', '/terms'];
 const PROTECTED_PATH_PREFIXES = [
@@ -142,6 +147,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			html
 				.replace('%website.locale%', event.locals.locale)
 				.replace('%website.preload%', event.locals.demoSession ? 'false' : 'hover')
+				.replace('%website.palette%', gameFromPathname(pathname))
 	});
 	response.headers.set('Content-Language', event.locals.locale);
 	response.headers.append('Vary', 'Cookie, Accept-Language');
