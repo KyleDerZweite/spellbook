@@ -522,7 +522,9 @@ async function startStack({ backendOnly, args }) {
 			{
 				...process.env,
 				APP_ORIGIN: webOrigin,
-				API_INTERNAL_URL: apiUrl
+				API_INTERNAL_URL: apiUrl,
+				DEMO_MODE: options.demo ? 'true' : 'false',
+				DEMO_LOGIN_ENABLED: options.demo ? 'true' : 'false'
 			}
 		);
 	}
