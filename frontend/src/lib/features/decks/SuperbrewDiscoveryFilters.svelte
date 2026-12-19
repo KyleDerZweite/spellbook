@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { useLanguage } from '#lib/i18n/context.ts';
 	import Button from '#lib/components/ui/button/Button.svelte';
+	import Select from '#lib/components/ui/select/Select.svelte';
 	import { discoveryHref, type DiscoveryUrlState } from '#lib/decks/discovery-query.ts';
 	import type {
 		DeckDiscoveryInventoryMode,
@@ -64,6 +66,20 @@
 		{ value: 'meta_share:desc', label: language.t('deckDiscovery.sort.metaShare') },
 		{ value: 'name:asc', label: language.t('deckDiscovery.sort.name') }
 	]);
+
+	// Live browser: text inputs apply debounced, every other control applies
+	// immediately. The surrounding GET form still works without JavaScript.
+	let debounce: ReturnType<typeof setTimeout> | undefined;
+	function scheduleFilter() {
+		clearTimeout(debounce);
+		debounce = setTimeout(() => onNavigateFilters({ page: 1 }), 350);
+	}
+	onDestroy(() => clearTimeout(debounce));
+
+	function chooseFormat(format: string) {
+		selectedFormat = format;
+		onNavigateFilters({ format: format as DiscoveryUrlState['format'], page: 1 });
+	}
 </script>
 
 <form method="GET" action="/mtg/decks" class="discovery-controls" onsubmit={onFilterSubmit}>
@@ -71,6 +87,7 @@
 	{#if urlState.source}
 		<input type="hidden" name="discSource" value={urlState.source} />
 	{/if}
+	<input type="hidden" name="discFormat" value={selectedFormat} />
 
 	<div class="control-field search-field">
 		<label class="label" for="disc-q">{language.t('deckDiscovery.searchLabel')}</label>
@@ -82,23 +99,34 @@
 			maxlength="200"
 			placeholder={language.t('deckDiscovery.searchPlaceholder')}
 			bind:value={searchQuery}
+			oninput={scheduleFilter}
 		/>
 	</div>
 
-	<div class="control-field">
-		<label class="label" for="disc-format">{language.t('deckDiscovery.formatLabel')}</label>
-		<select
-			id="disc-format"
-			name="discFormat"
-			class="input"
-			bind:value={selectedFormat}
-			onchange={() => onNavigateFilters({ page: 1 })}
-		>
-			<option value="">{language.t('deckDiscovery.formatAll')}</option>
-			{#each availableFormats as format}
-				<option value={format}>{discoveryFormatLabel(format)}</option>
+	<div class="control-field format-field">
+		<span class="label" id="disc-format-label">{language.t('deckDiscovery.formatLabel')}</span>
+		<div class="format-chips" role="group" aria-labelledby="disc-format-label">
+			<Button
+				type="button"
+				size="sm"
+				variant={selectedFormat === '' ? 'default' : 'secondary'}
+				aria-pressed={selectedFormat === ''}
+				onclick={() => chooseFormat('')}
+			>
+				{language.t('deckDiscovery.formatAll')}
+			</Button>
+			{#each availableFormats as format (format)}
+				<Button
+					type="button"
+					size="sm"
+					variant={selectedFormat === format ? 'default' : 'secondary'}
+					aria-pressed={selectedFormat === format}
+					onclick={() => chooseFormat(format)}
+				>
+					{discoveryFormatLabel(format)}
+				</Button>
 			{/each}
-		</select>
+		</div>
 	</div>
 
 	<div class="control-field">
@@ -114,39 +142,40 @@
 			inputmode="decimal"
 			placeholder={language.t('deckDiscovery.budgetPlaceholder')}
 			bind:value={budgetInput}
+			oninput={scheduleFilter}
 		/>
 	</div>
 
 	<div class="control-field">
-		<label class="label" for="disc-min-owned">
+		<span class="label" id="disc-min-owned-label">
 			{language.t('deckDiscovery.minOwnershipLabel')}
-		</label>
-		<select
+		</span>
+		<Select
 			id="disc-min-owned"
 			name="discMinOwned"
-			class="input"
-			bind:value={minOwnershipInput}
-			onchange={() => onNavigateFilters({ page: 1 })}
-		>
-			{#each minOwnershipOptions as option}
-				<option value={option.value}>{option.label}</option>
-			{/each}
-		</select>
+			label={language.t('deckDiscovery.minOwnershipLabel')}
+			options={minOwnershipOptions}
+			value={minOwnershipInput}
+			onchange={(value) => {
+				minOwnershipInput = value;
+				onNavigateFilters({ page: 1 });
+			}}
+		/>
 	</div>
 
 	<div class="control-field">
-		<label class="label" for="disc-sort">{language.t('deckDiscovery.sortLabel')}</label>
-		<select
+		<span class="label" id="disc-sort-label">{language.t('deckDiscovery.sortLabel')}</span>
+		<Select
 			id="disc-sort"
 			name="discSort"
-			class="input"
-			bind:value={selectedSort}
-			onchange={() => onNavigateFilters({ page: 1 })}
-		>
-			{#each sortOptions as option}
-				<option value={option.value}>{option.label}</option>
-			{/each}
-		</select>
+			label={language.t('deckDiscovery.sortLabel')}
+			options={sortOptions}
+			value={selectedSort}
+			onchange={(value) => {
+				selectedSort = value as DeckDiscoverySort;
+				onNavigateFilters({ page: 1 });
+			}}
+		/>
 	</div>
 
 	<div class="control-field mode-field">
@@ -180,16 +209,13 @@
 		</div>
 	</div>
 
-	<div class="control-actions">
-		<Button type="submit" variant="secondary">
-			{language.t('deckDiscovery.applyFilters')}
-		</Button>
-		{#if activeFilters}
+	{#if activeFilters}
+		<div class="control-actions">
 			<Button href={discoveryHref({})} variant="ghost">
 				{language.t('deckDiscovery.clearFilters')}
 			</Button>
-		{/if}
-	</div>
+		</div>
+	{/if}
 </form>
 
 <style>
@@ -212,6 +238,16 @@
 	.search-field {
 		grid-column: span 2;
 	}
+	.format-field {
+		grid-column: span 2;
+	}
+	.format-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-control-gap, 0.5rem);
+		align-items: center;
+		min-height: var(--target-compact);
+	}
 	.mode-field {
 		grid-column: span 2;
 	}
@@ -229,6 +265,7 @@
 	}
 	@media (max-width: 760px) {
 		.search-field,
+		.format-field,
 		.mode-field {
 			grid-column: auto;
 		}
