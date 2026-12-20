@@ -1887,5 +1887,6 @@
 	"notice.Agent.access.revoked": "Agent access revoked.",
 	"notice.Could.not.revoke.the.agent.Try.again": "Could not revoke the agent. Try again.",
 	"notice.This.agent.is.no.longer.connected": "This agent is no longer connected.",
-	"ui.Spellbook.needs.an.internet.connection.for.account.data": "Spellbook needs an internet connection for account data."
+	"ui.Spellbook.needs.an.internet.connection.for.account.data": "Spellbook needs an internet connection for account data.",
+	"ui.anyOfTheseColors": "Any of these colors"
 }

@@ -109,6 +109,7 @@
 	<div class="control-field color-field">
 		<span class="label" id="disc-color-label">{language.t('ui.Colors')}</span>
 		<ColorFilter
+			hint
 			bind:values={selectedColors}
 			onchange={() => onNavigateFilters({ colors: selectedColors, page: 1 })}
 		/>

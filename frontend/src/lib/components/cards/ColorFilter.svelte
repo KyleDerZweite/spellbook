@@ -7,11 +7,14 @@
 	let {
 		values = $bindable([]),
 		counts = {},
+		hint = false,
 		onchange
 	}: {
 		/** Selected WUBRG/C codes. Matching is OR: any selected color matches. */
 		values: string[];
 		counts?: Partial<Record<string, number>>;
+		/** Show the visible "any of these colors" mode hint. */
+		hint?: boolean;
 		onchange?: (values: string[]) => void;
 	} = $props();
 
@@ -44,8 +47,15 @@
 		</button>
 	{/each}
 </div>
+{#if hint}<p class="color-hint">{language.t('ui.anyOfTheseColors')}</p>{/if}
 
 <style>
+	.color-hint {
+		margin-top: 0.2rem;
+		font-size: var(--text-meta);
+		line-height: var(--text-meta--line-height);
+		color: var(--color-text-muted);
+	}
 	.color-filter {
 		display: flex;
 		flex-wrap: wrap;

@@ -89,7 +89,7 @@
 {#snippet filterChoices()}
 	<div class="format-filter">
 		<span class="label" id="deck-color-label">{language.t('ui.Colors')}</span>
-		<ColorFilter bind:values={selectedColors} />
+		<ColorFilter bind:values={selectedColors} hint />
 	</div>
 	<label class="format-filter">
 		{language.t('ui.Format')}
