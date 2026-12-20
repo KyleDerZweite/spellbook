@@ -6,12 +6,12 @@
   "scripts": {
     "start": "expo start",
     "generate:api": "node scripts/generate-api.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/*.test.mjs tests/*.test.mjs",
     "export": "expo export --platform android --platform ios"
   },
   "dependencies": {
-    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-async-storage/async-storage": "3.2.1",
     "expo": "~58.1.0",
     "expo-build-properties": "~58.0.12",
     "expo-camera": "~58.0.14",
@@ -37,7 +37,8 @@
   "devDependencies": {
     "@types/react": "~19.3.4",
     "openapi-typescript": "7.13.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "typescript-native": "npm:typescript@~7.0.2"
   },
   "expo": {
     "install": {
