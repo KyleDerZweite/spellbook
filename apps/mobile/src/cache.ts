@@ -1,4 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createAsyncStorage } from '@react-native-async-storage/async-storage';
+
+const readStorage = createAsyncStorage('spellbook.reads');
 
 const MAX_PAGES = 12;
 const MAX_CHARACTERS = 250_000;
@@ -6,7 +8,8 @@ const MAX_CHARACTERS = 250_000;
 export function createReadCache(id: string) {
 	const key = `spellbook.reads.${id}`;
 	let closed = false;
-	const pages = AsyncStorage.getItem(key)
+	const pages = readStorage
+		.getItem(key)
 		.then((raw) => {
 			if (!raw) return new Map<string, unknown>();
 			return new Map<string, unknown>(JSON.parse(raw));
@@ -33,13 +36,13 @@ export function createReadCache(id: string) {
 						index.delete(oldest);
 						encoded = JSON.stringify([...index]);
 					}
-					await AsyncStorage.setItem(key, encoded);
+					await readStorage.setItem(key, encoded);
 				})
 				.catch(() => {});
 		},
 		close() {
 			closed = true;
-			writes = writes.then(() => AsyncStorage.removeItem(key)).catch(() => {});
+			writes = writes.then(() => readStorage.removeItem(key)).catch(() => {});
 			return writes;
 		}
 	};
