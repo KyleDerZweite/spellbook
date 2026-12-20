@@ -6,6 +6,7 @@ from typing import TypedDict, cast
 
 from spellbook_core.errors import ValidationError
 from spellbook_core.fingerprint import serialize_json
+from spellbook_core.mtg.color_identity import color_mask, normalize_color_codes
 from spellbook_core.validation import js_trim, js_utf8, utf16_length
 
 
@@ -100,16 +101,7 @@ def normalize_inventory_query(value: object) -> InventoryQuery:
         raise ValidationError("offset must be a nonnegative integer")
     if not _integer(limit, 1, 500):
         raise ValidationError("limit must be between 1 and 500")
-    colors = value.get("colors") if value.get("colors") is not None else []
-    if (
-        not isinstance(colors, list)
-        or len(colors) > 6
-        or any(
-            not isinstance(c, str) or c.upper() not in ("W", "U", "B", "R", "G", "C")
-            for c in colors
-        )
-    ):
-        raise ValidationError("Invalid colors")
+    colors = normalize_color_codes(value.get("colors"))
     rarities = value.get("rarities") if value.get("rarities") is not None else []
     if (
         not isinstance(rarities, list)
@@ -144,9 +136,9 @@ def normalize_inventory_query(value: object) -> InventoryQuery:
     result.update(
         q=js_trim(q),
         sets=sorted({s.lower() for s in sets}),
-        colors=[
-            c for c in ("W", "U", "B", "R", "G", "C") if c in {str(x).upper() for x in colors}
-        ],
+        colors=colors,
+        rarities=sorted({str(r).lower() for r in rarities}),
+        types=[t for t in allowed_types if t in types],
         group=group.lower() if group is not None else None,
         offset=int(cast(int, offset)),
         limit=int(cast(int, limit)),
@@ -187,37 +179,26 @@ def selection(
         if selected != "all":
             where.append(f"c.{field}=%s")
             values.append(selected)
+    print_conditions: list[str] = []
     if query["colors"]:
-        bits = {"W": 1, "U": 2, "B": 4, "R": 8, "G": 16}
-        mask = sum(bits.get(c.upper(), 0) for c in query["colors"])
-        colorless = "C" in query["colors"]
-        where.append(
-            "EXISTS(SELECT 1 FROM catalog_state cs JOIN catalog_printings p "
-            "ON p.generation_id=cs.active_generation "
-            "AND pg_input_is_valid(c.catalog_card_id,'uuid') "
-            "AND p.id=c.catalog_card_id::uuid "
-            "WHERE cs.id=1 AND ((p.color_identity_mask & %s) > 0 "
-            "OR (%s AND p.color_identity_mask = 0)))"
+        print_conditions.append(
+            "((p.color_identity_mask & %s) > 0 OR (%s AND p.color_identity_mask = 0))"
         )
-        values.extend([mask, colorless])
+        values.extend([color_mask(query["colors"]), "C" in query["colors"]])
     if query["rarities"]:
-        where.append(
-            "EXISTS(SELECT 1 FROM catalog_state cs JOIN catalog_printings p "
-            "ON p.generation_id=cs.active_generation "
-            "AND pg_input_is_valid(c.catalog_card_id,'uuid') "
-            "AND p.id=c.catalog_card_id::uuid "
-            "WHERE cs.id=1 AND lower(p.rarity)=ANY(%s::text[]))"
-        )
+        print_conditions.append("p.rarity = ANY(%s::text[])")
         values.append(query["rarities"])
     if query["types"]:
+        print_conditions.append("p.card_types && %s::text[]")
+        values.append(query["types"])
+    if print_conditions:
         where.append(
             "EXISTS(SELECT 1 FROM catalog_state cs JOIN catalog_printings p "
             "ON p.generation_id=cs.active_generation "
             "AND pg_input_is_valid(c.catalog_card_id,'uuid') "
             "AND p.id=c.catalog_card_id::uuid "
-            "WHERE cs.id=1 AND p.card_types && %s::text[])"
+            "WHERE cs.id=1 AND " + " AND ".join(print_conditions) + ")"
         )
-        values.append(query["types"])
     if query["group"]:
         where.append(
             "EXISTS(SELECT 1 FROM inventory_group_memberships m "

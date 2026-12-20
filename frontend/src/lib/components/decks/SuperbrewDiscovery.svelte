@@ -53,10 +53,14 @@
 	let copyError = $state('');
 
 	$effect(() => {
-		searchQuery = urlState.query;
+		// While the user is typing, keep their newer local text instead of
+		// overwriting it with the URL state echoed back by the navigation.
+		const focusedId = document.activeElement?.id;
+		if (focusedId !== 'disc-q') searchQuery = urlState.query;
 		selectedColors = [...urlState.colors];
 		selectedFormat = urlState.format;
-		budgetInput = urlState.maxMissingCost === null ? '' : String(urlState.maxMissingCost);
+		if (focusedId !== 'disc-budget')
+			budgetInput = urlState.maxMissingCost === null ? '' : String(urlState.maxMissingCost);
 		minOwnershipInput = urlState.minOwnership === null ? '' : String(urlState.minOwnership);
 		selectedSort = urlState.sort;
 		inventoryMode = urlState.inventoryMode;

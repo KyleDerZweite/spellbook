@@ -126,7 +126,7 @@
 	<div class="filter-fields">
 		<div>
 			<span class="label" id="inventory-color-label">{language.t('ui.Colors')}</span>
-			<ColorFilter bind:values={filters.colors} />
+			<ColorFilter bind:values={filters.colors} hint />
 		</div>
 		<div>
 			<span class="label" id="inventory-rarity-label">{language.t('ui.Rarity')}</span>

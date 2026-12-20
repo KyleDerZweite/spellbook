@@ -14,7 +14,12 @@ from spellbook_core.db import (
 from spellbook_core.errors import ValidationError
 from spellbook_core.fingerprint import serialize_json
 from spellbook_core.models import Actor
-from spellbook_core.mtg.decks.common import color_identity_codes, first, game, rows
+from spellbook_core.mtg.color_identity import (
+    color_identity_codes,
+    color_mask,
+    normalize_color_codes,
+)
+from spellbook_core.mtg.decks.common import first, game, rows
 from spellbook_core.mtg.decks.models import (
     AvailabilityRequirement,
     DeckChoice,
@@ -69,19 +74,7 @@ def parse_library_input(value: object = None) -> Document:
     sort = "updated:desc" if value.get("sort") is None else value["sort"]
     if sort not in ("updated:desc", "name:asc", "name:desc"):
         raise ValidationError("Invalid Deck Library sort")
-    raw_colors = value.get("colors") if value.get("colors") is not None else []
-    if (
-        not isinstance(raw_colors, list)
-        or len(raw_colors) > 6
-        or any(
-            not isinstance(c, str) or c.upper() not in ("W", "U", "B", "R", "G", "C")
-            for c in raw_colors
-        )
-    ):
-        raise ValidationError("Invalid colors")
-    query["colors"] = [
-        c for c in ("W", "U", "B", "R", "G", "C") if c in {str(x).upper() for x in raw_colors}
-    ]
+    query["colors"] = normalize_color_codes(value.get("colors"))
     query["sort"] = sort
     ownership = value.get("ownership", "all")
     if ownership not in ("all", "complete", "in-progress"):
@@ -123,8 +116,7 @@ def matching(account: str, query: Document) -> tuple[str, tuple[object, ...]]:
         sql += " AND d.format=%s"
         params.append(query["format"])
     if query.get("colors"):
-        bits = {"W": 1, "U": 2, "B": 4, "R": 8, "G": 16}
-        mask = sum(bits.get(c.upper(), 0) for c in query["colors"])
+        mask = color_mask(query["colors"])
         colorless = "C" in query["colors"]
         sql += (
             " AND EXISTS(SELECT 1 FROM deck_cards e "

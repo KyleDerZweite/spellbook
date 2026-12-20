@@ -22,12 +22,13 @@
 
 	const language = useLanguage();
 	const MAX_VISIBLE = 6;
-	const visible = $derived(chips.slice(0, MAX_VISIBLE));
-	const overflow = $derived(Math.max(0, chips.length - visible.length));
+	let expanded = $state(false);
+	const visible = $derived(expanded ? chips : chips.slice(0, MAX_VISIBLE));
+	const overflow = $derived(Math.max(0, chips.length - MAX_VISIBLE));
 </script>
 
 {#if chips.length}
-	<div class="active-filter-chips">
+	<div class="active-filter-chips" class:expanded>
 		{#each visible as chip (chip.key)}
 			{@const mana = MANA_COLORS.find((color) => color.id === chip.color)}
 			<span class="chip">
@@ -74,6 +75,10 @@
 		overflow: hidden;
 		margin-top: 0.5rem;
 	}
+	.active-filter-chips.expanded {
+		flex-wrap: wrap;
+		overflow: visible;
+	}
 	.chip {
 		display: inline-flex;
 		align-items: center;
@@ -114,6 +119,7 @@
 	.chip-overflow {
 		padding: 0 0.6rem;
 		font-weight: 600;
+		cursor: pointer;
 	}
 	.clear-all {
 		flex: none;
