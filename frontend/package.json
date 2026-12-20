@@ -42,7 +42,7 @@
 		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3",
 		"typescript-native": "npm:typescript@^7.0.2",
-		"vite": "^8.4.3",
+		"vite": "^8.4.4",
 		"vitest": "^5.1.2"
 	},
 	"packageManager": "pnpm@12.8.1",
