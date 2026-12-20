@@ -6,7 +6,7 @@
   "scripts": {
     "start": "expo start",
     "generate:api": "node scripts/generate-api.mjs",
-    "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/*.test.mjs tests/*.test.mjs",
     "export": "expo export --platform android --platform ios"
   },
@@ -36,9 +36,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.4",
-    "openapi-typescript": "7.13.0",
-    "typescript": "~5.9.3",
-    "typescript-native": "npm:typescript@~7.0.2"
+    "typescript": "~7.0.2"
   },
   "expo": {
     "install": {
