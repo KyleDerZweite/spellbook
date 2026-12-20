@@ -41,6 +41,8 @@ coverage.xml
 *.cover
 .hypothesis/
 htmlcov/
+test-results/
+playwright-report/
 
 # Node.js / SvelteKit
 node_modules/

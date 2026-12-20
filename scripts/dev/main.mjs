@@ -633,6 +633,81 @@ async function testDatabase() {
 	}
 }
 
+async function testE2e(args = []) {
+	for (const binary of ['uv', 'pnpm', 'node']) requireBinary(binary);
+	let baseUrl = process.env.TEST_DATABASE_URL;
+	let local;
+	if (!baseUrl) {
+		const pg = await ensurePostgres();
+		ensureLocalDatabase(pg.port, 'spellbook_e2e');
+		baseUrl = dbUrl(pg.port, 'spellbook_e2e');
+		local = pg;
+	}
+	syncServerPackages();
+	if (!local) ensureRemoteDatabase(baseUrl);
+	resetSchema(baseUrl);
+
+	const used = new Set(local ? [local.port] : []);
+	const apiPort = await choosePort(undefined, used);
+	used.add(apiPort);
+	const webPort = await choosePort(undefined, used);
+	const apiUrl = `http://127.0.0.1:${apiPort}`;
+	const webOrigin = `http://127.0.0.1:${webPort}`;
+
+	run('pnpm', ['--dir', 'frontend', 'build'], {
+		env: {
+			...process.env,
+			APP_ORIGIN: webOrigin,
+			API_INTERNAL_URL: apiUrl
+		}
+	});
+
+	const e2ePids = {};
+	try {
+		const apiEnv = {
+			...process.env,
+			APP_ORIGIN: webOrigin,
+			API_HOST: '127.0.0.1',
+			API_PORT: String(apiPort),
+			API_TRUSTED_PROXY_ADDRESSES: '127.0.0.1,::1',
+			DATABASE_URL: baseUrl,
+			DEMO_MODE: 'false',
+			DEMO_LOGIN_ENABLED: 'false',
+			VALUE_HISTORY_TIMEZONE: process.env.VALUE_HISTORY_TIMEZONE || 'Europe/Berlin'
+		};
+		startBackground(
+			'e2e-api',
+			e2ePids,
+			'uv',
+			['run', '--package', 'spellbook-api', '--no-sync', 'spellbook-api'],
+			apiEnv
+		);
+		startBackground('e2e-web', e2ePids, 'node', ['frontend/build/index.js'], {
+			...process.env,
+			HOST: '127.0.0.1',
+			PORT: String(webPort),
+			APP_ORIGIN: webOrigin,
+			API_INTERNAL_URL: apiUrl,
+			DEMO_MODE: 'false',
+			DEMO_LOGIN_ENABLED: 'false'
+		});
+
+		await waitHttp('e2e-api', `${apiUrl}/openapi.json`, e2ePids['e2e-api']);
+		await waitHttp('e2e-web', `${webOrigin}/`, e2ePids['e2e-web']);
+
+		run('pnpm', ['--dir', 'frontend', 'test:e2e', ...args], {
+			env: {
+				...process.env,
+				E2E_BASE_URL: webOrigin
+			}
+		});
+	} finally {
+		if (e2ePids['e2e-web']) stopProcessGroup('e2e-web', e2ePids['e2e-web']);
+		if (e2ePids['e2e-api']) stopProcessGroup('e2e-api', e2ePids['e2e-api']);
+		if (local?.started) stopPostgres();
+	}
+}
+
 async function main() {
 	const [command, ...args] = process.argv.slice(2);
 	if (command === 'dev') await startStack({ backendOnly: false, args });
@@ -640,7 +715,11 @@ async function main() {
 	else if (command === 'dev-stop') await stopStack();
 	else if (command === 'db-reset') await resetDatabase(args);
 	else if (command === 'test-db') await testDatabase();
-	else throw new Error('Usage: scripts/dev/main.mjs dev|dev-backend|dev-stop|db-reset|test-db');
+	else if (command === 'test-e2e') await testE2e(args);
+	else
+		throw new Error(
+			'Usage: scripts/dev/main.mjs dev|dev-backend|dev-stop|db-reset|test-db|test-e2e'
+		);
 }
 
 main().catch((error) => {

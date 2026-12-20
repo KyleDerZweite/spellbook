@@ -11,7 +11,6 @@
 		"setup": "pnpm install && pnpm setup:python",
 		"check:boundaries": "node scripts/check-boundaries.mjs",
 		"test:boundaries": "node --test scripts/check-boundaries.test.mjs",
-		"test:browser": "python scripts/browser-smoke.py",
 		"lint": "pnpm lint:docs && pnpm --dir frontend lint",
 		"lint:docs": "node scripts/docs.mjs --check",
 		"format:docs": "node scripts/docs.mjs --write",
