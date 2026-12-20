@@ -64,8 +64,8 @@ jobs:
       - run: just setup
       - run: just test
 
-  database-backend:
-    name: Database Backend
+  database:
+    name: Database Tests
     timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
@@ -104,47 +104,7 @@ jobs:
       - name: ICU for Core Combo witness ordering
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev
       - run: just setup
-      - run: just test-db backend
-
-  database-web:
-    name: Database Web
-    timeout-minutes: 30
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18.6
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_USER: postgres
-          POSTGRES_DB: spellbook_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_test
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: package.json
-          cache: true
-          cache_dependency_path: pnpm-lock.yaml
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: '0.12.23'
-          enable-cache: true
-      - uses: extractions/setup-just@v4
-      - run: uv python install 3.14.8
-      - run: just setup
-      - run: just test-db web
+      - run: just test-db
 
   docker:
     name: Docker Build Smoke
