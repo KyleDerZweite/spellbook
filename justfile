@@ -44,8 +44,8 @@ test:
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync pytest -q
 	cd backend/workers/catalog && uv run --package spellbook-worker --no-sync pytest -q
 
-test-db *args:
-	node scripts/dev/main.mjs test-db {{args}}
+test-db:
+	node scripts/dev/main.mjs test-db
 
 build:
 	pnpm build

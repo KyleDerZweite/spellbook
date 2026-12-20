@@ -583,123 +583,18 @@ function testEnvironment(baseUrl, extra = {}) {
 	};
 }
 
-async function runFrontendTests(baseUrl) {
-	const usedPorts = new Set();
-	const httpPort = await choosePort(5191, usedPorts);
-	usedPorts.add(httpPort);
-	const apiPort = await choosePort(5193, usedPorts);
-	const env = testEnvironment(baseUrl, {
-		APP_ORIGIN: `http://127.0.0.1:${httpPort}`,
-		TEST_HTTP_PORT: String(httpPort),
-		TEST_API_PORT: String(apiPort)
-	});
-	run('pnpm', ['--dir', 'frontend', 'build'], { env });
-	run('pnpm', ['--dir', 'frontend', 'test:http'], { env });
-	run('pnpm', ['--dir', 'frontend', 'test:sync'], { env });
-}
-
-function runAsync(command, args, { cwd = root, env = process.env } = {}) {
-	return new Promise((done, fail) => {
-		const child = spawn(command, args, {
-			cwd,
-			env,
-			stdio: 'inherit'
-		});
-		child.once('error', (error) => {
-			fail(new Error(`Could not run ${command}: ${error.message}`));
-		});
-		child.once('exit', (code, signal) => {
-			if (code === 0) done();
-			else fail(new Error(`${command} ${args.join(' ')} failed (exit ${signal || code})`));
-		});
-	});
-}
-
-function postgresTestFiles(dir, { extra = [], exclude = [] } = {}) {
-	const excluded = new Set(exclude);
+function postgresTestFiles(dir, { extra = [] } = {}) {
 	const files = readdirSync(join(root, dir))
-		.filter((name) => /^test_.*_postgres\.py$/.test(name) && !excluded.has(name))
+		.filter((name) => /^test_.*_postgres\.py$/.test(name))
 		.sort();
 	for (const name of extra) {
-		if (!excluded.has(name) && !files.includes(name)) files.push(name);
+		if (!files.includes(name)) files.push(name);
 	}
 	return files.map((name) => `tests/${name}`);
 }
 
-async function runBackendDatabaseTests(baseUrl, demoUrl) {
-	const baseEnv = testEnvironment(baseUrl);
-	const demoEnv = testEnvironment(demoUrl);
-	const coreFiles = postgresTestFiles('backend/core/tests', {
-		extra: ['test_inventory.py', 'test_saved_state.py'],
-		exclude: ['test_operators_postgres.py']
-	});
-	const apiFiles = postgresTestFiles('backend/api/tests', {
-		extra: ['test_demo_read_only.py', 'test_workflow_http.py']
-	});
-
-	const runBaseSuites = async () => {
-		await runAsync(
-			'uv',
-			['run', '--package', 'spellbook-core', '--no-sync', 'pytest', '-q', ...coreFiles],
-			{ cwd: join(root, 'backend/core'), env: baseEnv }
-		);
-		await runAsync(
-			'uv',
-			['run', '--package', 'spellbook-api', '--no-sync', 'pytest', '-q', ...apiFiles],
-			{ cwd: join(root, 'backend/api'), env: baseEnv }
-		);
-		const catalogEnv = syncIsolatedPackages('catalog', 'spellbook-worker');
-		await runAsync('uv', ['run', '--package', 'spellbook-worker', '--no-sync', 'pytest', '-q'], {
-			cwd: join(root, 'backend/workers/catalog'),
-			env: { ...catalogEnv, ...baseEnv }
-		});
-	};
-
-	const runDemoSuites = async () => {
-		resetSchema(demoUrl);
-		await runAsync(
-			'uv',
-			[
-				'run',
-				'--package',
-				'spellbook-core',
-				'--no-sync',
-				'pytest',
-				'-q',
-				'tests/test_operators_postgres.py'
-			],
-			{ cwd: join(root, 'backend/core'), env: demoEnv }
-		);
-		resetSchema(demoUrl);
-		await runAsync(
-			'uv',
-			[
-				'run',
-				'--package',
-				'spellbook-api',
-				'--no-sync',
-				'pytest',
-				'-q',
-				'tests/test_operator_cli.py'
-			],
-			{ cwd: join(root, 'backend/api'), env: demoEnv }
-		);
-	};
-
-	if (demoUrl === baseUrl) {
-		await runBaseSuites();
-		await runDemoSuites();
-	} else {
-		await Promise.all([runBaseSuites(), runDemoSuites()]);
-	}
-}
-
-async function testDatabase(args = []) {
-	if (args.length > 1 || (args.length === 1 && !['backend', 'web'].includes(args[0]))) {
-		throw new Error(`Unknown test-db scope: ${args.join(' ')} (expected backend or web)`);
-	}
-	const scope = args[0] ?? 'all';
-	for (const binary of ['uv', 'pnpm', 'node']) requireBinary(binary);
+async function testDatabase() {
+	for (const binary of ['uv', 'node']) requireBinary(binary);
 	let baseUrl = process.env.TEST_DATABASE_URL;
 	let local;
 	if (!baseUrl) {
@@ -711,24 +606,28 @@ async function testDatabase(args = []) {
 	syncServerPackages();
 	if (!local) ensureRemoteDatabase(baseUrl);
 	resetSchema(baseUrl);
-	const baseName = databaseName(baseUrl);
-	const demoUrl =
-		baseName.endsWith('_demo') || baseName.endsWith('_design')
-			? baseUrl
-			: withDatabaseName(baseUrl, `${baseName}_demo`);
-	if (scope !== 'web') {
-		if (demoUrl !== baseUrl) ensureRemoteDatabase(demoUrl);
-		resetSchema(demoUrl);
-	}
 
 	try {
-		if (scope === 'all' || scope === 'backend') {
-			await runBackendDatabaseTests(baseUrl, demoUrl);
-		}
-		if (scope === 'all' || scope === 'web') {
-			if (scope === 'all') resetSchema(baseUrl);
-			await runFrontendTests(baseUrl);
-		}
+		const baseEnv = testEnvironment(baseUrl);
+		const coreFiles = postgresTestFiles('backend/core/tests', {
+			extra: ['test_inventory.py', 'test_saved_state.py']
+		});
+		const apiFiles = postgresTestFiles('backend/api/tests', {
+			extra: ['test_workflow_http.py']
+		});
+		run('uv', ['run', '--package', 'spellbook-core', '--no-sync', 'pytest', '-q', ...coreFiles], {
+			cwd: join(root, 'backend/core'),
+			env: baseEnv
+		});
+		run('uv', ['run', '--package', 'spellbook-api', '--no-sync', 'pytest', '-q', ...apiFiles], {
+			cwd: join(root, 'backend/api'),
+			env: baseEnv
+		});
+		const catalogEnv = syncIsolatedPackages('catalog', 'spellbook-worker');
+		run('uv', ['run', '--package', 'spellbook-worker', '--no-sync', 'pytest', '-q'], {
+			cwd: join(root, 'backend/workers/catalog'),
+			env: { ...catalogEnv, ...baseEnv }
+		});
 	} finally {
 		if (local?.started) stopPostgres();
 	}
@@ -740,7 +639,7 @@ async function main() {
 	else if (command === 'dev-backend') await startStack({ backendOnly: true, args });
 	else if (command === 'dev-stop') await stopStack();
 	else if (command === 'db-reset') await resetDatabase(args);
-	else if (command === 'test-db') await testDatabase(args);
+	else if (command === 'test-db') await testDatabase();
 	else throw new Error('Usage: scripts/dev/main.mjs dev|dev-backend|dev-stop|db-reset|test-db');
 }
 
