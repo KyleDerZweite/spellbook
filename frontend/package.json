@@ -9,6 +9,7 @@
 		"preview": "vite preview",
 		"check": "svelte-kit sync && pnpm check:ts && svelte-check --tsconfig ./tsconfig.json",
 		"test:unit": "vitest run --project unit",
+		"test:e2e": "playwright test",
 		"lint": "prettier --ignore-path ../.gitignore --ignore-path ../.prettierignore --config .prettierrc --check . ../backend ../contracts ../scripts ../package.json ../.github/workflows/ci.yml",
 		"format": "prettier --write .",
 		"check:ts": "node node_modules/typescript-native/bin/tsc --noEmit && node node_modules/typescript-native/bin/tsc --noEmit -p src/service-worker/tsconfig.json"
@@ -24,6 +25,7 @@
 		"qrcode": "^1.5.4"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.66.1",
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",

@@ -47,5 +47,8 @@ test:
 test-db:
 	node scripts/dev/main.mjs test-db
 
+test-e2e *args:
+	node scripts/dev/main.mjs test-e2e {{args}}
+
 build:
 	pnpm build
