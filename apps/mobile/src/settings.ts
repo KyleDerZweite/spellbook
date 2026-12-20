@@ -1,4 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createAsyncStorage } from '@react-native-async-storage/async-storage';
+
+const preferencesStorage = createAsyncStorage('spellbook.preferences');
 
 export type Language = 'en' | 'de';
 export type Theme = 'system' | 'light' | 'dark';
@@ -43,7 +45,7 @@ export function serverOrigin(preferences: Preferences) {
 const key = 'spellbook.preferences';
 
 export async function loadPreferences(): Promise<Preferences> {
-	const raw = await AsyncStorage.getItem(key);
+	const raw = await preferencesStorage.getItem(key);
 	if (!raw) return defaults;
 	const saved: Partial<Preferences> = JSON.parse(raw);
 	return {
@@ -55,5 +57,5 @@ export async function loadPreferences(): Promise<Preferences> {
 }
 
 export function savePreferences(preferences: Preferences) {
-	return AsyncStorage.setItem(key, JSON.stringify(preferences));
+	return preferencesStorage.setItem(key, JSON.stringify(preferences));
 }
