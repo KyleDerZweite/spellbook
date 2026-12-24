@@ -28,8 +28,9 @@ Supply configuration through the existing protected environment. Native commands
 root `.env` automatically. Keep `WORKER_DATA_DIR` absolute when preserving an existing native data
 directory across this source relocation. Compose retains `worker_data:/app/data` and
 `WORKER_DATA_DIR=/app/data`; ignored files in the former root `worker/` directory are not moved or
-deleted. Run only one Catalog publisher against a database. No scheduler or ingestion task runs
-inside the API process.
+deleted. Each start removes downloads that a killed import left behind, so never share the directory
+between running workers. Run only one Catalog publisher against a database. No scheduler or
+ingestion task runs inside the API process.
 
 ## Related docs
 
