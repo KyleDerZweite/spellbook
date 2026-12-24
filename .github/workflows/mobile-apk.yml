@@ -93,7 +93,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # images.yml creates the release after its image builds, so wait for it.
+          # images.yml creates the release after tagging the images, so wait for it.
           for attempt in $(seq 1 10); do
             if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
               gh release upload "$GITHUB_REF_NAME" spellbook-*.apk --repo "$GITHUB_REPOSITORY" --clobber
