@@ -1,8 +1,13 @@
 name: Images
 
-# Version tags publish public images to GHCR as sha-<full commit> and <tag> once the tagged
-# commit's newest main push CI run succeeded, then create a GitHub (pre)release and move `release`.
+# Every main commit with green CI is built once and published to GHCR as sha-<full commit>.
+# A version tag builds nothing: it adds <tag> and `release` to the images of the tagged commit and
+# creates a GitHub (pre)release.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   push:
     tags: ['v*']
 
@@ -10,45 +15,13 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Require green main CI
-    timeout-minutes: 5
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Validate version tag and require no existing release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9A-Za-z._-]{1,127}$ ]]; then
-            echo "::error::Tag '$GITHUB_REF_NAME' must match ^v[0-9A-Za-z._-]{1,127}$ (Docker-safe tag, no '+')"
-            exit 1
-          fi
-          code="$(curl -sS -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME")"
-          case "$code" in
-            404) ;;
-            200) echo "::error::GitHub release '$GITHUB_REF_NAME' already exists"; exit 1 ;;
-            *) echo "::error::GitHub API answered $code checking release '$GITHUB_REF_NAME'"; exit 1 ;;
-          esac
-      - name: Require the tagged commit's newest main push CI run to have succeeded
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          result="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&per_page=1" \
-            --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"')"
-          if [[ "$result" != 'completed success' ]]; then
-            echo "::error::Newest main push CI for $GITHUB_SHA is '${result:-missing}', not 'completed success'"
-            exit 1
-          fi
-
   publish:
     name: Build ${{ matrix.name }}
-    needs: verify
+    # `branches` also matches a fork's main, so require a push to this repository.
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     timeout-minutes: 30
     runs-on: ubuntu-latest
     permissions:
@@ -62,25 +35,34 @@ jobs:
           - { name: state-worker, file: backend/workers/state/Dockerfile }
           - { name: worker, file: backend/workers/catalog/Dockerfile }
           - { name: frontend, file: frontend/Dockerfile }
+    concurrency:
+      group: images-${{ matrix.name }}-${{ github.event.workflow_run.head_sha }}
     env:
-      SHA: ${{ github.sha }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
       IMAGE: ghcr.io/${{ github.repository }}-${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
-      - name: Build
-        run: >-
-          docker build --file "${{ matrix.file }}" --tag "$IMAGE:$GITHUB_REF_NAME"
-          --label org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          --label org.opencontainers.image.revision="$SHA"
-          .
-      - name: Publish
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Build and publish unless this commit is already published
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker push "$IMAGE:$GITHUB_REF_NAME"
+          if docker manifest inspect "$IMAGE:sha-$SHA" > /dev/null 2>&1; then
+            echo "::notice::$IMAGE:sha-$SHA already exists"
+            exit 0
+          fi
+          docker build --file "${{ matrix.file }}" --tag "$IMAGE:sha-$SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$SHA" .
+          docker push "$IMAGE:sha-$SHA"
 
   release:
     name: Release
-    needs: publish
+    if: github.event_name == 'push'
     timeout-minutes: 10
     runs-on: ubuntu-latest
     concurrency:
@@ -90,11 +72,43 @@ jobs:
       contents: write
       packages: write
     steps:
-      - name: Require published images for the release tag
+      - name: Validate the version tag
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9A-Za-z._-]{1,127}$ ]]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' must match ^v[0-9A-Za-z._-]{1,127}$ (Docker-safe tag, no '+')"
+            exit 1
+          fi
+      - name: Require no existing release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          code="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME")"
+          case "$code" in
+            404) ;;
+            200) echo "::error::GitHub release '$GITHUB_REF_NAME' already exists"; exit 1 ;;
+            *) echo "::error::GitHub API answered $code checking release '$GITHUB_REF_NAME'"; exit 1 ;;
+          esac
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Require images of the tagged commit
+        run: |
           for name in api state-worker worker frontend; do
-            docker manifest inspect "ghcr.io/$GITHUB_REPOSITORY-$name:$GITHUB_REF_NAME" > /dev/null
+            image="ghcr.io/$GITHUB_REPOSITORY-$name:sha-$GITHUB_SHA"
+            if ! docker manifest inspect "$image" > /dev/null; then
+              echo "::error::$image is missing. Tag a main commit after its CI and Images runs succeeded."
+              exit 1
+            fi
+          done
+      - name: Tag images with the version
+        run: |
+          for name in api state-worker worker frontend; do
+            image="ghcr.io/$GITHUB_REPOSITORY-$name"
+            docker buildx imagetools create --tag "$image:$GITHUB_REF_NAME" "$image:sha-$GITHUB_SHA"
           done
       - name: Create release
         env:
@@ -108,5 +122,5 @@ jobs:
         run: |
           for name in api state-worker worker frontend; do
             image="ghcr.io/$GITHUB_REPOSITORY-$name"
-            docker buildx imagetools create --tag "$image:sha-$GITHUB_SHA" --tag "$image:release" "$image:$GITHUB_REF_NAME"
+            docker buildx imagetools create --tag "$image:release" "$image:sha-$GITHUB_SHA"
           done
