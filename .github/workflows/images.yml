@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Image names must be lowercase, unlike github.repository.
+  IMAGE_PREFIX: ghcr.io/kylederzweite/spellbook
+
 jobs:
   publish:
     name: Build ${{ matrix.name }}
@@ -39,7 +43,6 @@ jobs:
       group: images-${{ matrix.name }}-${{ github.event.workflow_run.head_sha }}
     env:
       SHA: ${{ github.event.workflow_run.head_sha }}
-      IMAGE: ghcr.io/${{ github.repository }}-${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -51,14 +54,15 @@ jobs:
         run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
       - name: Build and publish unless this commit is already published
         run: |
-          if docker manifest inspect "$IMAGE:sha-$SHA" > /dev/null 2>&1; then
-            echo "::notice::$IMAGE:sha-$SHA already exists"
+          image="$IMAGE_PREFIX-${{ matrix.name }}:sha-$SHA"
+          if docker manifest inspect "$image" > /dev/null 2>&1; then
+            echo "::notice::$image already exists"
             exit 0
           fi
-          docker build --file "${{ matrix.file }}" --tag "$IMAGE:sha-$SHA" \
+          docker build --file "${{ matrix.file }}" --tag "$image" \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$SHA" .
-          docker push "$IMAGE:sha-$SHA"
+          docker push "$image"
 
   release:
     name: Release
@@ -98,7 +102,7 @@ jobs:
       - name: Require images of the tagged commit
         run: |
           for name in api state-worker worker frontend; do
-            image="ghcr.io/$GITHUB_REPOSITORY-$name:sha-$GITHUB_SHA"
+            image="$IMAGE_PREFIX-$name:sha-$GITHUB_SHA"
             if ! docker manifest inspect "$image" > /dev/null; then
               echo "::error::$image is missing. Tag a main commit after its CI and Images runs succeeded."
               exit 1
@@ -107,7 +111,7 @@ jobs:
       - name: Tag images with the version
         run: |
           for name in api state-worker worker frontend; do
-            image="ghcr.io/$GITHUB_REPOSITORY-$name"
+            image="$IMAGE_PREFIX-$name"
             docker buildx imagetools create --tag "$image:$GITHUB_REF_NAME" "$image:sha-$GITHUB_SHA"
           done
       - name: Create release
@@ -121,6 +125,6 @@ jobs:
       - name: Point release at the tagged images
         run: |
           for name in api state-worker worker frontend; do
-            image="ghcr.io/$GITHUB_REPOSITORY-$name"
+            image="$IMAGE_PREFIX-$name"
             docker buildx imagetools create --tag "$image:release" "$image:sha-$GITHUB_SHA"
           done
