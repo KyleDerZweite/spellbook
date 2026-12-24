@@ -1,3 +1,4 @@
+import signal
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -153,3 +154,49 @@ def test_provider_failures_keep_existing_periodic_cadence(tmp_path):
         main()
     optional.assert_called_once()
     sleep.assert_called_once_with(86400)
+
+
+def test_start_removes_only_stale_downloads(tmp_path, clients):
+    scryfall, publisher = clients
+    publisher.is_current.return_value = True
+    for name in ("catalog-a", "cardmarket-b", "mtgjson-c", "reference-decks"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "file").write_text("data")
+    save_state({"source": "all_cards"}, tmp_path)
+    config = WorkerConfig(
+        "postgresql://localhost/test", "all_cards", "daily", "fixture://api", tmp_path
+    )
+    with (
+        patch("worker.main.load_config", return_value=config),
+        patch("worker.main.CatalogPublisher", return_value=publisher),
+        patch("worker.main.OptionalPricePublisher"),
+        patch("worker.main.ScryfallClient", return_value=scryfall),
+        patch("worker.main.time.sleep", side_effect=KeyboardInterrupt),
+        pytest.raises(KeyboardInterrupt),
+    ):
+        main()
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["reference-decks", "state.json"]
+
+
+def test_sigterm_during_import_removes_the_download(tmp_path, clients):
+    scryfall, publisher = clients
+    scryfall.download_bulk_file.side_effect = lambda _, dest: dest.write_text("cards")
+    publisher.publish.side_effect = lambda *_: signal.raise_signal(signal.SIGTERM)
+    config = WorkerConfig(
+        "postgresql://localhost/test", "all_cards", "daily", "fixture://api", tmp_path
+    )
+    previous = signal.getsignal(signal.SIGTERM)
+    try:
+        with (
+            patch("worker.main.load_config", return_value=config),
+            patch("worker.main.CatalogPublisher", return_value=publisher),
+            patch("worker.main.OptionalPricePublisher"),
+            patch("worker.main.ScryfallClient", return_value=scryfall),
+            pytest.raises(SystemExit) as stopped,
+        ):
+            main()
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+    assert stopped.value.code == 0
+    publisher.publish.assert_called_once()
+    assert list(tmp_path.iterdir()) == []

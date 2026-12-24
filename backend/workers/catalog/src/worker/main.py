@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import json
 import logging
+import shutil
+import signal
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -16,6 +19,7 @@ from worker.scryfall import ScryfallClient
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 log = logging.getLogger("worker")
 DEFAULT_DATA_DIR = Path("/tmp/spellbook-worker")
+DOWNLOAD_PREFIXES = ("catalog-", "cardmarket-", "mtgjson-")
 
 
 def state_file(data_dir: Path) -> Path:
@@ -36,6 +40,14 @@ def save_state(state: dict, data_dir: Path = DEFAULT_DATA_DIR) -> None:
     with tempfile.NamedTemporaryFile(mode="w", dir=data_dir, delete=False) as temporary:
         temporary.write(json.dumps(state))
     Path(temporary.name).replace(path)
+
+
+def remove_stale_downloads(data_dir: Path) -> None:
+    """Delete downloads of a killed import. Only one worker may use a data directory."""
+    for path in data_dir.iterdir():
+        if path.is_dir() and path.name.startswith(DOWNLOAD_PREFIXES):
+            shutil.rmtree(path)
+            log.info("Removed stale download %s", path.name)
 
 
 def wait_for_database(publisher: CatalogPublisher, max_retries: int = 20) -> None:
@@ -97,9 +109,13 @@ def sync_interval_seconds(interval: str) -> int | None:
 
 
 def main() -> None:
+    # As PID 1 in a container, Python ignores SIGTERM without a handler and is killed later.
+    # Exiting normally rolls back the import and removes its download.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
         config = load_config()
         config.data_dir.mkdir(parents=True, exist_ok=True)
+        remove_stale_downloads(config.data_dir)
         publisher = CatalogPublisher(config.database_url)
         scryfall = ScryfallClient(config.scryfall_bulk_url)
         wait_for_database(publisher)
