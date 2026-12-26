@@ -7,6 +7,7 @@ from typing import Any, cast
 from unittest.mock import create_autospec
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from http_helpers import application, native_routes
 from spellbook_core.auth import SessionAuth
@@ -37,12 +38,21 @@ SNAPSHOT: dict[str, object] = dict(
 ACK = dict(requestId="r", deckId=DECK, revision="2", changes=[], removedEntryIds=[])
 
 
-@pytest.fixture
-def routes() -> Iterator[tuple[Any, TestClient]]:
+@pytest.fixture(scope="module")
+def assembled() -> tuple[FastAPI, Any, Any]:
+    # Autospeccing these classes per test costs more than the requests themselves.
     auth = create_autospec(SessionAuth, instance=True)
+    decks = create_autospec(Decks, instance=True)
+    return application(create_deck_routes(auth, decks, ORIGIN), ORIGIN, auth), auth, decks
+
+
+@pytest.fixture
+def routes(assembled: tuple[FastAPI, Any, Any]) -> Iterator[tuple[Any, TestClient]]:
+    app, auth, decks = assembled
+    for mock in (auth, decks):
+        mock.reset_mock(return_value=True, side_effect=True)
     auth.validate_session.return_value = ACTOR
     auth.require_actor.return_value = ACTOR
-    decks = create_autospec(Decks, instance=True)
     defaults: dict[str, object] = dict(
         get_deck_library={"items": []},
         locate_deck={"offset": None},
@@ -79,7 +89,6 @@ def routes() -> Iterator[tuple[Any, TestClient]]:
     )
     for method, result in defaults.items():
         getattr(decks, method).return_value = result
-    app = application(create_deck_routes(auth, decks, ORIGIN), ORIGIN, auth)
     with TestClient(app, headers={"Authorization": "Bearer " + TOKEN}) as client:
         yield decks, client
 

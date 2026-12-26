@@ -116,12 +116,15 @@ export function importSpecifiers(text, path) {
 
 export function checkBoundaries(root = repository) {
 	const errors = [];
+	const optionsByOwner = new Map();
 	function compilerOptions(path) {
 		const owner = path.startsWith(join(root, 'frontend') + '/')
 			? 'frontend'
 			: path.startsWith(join(root, 'backend') + '/')
 				? 'backend'
 				: 'contracts';
+		const cached = optionsByOwner.get(owner);
+		if (cached) return cached;
 		const config = join(root, owner, 'tsconfig.json');
 		const configured = existsSync(config)
 			? ts.parseJsonConfigFileContent(
@@ -130,13 +133,15 @@ export function checkBoundaries(root = repository) {
 					dirname(config)
 				).options
 			: {};
-		return {
+		const options = {
 			...configured,
 			moduleResolution: ts.ModuleResolutionKind.Bundler,
 			module: ts.ModuleKind.ESNext,
 			allowImportingTsExtensions: true,
 			allowArbitraryExtensions: true
 		};
+		optionsByOwner.set(owner, options);
+		return options;
 	}
 
 	const input = [

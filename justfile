@@ -22,7 +22,11 @@ db-reset *args:
 dev-web:
 	cd frontend && APP_ORIGIN="{{app_origin}}" API_INTERNAL_URL="{{api_url}}" pnpm exec vite dev --host 127.0.0.1 --port 5173 --strictPort
 
-check:
+[parallel]
+check: check-python check-lint check-frontend
+
+[private]
+check-python:
 	cd backend/api && uv run --package spellbook-api --no-sync mypy
 	cd backend/core && uv run --package spellbook-core --no-sync mypy
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync mypy
@@ -30,7 +34,14 @@ check:
 	cd backend/core && uv run --package spellbook-core --no-sync ruff check && uv run --package spellbook-core --no-sync ruff format --check
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync ruff check && uv run --package spellbook-state-worker --no-sync ruff format --check
 	cd backend/workers/catalog && uv run --package spellbook-worker --no-sync ruff check && uv run --package spellbook-worker --no-sync ruff format --check
+
+[private]
+check-lint:
 	pnpm lint
+
+# Boundary checks read the tsconfig that svelte-kit sync rewrites, so these stay sequential.
+[private]
+check-frontend:
 	pnpm check:boundaries
 	pnpm --dir frontend check
 

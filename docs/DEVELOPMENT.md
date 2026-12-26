@@ -7,7 +7,7 @@ Containerless local development runs directly on the host with worktree-local st
 
 - Node (`26.15.0`, see `.node-version`) and `pnpm` (`12.8.1`)
 - Python (`3.14.8`, see `.python-version`) and `uv` (`0.12.23`)
-- `just`
+- `just` (`1.42` or newer)
 - PostgreSQL 18 binaries on `PATH` (`initdb`, `pg_ctl`, `psql`, `createdb`)
 
 ## Commands
@@ -37,6 +37,15 @@ Containerless local development runs directly on the host with worktree-local st
   `just test-db` runs across git worktrees do not collide.
 - `just check` and `just test` run Python tools with `--no-sync` against the workspace `.venv`
   created by `just setup`.
+
+`just check` runs its Python, lint and frontend checks in parallel, so their output interleaves.
+
+## Continuous Integration
+
+- `ci.yml` runs `just check`, `just test`, `just test-db` and `just test-e2e` as separate jobs. It
+  skips pull requests that only touch non-Markdown files in `apps/mobile/`, which it does not test.
+- `docker.yml` builds the images on pull requests that change a Dockerfile or its dependency inputs.
+- `.github/actions/setup` owns the toolchain versions and `just setup` for every CI job.
 
 ## Verification Before PR
 

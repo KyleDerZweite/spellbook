@@ -5,6 +5,7 @@ from typing import Any
 from unittest.mock import create_autospec
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from http_helpers import application
 from spellbook_core.auth import SessionAuth
@@ -22,13 +23,24 @@ ACTOR = Actor("account", "test", "", "", "")
 PATH = "/api/v1/mtg/commands"
 
 
-@pytest.fixture
-def target() -> Iterator[tuple[TestClient, Any, Any, Any]]:
+@pytest.fixture(scope="module")
+def assembled() -> tuple[FastAPI, Any, Any, Any]:
+    # Autospeccing these classes per test costs more than the requests themselves.
     auth = create_autospec(SessionAuth, instance=True)
-    auth.validate_session.side_effect = lambda token: ACTOR if token == TOKEN else None
     inventory = create_autospec(Inventory, instance=True)
     decks = create_autospec(Decks, instance=True)
     app = application(create_command_routes(auth, inventory, decks, ORIGIN), ORIGIN, auth)
+    return app, auth, inventory, decks
+
+
+@pytest.fixture
+def target(
+    assembled: tuple[FastAPI, Any, Any, Any],
+) -> Iterator[tuple[TestClient, Any, Any, Any]]:
+    app, auth, inventory, decks = assembled
+    for mock in (auth, inventory, decks):
+        mock.reset_mock(return_value=True, side_effect=True)
+    auth.validate_session.side_effect = lambda token: ACTOR if token == TOKEN else None
     with TestClient(app, raise_server_exceptions=False) as client:
         client.headers.update({"origin": ORIGIN, "cookie": "spellbook_session=" + TOKEN})
         yield client, auth, inventory, decks

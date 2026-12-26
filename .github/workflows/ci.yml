@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+    # No job here covers the mobile app beyond the Markdown check. Pushes to main stay unfiltered
+    # because images.yml needs a green run for every commit that may be tagged.
+    paths:
+      - '**'
+      - '!apps/mobile/**'
+      - 'apps/mobile/**/*.md'
   workflow_dispatch:
 
 concurrency:
@@ -20,22 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: package.json
-          cache: true
-          cache_dependency_path: pnpm-lock.yaml
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: '0.12.23'
-          enable-cache: true
-      - uses: extractions/setup-just@v4
-      - run: uv python install 3.14.8
-      - run: just setup
+      - uses: ./.github/actions/setup
       - run: just check
 
   unit:
@@ -44,24 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: package.json
-          cache: true
-          cache_dependency_path: pnpm-lock.yaml
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: '0.12.23'
-          enable-cache: true
-      - uses: extractions/setup-just@v4
-      - run: uv python install 3.14.8
-      - name: ICU for Core Combo witness ordering
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev
-      - run: just setup
+      - uses: ./.github/actions/setup
       - run: just test
 
   database:
@@ -86,24 +60,7 @@ jobs:
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_test
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: package.json
-          cache: true
-          cache_dependency_path: pnpm-lock.yaml
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: '0.12.23'
-          enable-cache: true
-      - uses: extractions/setup-just@v4
-      - run: uv python install 3.14.8
-      - name: ICU for Core Combo witness ordering
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libicu-dev
-      - run: just setup
+      - uses: ./.github/actions/setup
       - run: just test-db
 
   e2e:
@@ -128,24 +85,10 @@ jobs:
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/spellbook_e2e
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: pnpm/action-setup@v6
-        with:
-          package_json_file: package.json
-          cache: true
-          cache_dependency_path: pnpm-lock.yaml
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: '0.12.23'
-          enable-cache: true
-      - uses: extractions/setup-just@v4
-      - run: uv python install 3.14.8
-      - run: just setup
+      - uses: ./.github/actions/setup
+      # The runner image ships Chrome, so Chromium's system libraries are already installed.
       - name: Install Playwright Chromium
-        run: pnpm --dir frontend exec playwright install --with-deps chromium
+        run: pnpm --dir frontend exec playwright install --only-shell chromium
       - run: just test-e2e
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -153,34 +96,3 @@ jobs:
           name: playwright-test-results
           path: frontend/test-results/
           retention-days: 7
-
-  docker:
-    name: Docker Build Smoke
-    timeout-minutes: 30
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Select Docker inputs
-        id: changes
-        run: |
-          if git diff --name-only "${{ github.event.pull_request.base.sha }}...${{ github.sha }}" \
-            | grep -Eq '(^|/)(Dockerfile|\.dockerignore)$|^(pyproject\.toml|uv\.lock|pnpm-lock\.yaml|frontend/package\.json|contracts/package\.json)$'; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Build images
-        if: steps.changes.outputs.run == 'true'
-        run: |
-          for image in api state catalog frontend; do
-            case "$image" in
-              api) file=backend/api/Dockerfile ;;
-              state) file=backend/workers/state/Dockerfile ;;
-              catalog) file=backend/workers/catalog/Dockerfile ;;
-              frontend) file=frontend/Dockerfile ;;
-            esac
-            docker build --file "$file" --tag "spellbook-$image:ci" .
-          done
