@@ -326,7 +326,7 @@ function logTail(role) {
 	}
 }
 
-function stopProcessGroup(role, pid) {
+async function stopProcessGroup(role, pid) {
 	if (!groupAlive(pid)) return false;
 	try {
 		process.kill(-pid, 'SIGTERM');
@@ -339,7 +339,8 @@ function stopProcessGroup(role, pid) {
 	}
 	const deadline = Date.now() + 8000;
 	while (Date.now() < deadline && groupAlive(pid)) {
-		Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
+		// Yield to the event loop so Node reaps our own children; unreaped ones still look alive.
+		await sleep(50);
 	}
 	if (groupAlive(pid)) {
 		console.error(`${role} did not stop after SIGTERM; leaving it running.`);
@@ -521,7 +522,7 @@ async function startStack({ backendOnly, args }) {
 async function stopStack() {
 	const pids = readPids();
 	for (const role of ['frontend', 'api', 'state', 'catalog']) {
-		if (pids[role]) stopProcessGroup(role, pids[role]);
+		if (pids[role]) await stopProcessGroup(role, pids[role]);
 	}
 	rmSync(pidsFile, { force: true });
 	stopPostgres();
@@ -702,8 +703,8 @@ async function testE2e(args = []) {
 			}
 		});
 	} finally {
-		if (e2ePids['e2e-web']) stopProcessGroup('e2e-web', e2ePids['e2e-web']);
-		if (e2ePids['e2e-api']) stopProcessGroup('e2e-api', e2ePids['e2e-api']);
+		if (e2ePids['e2e-web']) await stopProcessGroup('e2e-web', e2ePids['e2e-web']);
+		if (e2ePids['e2e-api']) await stopProcessGroup('e2e-api', e2ePids['e2e-api']);
 		if (local?.started) stopPostgres();
 	}
 }
