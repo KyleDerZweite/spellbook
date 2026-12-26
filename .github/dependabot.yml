@@ -8,6 +8,13 @@ updates:
       time: '05:00'
       timezone: 'UTC'
     open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: npm
     directory: '/'
@@ -31,12 +38,54 @@ updates:
 
   - package-ecosystem: npm
     directory: '/apps/mobile'
+    ignore:
+      - dependency-name: 'react-native'
+        update-types:
+          - 'version-update:semver-minor'
+          - 'version-update:semver-major'
+      - dependency-name: 'react'
+        update-types:
+          - 'version-update:semver-minor'
+          - 'version-update:semver-major'
+      - dependency-name: 'react-dom'
+        update-types:
+          - 'version-update:semver-minor'
+          - 'version-update:semver-major'
     schedule:
       interval: weekly
       day: monday
       time: '05:30'
       timezone: 'UTC'
     open-pull-requests-limit: 5
+    groups:
+      expo-and-react-native:
+        patterns:
+          - 'expo'
+          - 'expo-*'
+          - '@expo/*'
+          - 'react'
+          - 'react-*'
+          - '@react-native*'
+        update-types:
+          - minor
+          - patch
+      mobile-non-major:
+        dependency-type: production
+        exclude-patterns:
+          - 'expo'
+          - 'expo-*'
+          - '@expo/*'
+          - 'react'
+          - 'react-*'
+          - '@react-native*'
+        update-types:
+          - minor
+          - patch
+      mobile-dev-non-major:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: uv
     directory: '/'
@@ -47,13 +96,15 @@ updates:
       timezone: 'UTC'
     open-pull-requests-limit: 5
     groups:
-      python-dev-patch:
+      python-dev-non-major:
         dependency-type: development
         update-types:
+          - minor
           - patch
-      python-prod-patch:
+      python-prod-non-major:
         dependency-type: production
         update-types:
+          - minor
           - patch
 
   - package-ecosystem: docker
@@ -72,3 +123,10 @@ updates:
       time: '06:00'
       timezone: 'UTC'
     open-pull-requests-limit: 5
+    groups:
+      docker-non-major:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
