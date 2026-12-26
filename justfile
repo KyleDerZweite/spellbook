@@ -45,13 +45,30 @@ check-frontend:
 	pnpm check:boundaries
 	pnpm --dir frontend check
 
-test:
+test: test-node test-core-api test-workers
+
+[private]
+test-node:
 	pnpm test:tooling
 	pnpm test:docs
 	pnpm test:contracts
 	pnpm --dir frontend test:unit
+
+[parallel]
+[private]
+test-core-api: test-core test-api
+
+[private]
+test-core:
 	cd backend/core && uv run --package spellbook-core --no-sync pytest -q
+
+[private]
+test-api:
 	cd backend/api && uv run --package spellbook-api --no-sync pytest -q
+
+# The catalog suite asserts deadlines down to 0.2 s, so nothing runs beside it.
+[private]
+test-workers:
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync pytest -q
 	cd backend/workers/catalog && uv run --package spellbook-worker --no-sync pytest -q
 

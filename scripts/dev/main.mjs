@@ -625,10 +625,24 @@ async function testDatabase() {
 			env: baseEnv
 		});
 		const catalogEnv = syncIsolatedPackages('catalog', 'spellbook-worker');
-		run('uv', ['run', '--package', 'spellbook-worker', '--no-sync', 'pytest', '-q'], {
-			cwd: join(root, 'backend/workers/catalog'),
-			env: { ...catalogEnv, ...baseEnv }
-		});
+		// `just test` runs the rest of this suite.
+		const catalogTests = 'backend/workers/catalog/tests';
+		const catalogFiles = readdirSync(join(root, catalogTests))
+			.filter((name) => /^test_.*\.py$/.test(name))
+			.filter((name) =>
+				/schema_database|TEST_DATABASE_URL/.test(
+					readFileSync(join(root, catalogTests, name), 'utf8')
+				)
+			)
+			.map((name) => `tests/${name}`);
+		run(
+			'uv',
+			['run', '--package', 'spellbook-worker', '--no-sync', 'pytest', '-q', ...catalogFiles],
+			{
+				cwd: join(root, 'backend/workers/catalog'),
+				env: { ...catalogEnv, ...baseEnv }
+			}
+		);
 	} finally {
 		if (local?.started) stopPostgres();
 	}
