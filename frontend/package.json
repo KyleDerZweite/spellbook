@@ -15,10 +15,10 @@
 		"check:ts": "tsc --noEmit -p src/service-worker/tsconfig.json"
 	},
 	"dependencies": {
-		"@lucide/svelte": "^1.94.0",
+		"@lucide/svelte": "^1.96.0",
 		"@spellbook/contracts": "workspace:*",
 		"@zxing/browser": "^0.2.1",
-		"bits-ui": "^2.24.1",
+		"bits-ui": "^2.24.3",
 		"d3-scale": "^4.0.3",
 		"d3-shape": "^3.2.1",
 		"mana-font": "^1.18.0",
