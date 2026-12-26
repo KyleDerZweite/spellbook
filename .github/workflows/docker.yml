@@ -1,0 +1,34 @@
+name: Docker
+
+on:
+  pull_request:
+    paths:
+      - '**/Dockerfile'
+      - '**/.dockerignore'
+      - pyproject.toml
+      - uv.lock
+      - pnpm-lock.yaml
+      - frontend/package.json
+      - contracts/package.json
+      - .github/workflows/docker.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Docker Build Smoke
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build images
+        run: |
+          docker build --file backend/api/Dockerfile .
+          docker build --file backend/workers/state/Dockerfile .
+          docker build --file backend/workers/catalog/Dockerfile .
+          docker build --file frontend/Dockerfile .

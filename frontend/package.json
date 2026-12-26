@@ -10,7 +10,7 @@
 		"check": "svelte-kit sync && pnpm check:ts && svelte-check --tsconfig ./tsconfig.json",
 		"test:unit": "vitest run --project unit",
 		"test:e2e": "playwright test",
-		"lint": "prettier --ignore-path ../.gitignore --ignore-path ../.prettierignore --config .prettierrc --check . ../backend ../contracts ../scripts ../package.json ../.github/workflows/ci.yml",
+		"lint": "prettier --ignore-path ../.gitignore --ignore-path ../.prettierignore --config .prettierrc --check . ../backend ../contracts ../scripts ../package.json ../.github",
 		"format": "prettier --write .",
 		"check:ts": "tsc --noEmit -p src/service-worker/tsconfig.json"
 	},

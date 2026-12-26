@@ -72,6 +72,7 @@ export default defineConfig(({ mode, command }) => {
 		},
 		test: {
 			environment: 'node',
+			pool: 'threads',
 			projects: [
 				{
 					extends: true,

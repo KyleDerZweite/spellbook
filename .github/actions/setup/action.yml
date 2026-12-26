@@ -1,0 +1,24 @@
+name: Set up workspace
+description: Install the pinned toolchain and all workspace dependencies
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .node-version
+        package-manager-cache: false
+    - uses: pnpm/action-setup@v6
+      with:
+        package_json_file: package.json
+        cache: true
+        cache_dependency_path: pnpm-lock.yaml
+    - uses: astral-sh/setup-uv@v7
+      with:
+        version: '0.12.23'
+        enable-cache: true
+    - uses: extractions/setup-just@v4
+    - run: uv python install 3.14.8
+      shell: bash
+    - run: just setup
+      shell: bash

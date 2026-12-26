@@ -1,6 +1,7 @@
 """Opt-in real Auth/Profile/QR transactions on the existing guarded disposable pool."""
 
 import asyncio
+import hashlib
 import json
 import os
 from collections.abc import AsyncIterator
@@ -34,6 +35,17 @@ pytestmark = pytest.mark.skipif(
     reason="Requires TEST_DATABASE_URL for PostgreSQL tests",
 )
 PASSWORD = "functional-original-password"
+
+
+@pytest.fixture(autouse=True)
+def cheap_scrypt(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These cases test transactions. test_passwords.py covers the production work factor."""
+    native = hashlib.scrypt
+
+    def derive(password: bytes, *, salt: bytes, n: int, r: int, p: int, **limits: int) -> bytes:
+        return native(password, salt=salt, n=2, r=r, p=1, **limits)
+
+    monkeypatch.setattr(hashlib, "scrypt", derive)
 
 
 class Fixture(NamedTuple):
