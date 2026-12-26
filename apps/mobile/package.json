@@ -38,6 +38,14 @@
     "@types/react": "~19.3.4",
     "typescript": "~7.1.2"
   },
+  "overrides": {
+    "react-native-svg": {
+      "css-select": "^7.0.0"
+    },
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    }
+  },
   "expo": {
     "install": {
       "exclude": [
