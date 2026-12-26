@@ -25,7 +25,7 @@ spellbook-demo-replace-inventory = "spellbook_api.operators.replace_inventory:ma
 spellbook-demo-account = "spellbook_api.operators.demo_account:main"
 
 [project.optional-dependencies]
-dev = ["httpx2==2.18.1", "mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.7"]
+dev = ["httpx2==2.18.1", "mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]
 
 [tool.uv.sources]
 spellbook-core = { workspace = true }
