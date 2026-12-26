@@ -43,8 +43,8 @@ Containerless local development runs directly on the host with worktree-local st
 ## Continuous Integration
 
 - `ci.yml` runs `just check` and `just test` in one job, `just test-db` and `just test-e2e` in
-  another. It skips pull requests that only touch non-Markdown files in `apps/mobile/`, which it
-  does not test.
+  another. It skips pull requests that only touch non-Markdown files in `apps/mobile/`.
+- `mobile.yml` checks, tests and exports the mobile app when `apps/mobile/` changes.
 - `docker.yml` builds the images on pull requests that change a Dockerfile or its dependency inputs.
 - `.github/actions/setup` owns the toolchain versions and `just setup` for every CI job.
 

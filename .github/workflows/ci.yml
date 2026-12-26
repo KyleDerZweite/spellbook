@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
-    # No job here covers the mobile app beyond the Markdown check. Pushes to main stay unfiltered
-    # because images.yml needs a green run for every commit that may be tagged.
+    # mobile.yml covers the mobile app, apart from the Markdown check here. Pushes to main stay
+    # unfiltered because images.yml needs a green run for every commit that may be tagged.
     paths:
       - '**'
       - '!apps/mobile/**'

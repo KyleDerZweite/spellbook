@@ -12,7 +12,7 @@
 		"test:e2e": "playwright test",
 		"lint": "prettier --ignore-path ../.gitignore --ignore-path ../.prettierignore --config .prettierrc --check . ../backend ../contracts ../scripts ../package.json ../.github",
 		"format": "prettier --write .",
-		"check:ts": "node node_modules/typescript-native/bin/tsc --noEmit && node node_modules/typescript-native/bin/tsc --noEmit -p src/service-worker/tsconfig.json"
+		"check:ts": "tsc --noEmit -p src/service-worker/tsconfig.json"
 	},
 	"dependencies": {
 		"@lucide/svelte": "^1.94.0",
@@ -28,6 +28,7 @@
 		"@playwright/test": "^1.66.1",
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/d3-scale": "^4.0.9",
@@ -42,8 +43,7 @@
 		"svelte": "^5.61.1",
 		"svelte-check": "^4.8.1",
 		"tailwindcss": "^4.3.5",
-		"typescript": "^6.0.3",
-		"typescript-native": "npm:typescript@^7.0.2",
+		"typescript": "^7.1.2",
 		"vite": "^8.4.4",
 		"vitest": "^5.1.2"
 	},
