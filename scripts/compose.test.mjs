@@ -9,6 +9,18 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cleanEnv = { PATH: process.env.PATH, HOME: process.env.HOME };
 
+// Native `config` rendering shells out to podman-compose and to python3 + PyYAML. `just test`
+// also runs on machines without them, so only the rendering tests skip; the file-layout test stays.
+function nativeConfigSkipReason() {
+	const compose = spawnSync('podman-compose', ['--version'], { encoding: 'utf8' });
+	if (compose.status !== 0) return 'podman-compose (with podman on PATH) is not available';
+	const yaml = spawnSync('python3', ['-c', 'import yaml'], { encoding: 'utf8' });
+	if (yaml.status !== 0) return 'python3 with PyYAML is not available';
+	return false;
+}
+
+const skipNativeConfig = nativeConfigSkipReason();
+
 function config(args, env = {}) {
 	const directory = mkdtempSync(join(tmpdir(), 'spellbook-compose-'));
 	try {
@@ -40,7 +52,8 @@ test('public self-hosting has exactly one Compose file', () => {
 	);
 });
 
-test('standalone Compose defaults to postgres, db-apply, api, state-worker and frontend', () => {
+test('standalone Compose defaults to postgres, db-apply, api, state-worker and frontend', (t) => {
+	if (skipNativeConfig) return t.skip(skipNativeConfig);
 	const model = config(['-p', 'spellbook-selfhost', 'config']);
 	assert.deepEqual(Object.keys(model.services).sort(), [
 		'api',
@@ -60,7 +73,8 @@ test('standalone Compose defaults to postgres, db-apply, api, state-worker and f
 	}
 });
 
-test('catalog is an opt-in profile', () => {
+test('catalog is an opt-in profile', (t) => {
+	if (skipNativeConfig) return t.skip(skipNativeConfig);
 	const model = config(['-p', 'spellbook-selfhost', '--profile', 'catalog', 'config']);
 	assert.deepEqual(Object.keys(model.services).sort(), [
 		'api',

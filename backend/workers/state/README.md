@@ -44,18 +44,13 @@ database. SIGTERM/SIGINT stop the process-owned scheduler, await transaction cle
 pool last. Startup failure also closes the runner and pool; repeated or cancelled close waiters
 retain cleanup ownership.
 
-Production Compose and `pnpm start` start this independent scheduler after the one-shot Python
-migrator. API starts no scheduled runner. The previous Python Compose override is folded into the
-normal topology. Actual scheduled daily ValueHistory observation, container acceptance and
-production cutover remain separate checks.
+Production Compose starts this independent scheduler as the `state-worker` service after the
+one-shot `db-apply` migration job. The API starts no scheduled runner. Actual scheduled daily
+ValueHistory observation, container acceptance and production cutover remain separate checks.
 
 ## Tests
 
 Run package Ruff/format, strict Mypy and pytest from this package's working directory using the
-frozen environment. For external production installation, run
-`SPELLBOOK_TEST_STATE_WHEEL=1 uvx --from uv==0.12.23 uv run --directory backend/workers/state --no-sync pytest`.
-The test builds from the sdist, installs locked production dependencies outside the checkout,
-verifies console help and configuration failures and constructs/closes unopened resources without
-database access. Unit tests check enabled/disabled history composition, retries, concurrent close,
-cancellation, startup failure and pool ordering. Mocks and installation checks do not establish
-scheduled real-database effects.
+frozen environment. Unit tests check enabled/disabled history composition, retries, concurrent
+close, cancellation, startup failure and pool ordering. Mocks do not establish scheduled
+real-database effects.

@@ -1790,7 +1790,7 @@
 	"design.agents.rule.2": "Reuse variables, shared classes and Svelte components.",
 	"design.agents.rule.3": "Keep font roles: Marcellus display, Plex Sans interface, Plex Mono data.",
 	"design.agents.rule.4": "Update this page and its dictionaries when a token or rule changes.",
-	"design.agents.rule.5": "Run pnpm check:changed and inspect both themes before handing off.",
+	"design.agents.rule.5": "Run just check and inspect both themes before handing off.",
 	"design.agents.exposureNote": "Excluded from search via robots.txt, headers and metadata.",
 	"design.footer.note": "Experimental. Cardstation keeps its design until migrated.",
 	"design.nav.palettes": "Palettes",

@@ -174,15 +174,6 @@ ownership. [Development](../../docs/DEVELOPMENT.md) owns commands and test prere
 The declarative PostgreSQL 18 schema lives in `backend/schema/`. Reset disposable local databases
 with `just db-reset`. There is no separate migrator CLI or checked-in migration history.
 
-## Installed wheel check
-
-Run the external install check with
-`SPELLBOOK_TEST_WHEEL=1 uvx --from uv==0.12.23 uv run --directory backend/api --no-sync pytest tests/test_installed_wheel.py`.
-It builds a wheel directly and through the sdist, installs frozen runtime dependencies in a
-temporary environment, compares every bundled asset hash, and verifies configuration and substituted
-no-op/override calls from an external working directory. It starts no PostgreSQL connection and
-establishes no real migrator integration.
-
 ## Operator commands
 
 The installed API also provides the prepared operator commands:

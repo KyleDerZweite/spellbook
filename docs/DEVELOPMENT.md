@@ -12,19 +12,19 @@ Containerless local development runs directly on the host with worktree-local st
 
 ## Commands
 
-| Command            | Purpose                                                              |
-| ------------------ | -------------------------------------------------------------------- |
-| `just setup`       | Install Node and Python workspace dependencies (`uv sync --locked`)  |
-| `just dev`         | Start worktree-local PostgreSQL, API, state worker, and Vite dev     |
-| `just dev-backend` | Start only PostgreSQL, API, and state worker                         |
-| `just dev-web`     | Start Vite HMR only (no Python or PostgreSQL required)               |
-| `just dev-stop`    | Stop this worktree's dev processes gracefully                        |
-| `just db-reset`    | Apply/reset the dev database schema from `backend/schema/`           |
-| `just check`       | Run `mypy`, `ruff`, `pnpm lint`, boundary checks, and `svelte-check` |
-| `just test`        | Run tooling, docs, contracts, frontend unit, and Python unit tests   |
-| `just test-db`     | Run disposable PostgreSQL 18 database suites across backend          |
-| `just test-e2e`    | Run Playwright Chromium E2E suites against a disposable local stack  |
-| `just build`       | Build workspace artifacts                                            |
+| Command            | Purpose                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `just setup`       | Install Node and Python workspace dependencies (`uv sync --locked`)                           |
+| `just dev`         | Start worktree-local PostgreSQL, API, state worker, and Vite dev                              |
+| `just dev-backend` | Start only PostgreSQL, API, and state worker                                                  |
+| `just dev-web`     | Start Vite HMR only (no Python or PostgreSQL required)                                        |
+| `just dev-stop`    | Stop this worktree's dev processes gracefully                                                 |
+| `just db-reset`    | Apply/reset the dev database schema from `backend/schema/`                                    |
+| `just check`       | Run `mypy`, `ruff`, `pnpm lint`, JS and Python boundary checks, and `svelte-check`            |
+| `just test`        | Run JS/Python boundary, Compose config, docs, contracts, frontend unit, and Python unit tests |
+| `just test-db`     | Run disposable PostgreSQL 18 database suites across backend                                   |
+| `just test-e2e`    | Run Playwright Chromium E2E suites against a disposable local stack                           |
+| `just build`       | Build workspace artifacts                                                                     |
 
 `just dev` accepts `--catalog` and `--demo`. It never auto-resets a changed schema; run
 `just db-reset` explicitly after schema changes.
@@ -37,6 +37,8 @@ Containerless local development runs directly on the host with worktree-local st
   `just test-db` runs across git worktrees do not collide.
 - `just check` and `just test` run Python tools with `--no-sync` against the workspace `.venv`
   created by `just setup`.
+- The Compose configuration tests need `podman-compose` and Python PyYAML; they skip when either is
+  missing. CI installs pinned `podman-compose` so the suite runs there.
 
 `just check` runs its Python, lint and frontend checks in parallel, so their output interleaves.
 

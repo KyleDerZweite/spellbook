@@ -31,6 +31,12 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup
       - run: just check
+      # The Compose config suite shells out to pinned podman-compose and PyYAML; it self-skips without them.
+      - name: Install podman-compose for Compose tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          python3 -m pip install --user --break-system-packages 'podman-compose==1.6.0'
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: just test
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
 

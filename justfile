@@ -25,6 +25,7 @@ dev-web:
 [parallel]
 check: check-python check-lint check-frontend
 
+# Root scripts/ boundary tooling borrows the API package's pinned Ruff config.
 [private]
 check-python:
 	cd backend/api && uv run --package spellbook-api --no-sync mypy
@@ -34,6 +35,9 @@ check-python:
 	cd backend/core && uv run --package spellbook-core --no-sync ruff check && uv run --package spellbook-core --no-sync ruff format --check
 	cd backend/workers/state && uv run --package spellbook-state-worker --no-sync ruff check && uv run --package spellbook-state-worker --no-sync ruff format --check
 	cd backend/workers/catalog && uv run --package spellbook-worker --no-sync ruff check && uv run --package spellbook-worker --no-sync ruff format --check
+	uv run --project backend/api --no-sync ruff check --config backend/api/pyproject.toml scripts/check_python_boundaries.py scripts/test_python_boundaries.py
+	uv run --project backend/api --no-sync ruff format --check --config backend/api/pyproject.toml scripts/check_python_boundaries.py scripts/test_python_boundaries.py
+	uv run --project backend/api --no-sync python scripts/check_python_boundaries.py
 
 [private]
 check-lint:
@@ -45,14 +49,19 @@ check-frontend:
 	pnpm check:boundaries
 	pnpm --dir frontend check
 
-test: test-node test-core-api test-workers
+test: test-node test-python-boundaries test-core-api test-workers
 
 [private]
 test-node:
 	pnpm test:tooling
+	pnpm test:compose
 	pnpm test:docs
 	pnpm test:contracts
 	pnpm --dir frontend test:unit
+
+[private]
+test-python-boundaries:
+	uv run --project backend/api --no-sync python -m unittest discover -s scripts -p test_python_boundaries.py
 
 [parallel]
 [private]

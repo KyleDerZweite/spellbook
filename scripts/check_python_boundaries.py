@@ -98,9 +98,7 @@ class Violation:
     rule: str
 
 
-def forbidden(
-    owner: str, module: str, source_subdomain: str | None = None
-) -> str | None:
+def forbidden(owner: str, module: str, source_subdomain: str | None = None) -> str | None:
     parts = module.split(".")
     if parts[0] == "spellbook_core" and len(parts) > 1 and parts[1] in MTG_MODULES:
         return "mtg-namespace"

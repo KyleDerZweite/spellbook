@@ -19,8 +19,8 @@ keep it in your fork and maintain that version yourself.
 2. Open an issue for bugs, feature proposals or significant changes.
 3. Plan a small, focused change.
 
-Labels describe the nature of an issue or PR (`bug`, `enhancement`, `docs`, etc.). work and its
-status. It does not promise acceptance or a delivery date.
+Labels describe the nature of an issue or PR (`bug`, `enhancement`, `docs`, etc.), the work, and its
+status. They do not promise acceptance or a delivery date.
 
 ## Development workflow
 
@@ -29,7 +29,7 @@ status. It does not promise acceptance or a delivery date.
 3. Run the [local checks](docs/DEVELOPMENT.md#verification-before-pr) for what you changed.
 4. Open a pull request against `main`.
 
-Start the app with `pnpm dev`. See the [README](README.md#develop) for details.
+Start the app with `just dev`. See the [README](README.md#local-development) for details.
 
 ## Documentation formatting
 
